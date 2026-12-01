@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Crea un album · Strumento</title>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../style/style.css">
+  <style>
+    .tool       { max-width: 44rem; }
+    .tool ol    { padding-left: 1.2rem; color: var(--muted); }
+    .tool li    { margin-bottom: .4rem; }
+    .tool label { display: grid; gap: .35rem; margin-bottom: 1rem; font-weight: 600; }
+    .tool pre   {
+      overflow: auto;
+      max-height: 24rem;
+      margin: 1rem 0;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: .85rem;
+    }
+    .tool .row  { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 40rem) { .tool .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap page tool">
+    <header class="page-header">
+      <p class="eyebrow">Strumento per chi aggiorna il sito</p>
+      <h1>Crea un album</h1>
+      <p class="intro">Genera il testo da incollare in <code>data.js</code> per un nuovo album della galleria.</p>
+    </header>
+
+    <ol>
+      <li>Metti le foto dell’evento in una cartella dentro <code>photos/</code> (ad esempio <code>photos/natale-2025/</code> oppure <code>photos/Trasferte/2023Weilburg/</code>).</li>
+      <li>Qui sotto scegli quella cartella: le foto non vengono caricate da nessuna parte, si leggono solo i nomi.</li>
+      <li>Copia il testo e incollalo in <code>data.js</code>, dentro <code>GALLERY = [ … ]</code>.</li>
+    </ol>
+
+    <label>
+      Cartella delle foto
+      <input id="folder" type="file" webkitdirectory multiple>
+    </label>
+    <label>
+      Percorso della cartella nel sito (controlla le sottocartelle)
+      <input id="path" placeholder="photos/nome-cartella/">
+    </label>
+    <div class="row">
+      <label>Titolo dell’album <input id="title" placeholder="Concerto di Natale"></label>
+      <label>Data (facoltativa) <input id="date" type="date"></label>
+    </div>
+
+    <pre id="output">Scegli una cartella…</pre>
+    <button class="btn" id="copy" type="button" disabled>Copia il testo</button>
+  </main>
+
+  <script>
+    const IMAGE = /\.(jpe?g|png|webp|gif|avif)$/i;
+    let folderName = "";
+    let files = [];
+
+    function render() {
+      if (!files.length) return;
+      const title = document.getElementById("title").value || "Titolo dell’album";
+      const date = document.getElementById("date").value;
+      let path = document.getElementById("path").value.trim() || `photos/${folderName}/`;
+      if (!path.endsWith("/")) path += "/";
+      const photos = files.map((name) => `      "${name}",`).join("\n");
+      document.getElementById("output").textContent =
+`  {
+    title: "${title}",${date ? `\n    date: "${date}",` : ""}
+    description: "",
+    folder: "${path}",
+    cover: "",
+    photos: [
+${photos}
+    ],
+  },`;
+      document.getElementById("copy").disabled = false;
+    }
+
+    document.getElementById("folder").addEventListener("change", (event) => {
+      const chosen = [...event.target.files].filter((f) => IMAGE.test(f.name));
+      folderName = chosen[0]?.webkitRelativePath.split("/").at(-2) ?? "";
+      document.getElementById("path").value = `photos/${folderName}/`;
+      // Ordine "naturale": 2.jpg prima di 10.jpg
+      files = chosen.map((f) => f.name).sort((a, b) => a.localeCompare(b, "it", { numeric: true }));
+      if (!files.length) document.getElementById("output").textContent = "Nessuna foto trovata in questa cartella.";
+      render();
+    });
+    document.getElementById("title").addEventListener("input", render);
+    document.getElementById("path").addEventListener("input", render);
+    document.getElementById("date").addEventListener("input", render);
+
+    document.getElementById("copy").addEventListener("click", async (event) => {
+      await navigator.clipboard.writeText(document.getElementById("output").textContent);
+      event.target.textContent = "Copiato!";
+      setTimeout(() => (event.target.textContent = "Copia il testo"), 2000);
+    });
+  </script>
+</body>
+</html>

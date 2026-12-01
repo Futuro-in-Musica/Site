@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Componenti · Futuro in Musica</title>
+  <meta name="description" content="Il direttore e i musicisti dell’orchestra, sezione per sezione.">
+  <meta name="theme-color" content="#f8f5ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15141c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../style/style.css">
+</head>
+<body>
+
+  <!-- Intestazione e menu: li costruisce site.js (il menu si modifica in data.js) -->
+  <header class="site-header"></header>
+
+  <main>
+    <div class="wrap page">
+
+      <header class="page-header">
+        <p class="eyebrow">Chi siamo</p>
+        <h1>Componenti</h1>
+        <p class="intro">Le persone che fanno suonare l’orchestra.</p>
+      </header>
+
+      <section class="conductor" aria-labelledby="conductor-name">
+        <!-- Foto: il file va nella cartella photos/ (qui photos/direttore.jpg).
+             Senza foto, al posto di <img …> si può scrivere:
+             <div class="portrait" aria-hidden="true">DC</div> -->
+        <img class="portrait" src="../../photos/direttore.jpg" alt="Davide Castellari">
+        <div>
+          <p class="role">Direttore</p>
+          <h2 id="conductor-name">Davide Castellari</h2>
+          <p>Breve biografia del direttore: formazione, esperienze, da quanti anni guida l’orchestra.</p>
+        </div>
+      </section>
+
+      <section class="conductor" aria-labelledby="maestro-name">
+        <!-- Foto: il file va nella cartella photos/ (qui photos/Orchestra/Anna Vezzani.png) -->
+        <img class="portrait" src="../../photos/Orchestra/Anna Vezzani.png" alt="Anna Vezzani">
+        <div>
+          <p class="role">Maestro</p>
+          <h2 id="maestro-name">Anna Vezzani</h2>
+          <p>Breve biografia del maestro.</p>
+        </div>
+      </section>
+
+
+      <h2>Le sezioni</h2>
+      <!-- Riempito da site.js con i dati di data.js -->
+      <div class="sections" id="players"></div>
+
+    </div>
+  </main>
+
+  <!-- Piè di pagina: lo costruisce site.js -->
+  <footer class="site-footer"></footer>
+
+  <script src="../scripts/data.js"></script>
+  <script src="../scripts/site.js"></script>
+</body>
+</html>
