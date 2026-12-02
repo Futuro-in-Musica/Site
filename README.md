@@ -33,6 +33,7 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 | link a Facebook e Instagram           | `src/scripts/data.js` → `SITE` (lascia `""` per nascondere il pulsante) |
 | voci del menu                         | `src/scripts/data.js` → `MENU`              |
 | concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
+| volantini dei concerti                | `photos/Volantini/`, con la data nel nome (si collegano da soli) |
 | gruppi (orchestra, ensemble jazz, …)  | `src/scripts/data.js` → `GROUPS`            |
 | componenti (un elenco per gruppo)     | `src/scripts/data.js` → `PLAYERS`           |
 | direttori, maestri, collaboratori passati | `src/scripts/data.js` → `CONDUCTORS`    |
@@ -132,8 +133,22 @@ scritta "Foto non trovata".
 
 ## Volantini dei concerti
 
-Metti il volantino in `photos/Volantini/` e scrivi il percorso nel campo
-`poster` del concerto. Compare come miniatura nella scheda del concerto:
+Metti il volantino in `photos/Volantini/` chiamandolo con la data del
+concerto, come le foto: `Anno_Mese_Giorno_Posto` (es.
+`2026_12_08_Rivalta.jpg`). Il concerto di quel giorno lo prende **da
+solo**: nel campo `poster` si può lasciare `""`. Valgono le stesse
+regole degli album: stesso giorno, oppure stesso mese o anno con una
+parola in comune tra il nome del file e il titolo o il luogo del
+concerto (`2026_12_concerto_quattro_castella.pdf` → concerto di dicembre
+2026 a Quattro Castella). Se due concerti sono nello stesso giorno, ogni
+volantino va a quello con il posto giusto; se per un concerto ci sono
+sia un'immagine sia un PDF, vince l'immagine. Lo script di pubblicazione
+elenca i volantini trovati da soli.
+
+Se il volantino ha un nome diverso (es. `locandina_2312-1.jpg`) o quello
+trovato è sbagliato, scrivi il percorso nel campo `poster` del concerto:
+quello scritto a mano vale sempre. Con `poster: "nessuno"` il concerto
+resta senza volantino. La cartella si cambia in `data.js` → `SITE.posters`. Compare come miniatura nella scheda del concerto:
 cliccandola si ingrandisce, e sotto c'è il link "Scarica il volantino".
 Va bene anche un PDF: in quel caso compare solo il link.
 

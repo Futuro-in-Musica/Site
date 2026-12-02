@@ -17,6 +17,10 @@ const SITE = {
   // il dominio è definitivo.
   url: "https://www.example.it",
 
+  // Cartella dei volantini: un evento senza "poster" prende da solo
+  // quello con la sua data nel nome (es. 2026_12_08_Rivalta.jpg)
+  posters: "photos/Volantini/",
+
   // Aggiunti in fondo al testo pronto per i social (pulsante "Copia testo")
   hashtags: "#futuroinmusica #orchestragiovanile",
 
@@ -82,8 +86,13 @@ const GROUPS = [
    place:   il luogo
    program: il programma, in breve (lascia "" se non c'è)
    poster:  volantino o locandina, ad esempio
-            "photos/Volantini/natale-2026.jpg" (va bene anche un PDF);
-            lascia "" se non c'è ancora
+            "photos/Volantini/natale-2026.jpg" (va bene anche un PDF).
+            Di solito non serve: con "" (o senza poster) l'evento prende
+            da solo il volantino di photos/Volantini/ con la sua data nel
+            nome, es. 2026_12_08_Rivalta.jpg (vedi "album" qui sotto per
+            le regole). Scrivilo solo se il volantino ha un nome diverso
+            o se quello trovato è sbagliato; poster: "nessuno" vuol dire
+            nessun volantino
 
    Facoltativi (si possono anche non scrivere):
    map:     il link della mappa, solo se il nome in "place" non basta a

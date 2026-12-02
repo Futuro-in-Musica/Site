@@ -272,20 +272,78 @@ const significantWords = (text) => new Set(slugify(text).split("-")
 /** Data dell'album: "AAAA-MM-GG", "AAAA-MM", "AAAA" oppure l'anno del titolo. */
 const albumWhen = (album) => album.date || album.title.match(/\b(?:19|20)\d{2}\b/)?.[0] || "";
 
-function findAlbumFor(event, albums) {
+/**
+ * Quanto un album o un volantino va bene per un evento (0 = per niente).
+ * when: "AAAA-MM-GG", "AAAA-MM" o "AAAA"; text: titolo dell'album o
+ * posto scritto nel nome del volantino.
+ */
+function matchScore(event, when, text) {
+  if (!when || !event.date.startsWith(when)) return 0;
   const eventWords = significantWords(`${event.title} ${event.place}`);
+  const common = [...significantWords(text)].filter((word) => eventWords.has(word)).length;
+  const sameDay = when.length === 10;
+  if (!sameDay && !common) return 0;
+  return (sameDay ? 10 : when.length === 7 ? 5 : 1) + common;
+}
+
+/** L'elemento con il punteggio più alto (null se nessuno va bene). */
+function bestMatch(items, score) {
   let best = null;
   let bestScore = 0;
-  albums.forEach((album) => {
-    const when = albumWhen(album);
-    if (!when || !album.photos?.length || !event.date.startsWith(when)) return;
-    const common = [...significantWords(album.title)].filter((word) => eventWords.has(word)).length;
-    const sameDay = when.length === 10;
-    if (!sameDay && !common) return;
-    const score = (sameDay ? 10 : when.length === 7 ? 5 : 0) + common;
-    if (score > bestScore) [best, bestScore] = [album, score];
+  items.forEach((item) => {
+    const value = score(item);
+    if (value > bestScore) [best, bestScore] = [item, value];
   });
   return best;
+}
+
+function findAlbumFor(event, albums) {
+  return bestMatch(albums.filter((album) => album.photos?.length),
+    (album) => matchScore(event, albumWhen(album), album.title));
+}
+
+/* ---------- Volantino di un evento, trovato da solo ----------
+   Un evento senza "poster" (o con poster: "") prende da solo il
+   volantino della cartella SITE.posters (photos/Volantini/) che ha nel
+   nome la sua data, con le stesse regole degli album:
+     2026_12_08_Rivalta.jpg → evento del 2026-12-08
+     2026_12_concerto_natale.pdf → evento di dicembre 2026 con
+                                   "natale" nel titolo o nel luogo
+   Se per lo stesso evento ci sono un'immagine e un PDF, vince l'immagine.
+   Ogni volantino va a un solo evento; quelli già scritti a mano in un
+   evento non vengono dati ad altri.
+   Con poster: "nessuno" l'evento resta senza volantino. */
+
+/** Cartella dei volantini (SITE.posters in data.js), con la "/" finale. */
+const posterFolder = () => (SITE.posters || "photos/Volantini/").replace(/\/?$/, "/");
+
+/**
+ * Volantini trovati da soli: Map evento → percorso. Ogni volantino va a un
+ * solo evento, quello che corrisponde meglio (due concerti lo stesso
+ * giorno: vince quello con il posto del volantino nel luogo o nel titolo).
+ */
+function assignPosters(events, files) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const taken = new Set(events.map((event) => event.poster?.split("/").pop().toLowerCase()).filter(Boolean));
+  const candidates = [];
+  files.filter((name) => !taken.has(name.toLowerCase())).forEach((name) => {
+    const { year, month, day, place } = photoNameParts(name);
+    const when = [year, month && pad(month), day && pad(day)].filter(Boolean).join("-");
+    events.filter((event) => !event.poster).forEach((event) => {
+      const score = matchScore(event, when, place);
+      // a parità, meglio un'immagine (si vede nella scheda) di un PDF
+      if (score) candidates.push({ event, name, score: score + (isPdf(name) ? 0 : 0.5) });
+    });
+  });
+
+  const result = new Map();
+  const used = new Set();
+  candidates.sort((x, y) => y.score - x.score).forEach(({ event, name }) => {
+    if (result.has(event) || used.has(name)) return;
+    result.set(event, posterFolder() + name);
+    used.add(name);
+  });
+  return result;
 }
 
 /**
@@ -293,7 +351,7 @@ function findAlbumFor(event, albums) {
  * indirizzo (titolo + anno, oppure il campo "id" se c'è) e collega
  * l'album della galleria indicato in "album".
  */
-function prepareEvents(events, gallery) {
+function prepareEvents(events, gallery, posterFiles = []) {
   const ids = albumIds(gallery);
   const albumsByTitle = new Map(
     gallery.map((album, i) => [album.title.trim().toLowerCase(), { ...album, id: ids[i] }]));
@@ -308,15 +366,20 @@ function prepareEvents(events, gallery) {
   });
 
   const albumsWithId = gallery.map((album, i) => ({ ...album, id: ids[i] }));
+  const autoPosters = assignPosters(events, posterFiles);
 
   return sorted.map((event, i) => {
     // album: "Titolo" → quell'album; album: "" → nessuno; senza album → lo cerca da solo
     const autoAlbum = event.album === undefined ? findAlbumFor(event, albumsWithId) : null;
     const album = autoAlbum
       ?? (event.album ? albumsByTitle.get(event.album.trim().toLowerCase()) ?? null : null);
-    const poster = event.poster && !isPdf(event.poster) ? event.poster : "";
+    const autoPoster = autoPosters.get(event) ?? "";
+    const posterPath = event.poster === "nessuno" ? "" : event.poster || autoPoster;
+    const poster = posterPath && !isPdf(posterPath) ? posterPath : "";
     return {
       ...event,
+      poster: posterPath,
+      autoPoster: Boolean(autoPoster),
       id: eventIds[i],
       album,
       missingAlbum: Boolean(event.album && !album),

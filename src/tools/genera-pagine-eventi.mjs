@@ -46,8 +46,8 @@ const context = vm.createContext({ console, Intl, URL });
 for (const file of ["src/scripts/data.js", "src/scripts/shared.js"]) {
   vm.runInContext(readFileSync(join(ROOT, file), "utf8"), context, { filename: file });
 }
-const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf } =
-  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf })", context);
+const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder } =
+  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder })", context);
 
 
 /* ---------- Foto degli album, lette dalle cartelle ---------- */
@@ -85,6 +85,13 @@ for (const album of GALLERY) {
   }
 }
 
+// Volantini: anche i PDF. Servono a dare il volantino agli eventi senza "poster".
+const POSTERS = posterFolder();
+const postersDir = join(ROOT, POSTERS);
+folderFiles[POSTERS] = existsSync(postersDir) && statSync(postersDir).isDirectory()
+  ? readdirSync(postersDir).filter((name) => /\.(jpe?g|png|webp|gif|avif|pdf)$/i.test(name) && !name.startsWith(".")).sort(byName)
+  : [];
+
 writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
   "/* Foto delle cartelle degli album. Lo crea src/tools/genera-pagine-eventi.mjs",
   "   a ogni pubblicazione: non modificarlo, non serve salvarlo su GitHub. */",
@@ -94,7 +101,7 @@ writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
 ].join("\n"));
 
 const gallery = withFolderPhotos(GALLERY, folderFiles);
-const events = prepareEvents(EVENTS, gallery);
+const events = prepareEvents(EVENTS, gallery, folderFiles[POSTERS]);
 
 // Album creati dai nomi delle foto (split: true): due album con lo stesso
 // titolo confondono gli eventi che li indicano in "album".
@@ -288,6 +295,12 @@ events.forEach((event) => console.log(`  ${eventPath(event)}`));
 console.log(`\nAnteprima dei link aggiornata in ${pages.length} pagine.`);
 const photoCount = gallery.reduce((sum, album) => sum + album.photos.length, 0);
 console.log(`Foto negli album: ${photoCount} (elenco in src/scripts/elenco-foto.js).`);
+const posterEvents = events.filter((event) => event.autoPoster);
+if (posterEvents.length) {
+  console.log(`\nVolantini trovati da soli (${posterEvents.length}):`);
+  posterEvents.forEach((event) => console.log(`  ${event.date} ${event.title} → ${event.poster}`));
+  console.log(`  (se uno è sbagliato, scrivi nell'evento poster: "percorso giusto", oppure poster: "nessuno")`);
+}
 const linkedEvents = events.filter((event) => event.autoAlbum);
 if (linkedEvents.length) {
   console.log(`\nEventi collegati da soli a un album (${linkedEvents.length}):`);

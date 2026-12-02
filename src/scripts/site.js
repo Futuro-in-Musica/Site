@@ -232,7 +232,8 @@ function initGroupSwitch() {
 const ALBUM_LIST = withFolderPhotos(GALLERY, typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES);
 
 /** Gli eventi di data.js, ordinati per data e con il loro indirizzo (vedi shared.js). */
-const EVENT_LIST = prepareEvents(EVENTS, ALBUM_LIST);
+const EVENT_LIST = prepareEvents(EVENTS, ALBUM_LIST,
+  (typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES)[posterFolder()] ?? []);
 
 EVENT_LIST.filter((e) => e.missingAlbum).forEach((e) =>
   console.warn(`Evento "${e.title}": l'album "${e.album}" non esiste in GALLERY`));
