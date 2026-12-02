@@ -7,6 +7,13 @@
    quando si condivide il link (WhatsApp, Facebook, Telegram…) compare
    l'anteprima giusta, e i dati per Google (data, luogo).
 
+   Elenca anche le foto delle cartelle degli album (src/scripts/elenco-foto.js),
+   così in data.js non serve scrivere i nomi dei file.
+
+   Aggiunge l'anteprima del link anche alla pagina iniziale e alle altre
+   pagine di src/pages/, con il loro <title>, la loro descrizione e la
+   foto photos/orchestra.jpg.
+
    Non va lanciato a mano: lo fa Cloudflare a ogni pubblicazione
    (comando di build: node src/tools/genera-pagine-eventi.mjs).
    Per provarlo sul computer, dalla cartella principale del sito:
@@ -17,7 +24,7 @@
    lo script si ferma e la pubblicazione non avviene: il sito resta com'era.
    ===================================================================== */
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -39,10 +46,55 @@ const context = vm.createContext({ console, Intl, URL });
 for (const file of ["src/scripts/data.js", "src/scripts/shared.js"]) {
   vm.runInContext(readFileSync(join(ROOT, file), "utf8"), context, { filename: file });
 }
-const { SITE, EVENTS, GALLERY, prepareEvents, excerpt, formatFullDate, eventPath, isPdf } =
-  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, excerpt, formatFullDate, eventPath, isPdf })", context);
+const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf } =
+  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf })", context);
 
-const events = prepareEvents(EVENTS, GALLERY);
+
+/* ---------- Foto degli album, lette dalle cartelle ---------- */
+
+// Per ogni album di GALLERY si elencano le foto della sua cartella
+// (solo quella, non le sottocartelle), in ordine di nome: 2012_nome_2
+// viene prima di 2012_nome_10. I file che iniziano con "00" sono icone
+// o copertine e non compaiono tra le foto dell'album.
+const PHOTO_EXTENSIONS = /\.(jpe?g|png|webp|gif|avif)$/i;
+const byName = new Intl.Collator("it", { numeric: true, sensitivity: "base" }).compare;
+const folderFiles = {};
+const missingFolders = new Set();
+
+for (const album of GALLERY) {
+  const folder = album.folder;
+  if (!folder || folder in folderFiles) continue;
+  const dir = join(ROOT, folder);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    warn(`album "${album.title}": la cartella ${folder} non esiste.`);
+    folderFiles[folder] = [];
+    missingFolders.add(folder);
+    continue;
+  }
+  folderFiles[folder] = readdirSync(dir)
+    .filter((name) => PHOTO_EXTENSIONS.test(name) && !name.startsWith(".") && !name.startsWith("00"))
+    .sort(byName);
+  if (album.cover && !existsSync(join(dir, album.cover))) {
+    warn(`album "${album.title}": la copertina ${folder}${album.cover} non esiste (si usa la prima foto).`);
+  }
+}
+
+for (const album of GALLERY) {
+  if (!album.photos?.length && !folderFiles[album.folder]?.length && !missingFolders.has(album.folder)) {
+    warn(`album "${album.title}": nessuna foto in ${album.folder}.`);
+  }
+}
+
+writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
+  "/* Foto delle cartelle degli album. Lo crea src/tools/genera-pagine-eventi.mjs",
+  "   a ogni pubblicazione: non modificarlo, non serve salvarlo su GitHub. */",
+  "",
+  `const PHOTO_FILES = ${JSON.stringify(folderFiles, null, 2)};`,
+  "",
+].join("\n"));
+
+const gallery = withFolderPhotos(GALLERY, folderFiles);
+const events = prepareEvents(EVENTS, gallery);
 
 
 /* ---------- Indirizzo del sito ---------- */
@@ -160,8 +212,71 @@ for (const event of events) {
   writeFileSync(join(outDir, "index.html"), html);
 }
 
+
+
+/* ---------- Anteprima dei link per le altre pagine ---------- */
+
+// Pagina iniziale e pagine di src/pages/ (tranne il modello degli eventi).
+// L'anteprima si scrive tra i due commenti ANTEPRIMA, subito prima di
+// </head>: lanciando lo script più volte viene solo aggiornata.
+const PREVIEW_BLOCK = /\n?[ \t]*<!-- ANTEPRIMA[^]*?<!-- \/ANTEPRIMA -->/;
+const PREVIEW_IMAGE = "photos/orchestra.jpg";
+const pages = ["index.html", ...readdirSync(join(ROOT, "src/pages"))
+  .filter((name) => name.endsWith(".html") && name !== "evento.html")
+  .sort()
+  .map((name) => `src/pages/${name}`)];
+
+const decodeHtml = (text) => text
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+const hasPreviewImage = existsSync(join(ROOT, PREVIEW_IMAGE));
+if (!hasPreviewImage) {
+  warn(`manca ${PREVIEW_IMAGE}: le anteprime delle pagine non avranno l'immagine.`);
+} else if (statSync(join(ROOT, PREVIEW_IMAGE)).size > MAX_PREVIEW_BYTES) {
+  const kb = Math.round(statSync(join(ROOT, PREVIEW_IMAGE)).size / 1024);
+  warn(`${PREVIEW_IMAGE} pesa ${kb} KB, WhatsApp potrebbe non mostrarla nell'anteprima delle pagine (meglio sotto i 300 KB).`);
+}
+
+for (const page of pages) {
+  const file = join(ROOT, page);
+  const original = readFileSync(file, "utf8");
+  const html = original.replace(PREVIEW_BLOCK, "");
+
+  const pageTitle = decodeHtml(html.match(/<title>(.*?)<\/title>/s)?.[1].trim() ?? SITE.name);
+  const description = decodeHtml(html.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? "");
+  const title = pageTitle.replace(` · ${SITE.name}`, "");
+  const url = absolute(page === "index.html" ? "" : page);
+  const image = hasPreviewImage ? absolute(PREVIEW_IMAGE) : "";
+
+  const meta = [
+    `<!-- ANTEPRIMA: la scrive src/tools/genera-pagine-eventi.mjs a ogni pubblicazione, non modificarla -->`,
+    url && `<link rel="canonical" href="${escapeHtml(url)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:locale" content="it_IT">`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE.name)}">`,
+    `<meta property="og:title" content="${escapeHtml(title)}">`,
+    description && `<meta property="og:description" content="${escapeHtml(description)}">`,
+    url && `<meta property="og:url" content="${escapeHtml(url)}">`,
+    image && `<meta property="og:image" content="${escapeHtml(image)}">`,
+    image && `<meta property="og:image:alt" content="${escapeHtml(SITE.name)}">`,
+    `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">`,
+    `<!-- /ANTEPRIMA -->`,
+  ].filter(Boolean).map((line) => `  ${line}`).join("\n");
+
+  if (!html.includes("</head>")) {
+    warn(`${page}: manca </head>, anteprima non aggiunta.`);
+    continue;
+  }
+  const updated = html.replace("</head>", `${meta}\n</head>`);
+  if (updated !== original) writeFileSync(file, updated);
+}
+
+
 console.log(`Create ${events.length} pagine in eventi/:`);
 events.forEach((event) => console.log(`  ${eventPath(event)}`));
+console.log(`\nAnteprima dei link aggiornata in ${pages.length} pagine.`);
+const photoCount = gallery.reduce((sum, album) => sum + album.photos.length, 0);
+console.log(`Foto negli album: ${photoCount} (elenco in src/scripts/elenco-foto.js).`);
 if (warnings.length) {
   console.log(`\nDa controllare (${warnings.length}):`);
   warnings.forEach((message) => console.log(`  ⚠ ${message}`));

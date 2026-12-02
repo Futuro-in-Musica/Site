@@ -42,6 +42,17 @@ function albumCoverPath(album) {
 
 const isPdf = (path) => /\.pdf$/i.test(path ?? "");
 
+/**
+ * Foto degli album. Se in data.js un album non ha l'elenco "photos",
+ * si usano le foto trovate nella sua cartella durante la pubblicazione
+ * (le elenca src/tools/genera-pagine-eventi.mjs in src/scripts/elenco-foto.js).
+ */
+function withFolderPhotos(gallery, folderFiles = {}) {
+  return gallery.map((album) => (album.photos?.length
+    ? album
+    : { ...album, photos: folderFiles[album.folder] ?? [] }));
+}
+
 /** Testo dell'articolo → paragrafi. Una riga vuota separa i paragrafi;
     un "a capo" semplice vale come uno spazio, così in data.js si possono
     spezzare le righe lunghe senza cambiare il testo. */

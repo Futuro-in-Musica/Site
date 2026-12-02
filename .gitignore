@@ -1,1 +1,4 @@
 .DS_Store
+
+# Elenco delle foto: lo crea lo script di pubblicazione
+src/scripts/elenco-foto.js

@@ -1536,6 +1536,53 @@ h3 {
   text-transform: uppercase;
 }
 
+/* Foto dell'album divise per anno e, dentro l'anno, per nome */
+.photo-year {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  margin: 3.5rem 0 1.5rem;
+  padding-bottom: .6rem;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+}
+
+.album-photos > .photo-year:first-child {
+  margin-top: 0;
+}
+
+.photo-year span {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: .9rem;
+  font-weight: 400;
+}
+
+.photo-section + .photo-section {
+  margin-top: 2rem;
+}
+
+.photo-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .75rem;
+  margin-bottom: .75rem;
+}
+
+.photo-section-header h4 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+
+.photo-section-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
@@ -1649,20 +1696,62 @@ h3 {
   background: rgb(10 10 16 / .95);
 }
 
+.lightbox {
+  overflow: hidden;   /* la foto ingrandita non fa comparire le barre di scorrimento */
+}
+
+/* Spazio della foto: qui si ingrandisce, si sposta e si scorre col dito */
+.lightbox-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  touch-action: none;   /* pizzico e trascinamento li gestisce site.js */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .lightbox img {
   max-width: min(92vw, 80rem);
   max-height: 80vh;
   border-radius: var(--radius-sm);
+  transform-origin: center;
+  cursor: zoom-in;
+  -webkit-touch-callout: none;
+}
+
+.lightbox.is-zoomed img {
+  border-radius: 0;
+  cursor: grab;
+}
+
+.lightbox.is-zoomed img:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox img.is-animating {
+    transition: transform .25s ease;
+  }
 }
 
 .lightbox-caption {
+  position: relative;
   margin: .8rem 0 0;
   font-family: var(--serif);
   font-size: 1.15rem;
+  text-shadow: 0 1px 4px rgb(0 0 0 / .8);
+}
+
+/* Da ingrandita la didascalia lascia tutto lo spazio alla foto */
+.lightbox.is-zoomed .lightbox-caption {
+  visibility: hidden;
 }
 
 .lightbox button {
   position: fixed;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 48px;
@@ -1691,6 +1780,9 @@ h3 {
 }
 
 .lightbox-close { top: 1rem; right: 1rem; }
+.lightbox-zoom  { top: 1rem; right: 4.5rem; }
+.lightbox.is-missing .lightbox-zoom { display: none; }
+.lightbox button[hidden] { display: none; }
 .lightbox-prev  { left: 1rem;  top: 50%; translate: 0 -50%; }
 .lightbox-next  { right: 1rem; top: 50%; translate: 0 -50%; }
 

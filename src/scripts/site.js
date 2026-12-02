@@ -225,8 +225,14 @@ function initGroupSwitch() {
 
 /* ---------- Eventi: dati e indirizzi ---------- */
 
+/** Gli album di data.js, con le foto trovate nelle cartelle (vedi shared.js).
+    PHOTO_FILES è in elenco-foto.js, creato a ogni pubblicazione: se manca
+    (sito aperto dal computer senza aver lanciato lo script) restano solo
+    le foto scritte a mano in data.js. */
+const ALBUM_LIST = withFolderPhotos(GALLERY, typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES);
+
 /** Gli eventi di data.js, ordinati per data e con il loro indirizzo (vedi shared.js). */
-const EVENT_LIST = prepareEvents(EVENTS, GALLERY);
+const EVENT_LIST = prepareEvents(EVENTS, ALBUM_LIST);
 
 EVENT_LIST.filter((e) => e.missingAlbum).forEach((e) =>
   console.warn(`Evento "${e.title}": l'album "${e.album}" non esiste in GALLERY`));
@@ -627,12 +633,12 @@ const longDateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month:
 /** Prepara gli album di data.js: percorsi completi, copertina, ordine. */
 function prepareAlbums() {
   // Indirizzo dell'album: titolo + anno, reso unico se serve (vedi shared.js)
-  const ids = albumIds(GALLERY);
+  const ids = albumIds(ALBUM_LIST);
 
-  const albums = GALLERY.map((album, i) => {
+  const albums = ALBUM_LIST.map((album, i) => {
     const photos = (album.photos ?? []).map((photo) => {
       const { file, caption = "" } = typeof photo === "string" ? { file: photo } : photo;
-      return { src: siteUrl(album.folder + file), caption };
+      return { src: siteUrl(album.folder + file), caption, ...photoNameParts(file) };
     });
     const cover = albumCoverPath(album);
 
@@ -677,6 +683,112 @@ function albumCard(album) {
 /** Quante foto mostrare alla volta dentro un album. */
 const PHOTOS_PER_BATCH = 24;
 
+/* ----- Foto divise per anno e per nome -----
+   Dal nome del file "2012_concerto_natale_3.jpg" si ricavano l'anno
+   (2012) e il nome ("Concerto natale"); se dopo l'anno ci sono mese e
+   giorno (2012_05_27_concerto_3.jpg) il nome diventa "27 Maggio Concerto".
+   Il numero finale non conta, così tutte le foto con lo stesso nome
+   finiscono insieme.
+   Dentro un album le foto sono divise per anno, dal più recente, e dentro
+   ogni anno per nome, nell'ordine dei file (prima quelli con la data, in
+   ordine di data). Le foto con un nome diverso da questo schema vanno in
+   fondo, sotto "Altre foto". Un album con un solo anno e un solo nome
+   non viene diviso. */
+
+const PHOTO_NAME = /^(\d{4})[_-](.+?)(?:[_-]\d+)?\.[a-z0-9]+$/i;
+
+/* Dopo l'anno possono esserci anche mese e giorno, oppure solo il mese:
+     2012_05_27_concerto_3.jpg → nome "27 Maggio Concerto"
+     2012_05_concerto_3.jpg    → nome "Maggio Concerto"
+     2012_05_27_3.jpg          → nome "27 Maggio" */
+const PHOTO_MONTHS = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+const PHOTO_DAY_MONTH = /^(\d{2})[_-](\d{1,2})(?:[_-](.*))?$/;   // mese, giorno, resto
+const PHOTO_MONTH = /^(\d{2})[_-](\D.*)$/;                       // mese, resto
+
+/**
+ * "2012_05_27_concerto_natale_3.jpg"
+ *   → { year: "2012", name: "27 Maggio Concerto natale", sort: "concerto natale 0527",
+ *       date: "27 Maggio 2012" }
+ * "date" compare nella didascalia della foto ingrandita: "27 Maggio 2012",
+ * "Maggio 2012" oppure solo "2012", secondo quello che c'è nel nome del file.
+ * "sort" serve a mettere in ordine le sezioni "Per nome": prima il nome,
+ * poi la data (così "Concerto" del 3 giugno viene dopo quello del 27 maggio).
+ */
+function photoNameParts(file) {
+  const base = String(file).split("/").pop();
+  const match = base.match(/^(\d{4})[_-](.+)\.[a-z0-9]+$/i);
+  if (!match) return { year: "", name: "", sort: "", date: "" };
+
+  let rest = match[2];
+  let month = 0;
+  let day = 0;
+  const dayMonth = rest.match(PHOTO_DAY_MONTH);
+  const onlyMonth = rest.match(PHOTO_MONTH);
+  if (dayMonth && isMonth(dayMonth[1]) && isDay(dayMonth[2])) {
+    [month, day, rest] = [Number(dayMonth[1]), Number(dayMonth[2]), dayMonth[3] ?? ""];
+  } else if (onlyMonth && isMonth(onlyMonth[1])) {
+    [month, rest] = [Number(onlyMonth[1]), onlyMonth[2]];
+  }
+
+  // Il numero finale (2012_concerto_3) non fa parte del nome
+  const words = (month ? rest.replace(/(^|[_-])\d+$/, "") : base.match(PHOTO_NAME)?.[2] ?? rest)
+    .replace(/[_-]+/g, " ").trim();
+  const title = words.charAt(0).toUpperCase() + words.slice(1);
+  const date = month ? [day || "", PHOTO_MONTHS[month - 1]].filter(Boolean).join(" ") : "";
+  if (!title && !date) return { year: "", name: "", sort: "", date: "" };
+
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    year: match[1],
+    name: [date, title].filter(Boolean).join(" "),
+    sort: `${words.toLowerCase()} ${pad(month)}${pad(day)}`,
+    date: [date, match[1]].filter(Boolean).join(" "),
+  };
+}
+
+const isMonth = (text) => Number(text) >= 1 && Number(text) <= 12;
+const isDay = (text) => Number(text) >= 1 && Number(text) <= 31;
+
+/** Dal più recente al più vecchio. Per l'ordine contrario: a.year.localeCompare(b.year) */
+const byYear = (a, b) => b.year.localeCompare(a.year);
+
+const photoCount = (n) => (n === 1 ? "1 foto" : `${n} foto`);
+
+/**
+ * Le foto dell'album divise per anno e, dentro l'anno, per nome:
+ * [{ year, yearMeta, title, meta, photos }], una voce per ogni nome.
+ * Album con un solo anno e un solo nome (o con view: "tutte" in data.js):
+ * una sola voce, senza titoli.
+ */
+function photoSections(album) {
+  const distinct = (key) => new Set(album.photos.map((photo) => photo[key].toLowerCase()).filter(Boolean)).size;
+  if (album.view === "tutte" || (distinct("year") < 2 && distinct("name") < 2)) {
+    return [{ year: "", yearMeta: "", title: "", meta: "", photos: album.photos }];
+  }
+
+  const years = new Map();
+  const others = [];
+  album.photos.forEach((photo) => {
+    if (!photo.year) return others.push(photo);
+    if (!years.has(photo.year)) years.set(photo.year, { year: photo.year, names: new Map() });
+    const names = years.get(photo.year).names;
+    const id = photo.name.toLowerCase();
+    if (!names.has(id)) names.set(id, { title: photo.name, photos: [] });
+    names.get(id).photos.push(photo);
+  });
+
+  const sections = [...years.values()].sort(byYear).flatMap(({ year, names }) => {
+    const groups = [...names.values()];
+    const yearMeta = photoCount(groups.reduce((sum, group) => sum + group.photos.length, 0));
+    return groups.map((group) => ({ year, yearMeta, ...group, meta: photoCount(group.photos.length) }));
+  });
+  if (others.length) {
+    sections.push({ year: "Altre foto", yearMeta: photoCount(others.length), title: "", meta: "", photos: others });
+  }
+  return sections;
+}
+
 function photoFigure(album, photo, index) {
   const alt = photo.caption || `${album.title}, foto ${index + 1}`;
   return `
@@ -690,7 +802,9 @@ function photoFigure(album, photo, index) {
 
 /** Struttura della pagina di un album; le foto le aggiunge showMorePhotos(). */
 function albumView(album) {
-  const placeholders = album.photos.length ? "" : `<figure>${PHOTO_PLACEHOLDER}</figure>`.repeat(3);
+  const placeholders = album.photos.length
+    ? ""
+    : `<div class="photo-grid">${`<figure>${PHOTO_PLACEHOLDER}</figure>`.repeat(3)}</div>`;
 
   return `
     <a class="text-link back-link" href="#">← Tutti gli album</a>
@@ -702,7 +816,7 @@ function albumView(album) {
         <p class="album-event"><a class="text-link" href="${eventUrl(event)}">${
           event.paragraphs.length ? "Leggi il racconto" : "Vai all’evento"}: ${escapeHtml(event.title)} →</a></p>`).join("")}
     </header>
-    <div class="photo-grid">${placeholders}</div>
+    <div class="album-photos">${placeholders}</div>
     <div class="load-more">
       <button class="btn btn-outline" type="button" hidden>Mostra altre foto</button>
     </div>`;
@@ -716,6 +830,9 @@ function initGallery() {
   const pageTitle = document.title;
   let currentAlbum = null;
   let shownPhotos = 0;
+  let viewPhotos = [];        // foto dell'album nell'ordine mostrato (per il visualizzatore)
+  let viewSections = [];
+  let lastSection = -1;       // ultima sezione già comparsa
 
   // Quando il pulsante "Mostra altre foto" si avvicina allo schermo
   // (600 pixel prima), il gruppo successivo viene aggiunto da solo.
@@ -725,18 +842,38 @@ function initGallery() {
       }, { rootMargin: "600px 0px" })
     : null;
 
-  /** Aggiunge il prossimo gruppo di foto dell'album aperto. */
+  /** Aggiunge il prossimo gruppo di foto dell'album aperto
+      (con il titolo di ogni nuova sezione, se le foto sono divise). */
   function showMorePhotos() {
-    const grid = gallery.querySelector(".photo-grid");
+    const container = gallery.querySelector(".album-photos");
     const button = gallery.querySelector(".load-more button");
-    if (!currentAlbum || !grid) return;
+    if (!currentAlbum || !container) return;
 
-    const batch = currentAlbum.photos.slice(shownPhotos, shownPhotos + PHOTOS_PER_BATCH);
-    grid.insertAdjacentHTML("beforeend",
-      batch.map((photo, i) => photoFigure(currentAlbum, photo, shownPhotos + i)).join(""));
+    const batch = viewPhotos.slice(shownPhotos, shownPhotos + PHOTOS_PER_BATCH);
+    let html = "";
+    batch.forEach(({ photo, section }, i) => {
+      if (section !== lastSection) {
+        if (html) container.lastElementChild.querySelector(".photo-grid").insertAdjacentHTML("beforeend", html);
+        html = "";
+        lastSection = section;
+        const { year, yearMeta, title, meta } = viewSections[section];
+        // Titolo dell'anno, solo all'inizio di un anno nuovo
+        if (year && year !== viewSections[section - 1]?.year) {
+          container.insertAdjacentHTML("beforeend", `
+            <h3 class="photo-year">${escapeHtml(year)} <span>${escapeHtml(yearMeta)}</span></h3>`);
+        }
+        container.insertAdjacentHTML("beforeend", `
+          <section class="photo-section">
+            ${title ? `<header class="photo-section-header"><h4>${escapeHtml(title)}</h4><p>${escapeHtml(meta)}</p></header>` : ""}
+            <div class="photo-grid"></div>
+          </section>`);
+      }
+      html += photoFigure(currentAlbum, photo, shownPhotos + i);
+    });
+    if (html) container.lastElementChild.querySelector(".photo-grid").insertAdjacentHTML("beforeend", html);
     shownPhotos += batch.length;
 
-    const remaining = currentAlbum.photos.length - shownPhotos;
+    const remaining = viewPhotos.length - shownPhotos;
     button.hidden = remaining === 0;
     button.textContent = `Mostra altre foto (${remaining})`;
 
@@ -754,8 +891,11 @@ function initGallery() {
     autoLoad?.disconnect();
     currentAlbum = albums.find((album) => `#${album.id}` === location.hash) ?? null;
     shownPhotos = 0;
+    lastSection = -1;
 
     if (currentAlbum) {
+      viewSections = photoSections(currentAlbum);
+      viewPhotos = viewSections.flatMap((section, i) => section.photos.map((photo) => ({ photo, section: i })));
       gallery.innerHTML = albumView(currentAlbum);
       document.title = `${currentAlbum.title} · ${pageTitle}`;
       gallery.querySelector(".load-more button").addEventListener("click", showMorePhotos);
@@ -779,11 +919,12 @@ function initGallery() {
     gallery.scrollIntoView({ block: "start" });
   });
 
-  // Clic su una foto: si apre il visualizzatore sulle foto dell'album
+  // Clic su una foto: si apre il visualizzatore sulle foto dell'album,
+  // nello stesso ordine in cui sono mostrate
   gallery.addEventListener("click", (event) => {
     const button = event.target.closest(".zoom");
     if (!button || !currentAlbum) return;
-    openLightbox(currentAlbum.photos, Number(button.dataset.index));
+    openLightbox(viewPhotos.map(({ photo }) => photo), Number(button.dataset.index));
   });
 
   enableImageStates(gallery);
@@ -1047,21 +1188,191 @@ function openLightbox(photos, index) {
   lightbox.dialog.showModal();
 }
 
+/* Zoom: doppio clic (o doppio tocco), pizzico con due dita, rotellina del
+   mouse o trackpad, pulsante "+" e tasti + − 0. Da ingrandita la foto si
+   sposta trascinandola. Da non ingrandita, scorrendo col dito a destra o
+   a sinistra si passa alla foto precedente o successiva. */
+const ZOOM_MAX = 4;        // ingrandimento massimo (4 = quattro volte)
+const ZOOM_STEP = 2.5;     // ingrandimento del doppio clic e del pulsante
+
 function createLightbox() {
   const dialog = document.createElement("dialog");
   dialog.className = "lightbox";
   dialog.innerHTML = `
-    <button class="lightbox-close" type="button" aria-label="Chiudi">×</button>
-    <img alt="">
+    <div class="lightbox-stage"><img alt="" draggable="false"></div>
     <p class="lightbox-caption"></p>
+    <button class="lightbox-close" type="button" aria-label="Chiudi">×</button>
+    <button class="lightbox-zoom" type="button" aria-label="Ingrandisci">+</button>
     <button class="lightbox-prev" type="button" aria-label="Foto precedente">‹</button>
     <button class="lightbox-next" type="button" aria-label="Foto successiva">›</button>`;
   document.body.append(dialog);
 
+  const stage = dialog.querySelector(".lightbox-stage");
   const image = dialog.querySelector("img");
   const caption = dialog.querySelector(".lightbox-caption");
+  const zoomButton = dialog.querySelector(".lightbox-zoom");
   const prev = dialog.querySelector(".lightbox-prev");
   const next = dialog.querySelector(".lightbox-next");
+
+  /* ----- Zoom ----- */
+
+  // Ingrandimento e spostamento della foto rispetto alla sua posizione normale
+  const view = { scale: 1, x: 0, y: 0 };
+
+  /** Non lascia uscire la foto ingrandita dallo schermo. */
+  function clamp() {
+    const limitX = Math.max(0, (image.offsetWidth * view.scale - window.innerWidth) / 2);
+    const limitY = Math.max(0, (image.offsetHeight * view.scale - window.innerHeight) / 2);
+    view.x = Math.min(limitX, Math.max(-limitX, view.x));
+    view.y = Math.min(limitY, Math.max(-limitY, view.y));
+  }
+
+  function render({ animate = false } = {}) {
+    if (view.scale <= 1.01) Object.assign(view, { scale: 1, x: 0, y: 0 });
+    clamp();
+    image.classList.toggle("is-animating", animate);
+    image.style.transform = view.scale === 1 ? "" : `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+    const zoomed = view.scale > 1;
+    dialog.classList.toggle("is-zoomed", zoomed);
+    zoomButton.textContent = zoomed ? "−" : "+";
+    zoomButton.setAttribute("aria-label", zoomed ? "Riduci" : "Ingrandisci");
+  }
+
+  /** Porta l'ingrandimento a "scale", tenendo fermo il punto dello schermo (clientX, clientY). */
+  function zoomTo(scale, clientX, clientY, options) {
+    scale = Math.min(ZOOM_MAX, Math.max(1, scale));
+    const rect = image.getBoundingClientRect();
+    // Centro della foto nella sua posizione normale
+    const centerX = rect.left + rect.width / 2 - view.x;
+    const centerY = rect.top + rect.height / 2 - view.y;
+    const px = (clientX ?? centerX) - centerX;
+    const py = (clientY ?? centerY) - centerY;
+    view.x = px - (px - view.x) * (scale / view.scale);
+    view.y = py - (py - view.y) * (scale / view.scale);
+    view.scale = scale;
+    render(options);
+  }
+
+  const resetZoom = () => {
+    Object.assign(view, { scale: 1, x: 0, y: 0 });
+    render();
+  };
+
+  /** Doppio clic o pulsante: ingrandisce, oppure torna alla foto intera. */
+  const toggleZoom = (clientX, clientY) =>
+    zoomTo(view.scale > 1 ? 1 : ZOOM_STEP, clientX, clientY, { animate: true });
+
+  /* ----- Dita e mouse ----- */
+
+  const pointers = new Map();   // dita (o mouse) appoggiati sulla foto
+  let gesture = null;           // trascinamento o pizzico in corso
+  let lastTap = null;           // per riconoscere il doppio tocco
+  let moved = false;            // dopo un trascinamento il clic non chiude
+  let onImage = false;          // il dito (o il mouse) è stato appoggiato sulla foto
+
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const middle = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+  function startGesture() {
+    const points = [...pointers.values()];
+    gesture = points.length >= 2
+      ? { type: "pinch", distance: distance(points[0], points[1]), scale: view.scale, center: middle(points[0], points[1]) }
+      : { type: "drag", start: points[0], x: view.x, y: view.y };
+  }
+
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || dialog.classList.contains("is-missing")) return;
+    if (pointers.size === 0) {
+      moved = false;
+      onImage = event.target === image;
+    }
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    stage.setPointerCapture(event.pointerId);
+    startGesture();
+  });
+
+  stage.addEventListener("pointermove", (event) => {
+    if (!pointers.has(event.pointerId) || !gesture) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const points = [...pointers.values()];
+
+    if (gesture.type === "pinch" && points.length >= 2) {
+      moved = true;
+      const center = middle(points[0], points[1]);
+      // Prima si sposta insieme alle dita, poi si ingrandisce attorno al loro centro
+      view.x += center.x - gesture.center.x;
+      view.y += center.y - gesture.center.y;
+      gesture.center = center;
+      zoomTo(gesture.scale * distance(points[0], points[1]) / gesture.distance, center.x, center.y);
+    } else if (gesture.type === "drag") {
+      const dx = event.clientX - gesture.start.x;
+      const dy = event.clientY - gesture.start.y;
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      if (view.scale > 1) {
+        view.x = gesture.x + dx;
+        view.y = gesture.y + dy;
+        render();
+      }
+    }
+  });
+
+  function endPointer(event) {
+    if (!pointers.has(event.pointerId)) return;
+    const start = gesture?.type === "drag" ? gesture.start : null;
+    pointers.delete(event.pointerId);
+
+    if (pointers.size > 0) {
+      startGesture();   // da due dita a una: si continua a trascinare
+      return;
+    }
+    gesture = null;
+    if (event.type === "pointercancel" || !start) return;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+
+    // Scorrimento orizzontale sulla foto intera: precedente / successiva
+    if (view.scale === 1 && box.photos.length > 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      box.show(box.current + (dx < 0 ? 1 : -1));
+      return;
+    }
+
+    // Doppio tocco (o doppio clic) nello stesso punto: zoom
+    if (!moved) {
+      const now = event.timeStamp;
+      if (lastTap && now - lastTap.time < 320 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 30) {
+        lastTap = null;
+        if (onImage || view.scale > 1) {
+          moved = true;   // il clic che segue non deve chiudere il visualizzatore
+          toggleZoom(event.clientX, event.clientY);
+        }
+      } else {
+        lastTap = { time: now, x: event.clientX, y: event.clientY };
+      }
+    }
+  }
+  stage.addEventListener("pointerup", endPointer);
+  stage.addEventListener("pointercancel", endPointer);
+
+  // Rotellina del mouse e pizzico sul trackpad (che arriva come rotellina + Ctrl)
+  stage.addEventListener("wheel", (event) => {
+    if (dialog.classList.contains("is-missing")) return;
+    event.preventDefault();
+    const speed = event.ctrlKey ? 0.01 : 0.002;
+    const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    zoomTo(view.scale * Math.exp(-delta * speed), event.clientX, event.clientY);
+  }, { passive: false });
+
+  // Clic sullo spazio vuoto attorno alla foto: chiude (non dopo un trascinamento).
+  // Si guarda dove è stato premuto, perché il clic arriva sempre allo spazio
+  // della foto (che "trattiene" il puntatore mentre si trascina).
+  stage.addEventListener("click", () => {
+    if (!onImage && !moved && view.scale === 1) dialog.close();
+  });
+
+  window.addEventListener("resize", () => { if (dialog.open) render(); });
+
+  /* ----- Foto mostrata ----- */
 
   const box = {
     dialog,
@@ -1071,10 +1382,14 @@ function createLightbox() {
       const total = box.photos.length;
       box.current = (index + total) % total;
       const photo = box.photos[box.current];
+      resetZoom();
       dialog.classList.remove("is-missing");
       image.src = photo.src;
       image.alt = photo.caption;
-      caption.textContent = photo.caption || `${box.current + 1} / ${total}`;
+      // Didascalia, data (dal nome del file: "27 Maggio 2012") e, se non
+      // c'è la didascalia, il numero della foto: "27 Maggio 2012 · 3 / 40"
+      caption.textContent = [photo.caption, photo.date, photo.caption ? "" : `${box.current + 1} / ${total}`]
+        .filter(Boolean).join(" · ");
       prev.hidden = next.hidden = total < 2;
 
       // Scarica in anticipo la foto precedente e la successiva,
@@ -1090,8 +1405,10 @@ function createLightbox() {
   image.addEventListener("error", () => dialog.classList.add("is-missing"));
 
   dialog.querySelector(".lightbox-close").addEventListener("click", () => dialog.close());
+  zoomButton.addEventListener("click", () => toggleZoom());
   prev.addEventListener("click", () => box.show(box.current - 1));
   next.addEventListener("click", () => box.show(box.current + 1));
+  dialog.addEventListener("close", resetZoom);
 
   // Clic sullo sfondo scuro: chiude
   dialog.addEventListener("click", (event) => {
@@ -1101,6 +1418,9 @@ function createLightbox() {
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") box.show(box.current - 1);
     if (event.key === "ArrowRight") box.show(box.current + 1);
+    if (event.key === "+" || event.key === "=") zoomTo(view.scale * 1.5, undefined, undefined, { animate: true });
+    if (event.key === "-") zoomTo(view.scale / 1.5, undefined, undefined, { animate: true });
+    if (event.key === "0") zoomTo(1, undefined, undefined, { animate: true });
   });
 
   return box;

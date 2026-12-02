@@ -20,6 +20,7 @@ src/
                       le pagine degli eventi (non fanno parte del sito)
 eventi/               pagine degli eventi: le crea Cloudflare a ogni
                       pubblicazione, NON vanno su GitHub e non si modificano
+                      (lo stesso vale per src/scripts/elenco-foto.js)
 ```
 
 ## Cosa modificare
@@ -36,7 +37,8 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 | componenti (un elenco per gruppo)     | `src/scripts/data.js` → `PLAYERS`           |
 | direttori, maestri, collaboratori passati | `src/scripts/data.js` → `CONDUCTORS`    |
 | attività (ensemble jazz, …)           | `src/scripts/data.js` → `ACTIVITIES`        |
-| album e foto della galleria           | `src/scripts/data.js` → `GALLERY` + cartelle in `photos/` |
+| album della galleria                  | `src/scripts/data.js` → `GALLERY`           |
+| foto di un album                      | la sua cartella in `photos/` (si leggono da sole) |
 | foto grande della pagina iniziale     | sostituisci `photos/orchestra.jpg`          |
 | testi di storia, associazione, contatti | il file `.html` in `src/pages/`           |
 | informativa privacy                   | `src/pages/privacy.html`                    |
@@ -179,6 +181,15 @@ i 300 KB circa WhatsApp spesso non le mostra. Le anteprime vengono
 salvate da WhatsApp e Facebook: se cambi la locandina dopo aver già
 condiviso il link, la vecchia anteprima può restare per qualche giorno.
 
+## Anteprima dei link delle altre pagine
+
+Anche la pagina iniziale e le pagine di `src/pages/` hanno l'anteprima
+quando si condivide il link: titolo e descrizione sono quelli scritti in
+cima a ogni pagina (`<title>` e `<meta name="description">`), l'immagine
+è `photos/orchestra.jpg` (tienila sotto i 300 KB circa). La scrive lo
+script di pubblicazione prima di `</head>`, tra i commenti `ANTEPRIMA`:
+non va modificata a mano.
+
 ## Pubblicazione (Cloudflare Pages)
 
 Le pagine in `eventi/` le crea lo script
@@ -193,7 +204,8 @@ Se `data.js` contiene un errore (una virgola o un apice mancante) lo
 script si ferma e la pubblicazione non avviene: il sito resta com'era e
 nel registro della build di Cloudflare c'è scritto dove si trova l'errore.
 Lo script segnala anche, come "Da controllare", volantini o album non
-trovati e immagini troppo pesanti per le anteprime.
+trovati, cartelle degli album mancanti o vuote e immagini troppo
+pesanti per le anteprime.
 
 ## Pubblicazione su Aruba (in alternativa a Cloudflare)
 
@@ -227,10 +239,36 @@ dalla cartella del sito lancia `node src/tools/genera-pagine-eventi.mjs`.
 ## Galleria
 
 - Un album per evento, ognuno con la sua cartella dentro `photos/`.
-- Per non scrivere a mano i nomi dei file, apri nel browser
-  `src/tools/elenco-foto.html`, scegli la cartella, controlla il
-  percorso proposto (aggiungi le sottocartelle, es.
-  `photos/Trasferte/2023Weilburg/`) e copia il testo dentro `GALLERY`.
+- **Le foto si prendono da sole dalla cartella**: in `GALLERY` basta
+  scrivere titolo e `folder` dell'album (es.
+  `photos/Trasferte/2023Weilburg/`), senza i nomi dei file. A ogni
+  pubblicazione lo script elenca le foto della cartella (jpg, png, webp)
+  in ordine di nome: con nomi come `2023_weilburg_1.jpg`,
+  `2023_weilburg_2.jpg`… il 2 viene prima del 10. Per aggiungere o
+  togliere foto basta aggiungerle o toglierle dalla cartella.
+- **Foto divise per anno o per nome**: chiamando le foto
+  `anno_nome_numero` (es. `2012_concerto_natale_3.jpg`), dentro l'album
+  compare il selettore **Tutte · Per anno · Per nome** e le foto sono
+  divise in sezioni con il loro titolo. Le foto con lo stesso nome
+  stanno insieme, qualunque sia il numero. Per anno si parte dal più
+  recente, per nome in ordine alfabetico. All'apertura l'album è diviso
+  per anno; per cambiare, aggiungi all'album in `data.js`
+  `view: "nome"` (o `"tutte"`). Il selettore compare solo se l'album ha
+  almeno due anni o due nomi; le foto con un nome diverso finiscono in
+  fondo, sotto "Altre foto".
+- I file che iniziano con `00` (icone, copertine) non compaiono tra le
+  foto dell'album; si possono usare come `cover`.
+- Se vuoi scegliere tu quali foto e in che ordine, o mettere le
+  didascalie, scrivi l'elenco `photos` dell'album in `data.js`: allora
+  vale quello (le istruzioni sono sopra `GALLERY`).
+- L'elenco delle foto finisce in `src/scripts/elenco-foto.js`, che lo
+  script ricrea ogni volta: non si modifica e non va su GitHub. Aprendo
+  il sito dal computer, gli album sono vuoti finché non si lancia
+  `node src/tools/genera-pagine-eventi.mjs`.
+- Aperta una foto, la si ingrandisce con un doppio clic (o doppio
+  tocco), allargando due dita, con la rotellina o con il pulsante "+";
+  da ingrandita la si sposta trascinandola. Sul telefono, scorrendo col
+  dito si passa alla foto successiva.
 - Dentro un album le foto compaiono a gruppi di 24 mentre si scorre.
   Per cambiare il numero, in `site.js` cerca `PHOTOS_PER_BATCH`.
 - **Peso delle foto**: riducile prima di caricarle (lato lungo 2000
