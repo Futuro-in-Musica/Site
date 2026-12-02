@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Concerto di primavera · Futuro in Musica</title>
+  <meta name="description" content="Domenica 14 marzo 2027, ore 21:00 · Teatro Comunale, Città · Beethoven, Sinfonia n. 7 · Mozart, Concerto per clarinetto">
+  <meta name="theme-color" content="#f8f5ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15141c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../src/style/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Futuro in Musica">
+  <meta property="og:title" content="Concerto di primavera">
+  <meta property="og:description" content="Domenica 14 marzo 2027, ore 21:00 · Teatro Comunale, Città · Beethoven, Sinfonia n. 7 · Mozart, Concerto per clarinetto">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicEvent",
+  "name": "Concerto di primavera",
+  "startDate": "2027-03-14T21:00",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "location": {
+    "@type": "Place",
+    "name": "Teatro Comunale, Città",
+    "address": "Teatro Comunale, Città"
+  },
+  "organizer": {
+    "@type": "Organization",
+    "name": "Futuro in Musica"
+  },
+  "description": "Domenica 14 marzo 2027, ore 21:00 · Teatro Comunale, Città · Beethoven, Sinfonia n. 7 · Mozart, Concerto per clarinetto"
+}
+  </script>
+</head>
+<body data-event="concerto-di-primavera-2027">
+
+  <!-- Intestazione e menu: li costruisce site.js (il menu si modifica in data.js) -->
+  <header class="site-header"></header>
+
+  <main>
+    <div class="wrap page">
+
+      <!-- Il contenuto lo costruisce site.js con i dati di EVENTS in data.js.
+           Questa pagina fa da modello: durante la pubblicazione
+           src/tools/genera-pagine-eventi.mjs ne crea una copia per ogni
+           evento, in eventi/<indirizzo>/. Aperta direttamente mostra
+           l'evento indicato nell'indirizzo: evento.html?e=<indirizzo> -->
+      <div id="event"></div>
+
+    </div>
+  </main>
+
+  <!-- Piè di pagina: lo costruisce site.js -->
+  <footer class="site-footer"></footer>
+
+  <script src="../../src/scripts/data.js"></script>
+  <script src="../../src/scripts/shared.js"></script>
+  <script src="../../src/scripts/site.js"></script>
+</body>
+</html>

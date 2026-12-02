@@ -10,6 +10,7 @@
    6.  Pagina iniziale
    7.  Titoli delle pagine interne
    8.  Concerti
+   8b. Archivio, pagina dell'evento, Condividi
    9.  Componenti
    10. Storia
    11. Galleria e visualizzatore foto
@@ -695,6 +696,306 @@ h3 {
   box-shadow: 0 0 0 1px var(--line);
   transform: none;
   opacity: .85;
+}
+
+
+/* Titolo del concerto: porta alla pagina dell'evento */
+.concert h3 a {
+  text-decoration: none;
+}
+
+.concert h3 a:hover {
+  color: var(--accent);
+}
+
+/* Etichetta del tipo di evento ("Trasferta", "Festival"…) */
+.tag {
+  display: inline-block;
+  margin-left: .6rem;
+  padding: 0 .5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: .72rem;
+  letter-spacing: .06em;
+}
+
+.archive-link {
+  margin-top: 1.5rem;
+}
+
+
+/* ---------- 8b. Archivio, pagina dell'evento, Condividi ---------- */
+
+.archive-year + .archive-year {
+  margin-top: 3.5rem;
+}
+
+.archive-year-title {
+  margin: 0 0 1.5rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 2rem;
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 2.25rem 1.75rem;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.event-card-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--line) 50%, transparent) 14px 15px),
+    var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--staff);
+}
+
+.event-card-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Le locandine sono verticali: si vede la parte alta */
+.event-card-cover.is-poster img {
+  object-position: top;
+}
+
+.event-card:hover .event-card-cover img {
+  transform: scale(1.04);
+}
+
+.event-card-body p {
+  margin: 0;
+}
+
+.event-card-meta {
+  margin-top: 1rem !important;
+  color: var(--gold);
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.event-card h3 {
+  margin: .3rem 0 .2rem;
+  font-size: 1.35rem;
+  transition: color .2s;
+}
+
+.event-card:hover h3 {
+  color: var(--accent);
+}
+
+.event-card-place,
+.event-card-extras {
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.event-card-excerpt {
+  margin-top: .5rem !important;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.event-card-extras {
+  margin-top: .5rem !important;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Link all'evento dentro un album della galleria */
+.album-event {
+  margin-top: .75rem !important;
+}
+
+/* La pagina di un evento: testo a sinistra, locandina a destra */
+.event {
+  display: grid;
+  grid-template-columns: minmax(0, 42rem) 1fr;
+  gap: 0 4rem;
+  align-items: start;
+}
+
+.event-header {
+  grid-column: 1;
+  margin-bottom: 2.5rem;
+}
+
+.event-header h1 {
+  margin: 0 0 1rem;
+  font-weight: 600;
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.event-header p {
+  margin: .25rem 0;
+}
+
+.event-when {
+  font-weight: 600;
+}
+
+.event-place {
+  color: var(--muted);
+}
+
+.event .event-text {
+  grid-column: 1;
+  margin-bottom: 0;
+}
+
+.event-text p:last-child {
+  margin-bottom: 0;
+}
+
+.event-photos .subheading {
+  margin-top: 3rem;
+}
+
+.event-poster {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  position: sticky;
+  top: 6rem;
+}
+
+.event-poster .concert-poster {
+  grid-column: auto;
+  width: min(100%, 20rem);
+  transform: none;
+}
+
+.event-poster .concert-poster img {
+  max-height: none;
+}
+
+.event-photos .photo-grid {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+
+.event-album-link {
+  margin-top: 1.5rem;
+}
+
+/* Riquadro "Condividi" */
+.share {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 3rem;
+  margin-top: 4rem;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.share h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.share-group p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.share-buttons .btn {
+  padding: .55rem 1.1rem;
+}
+
+.share-text {
+  display: block;
+  width: 100%;
+  margin-bottom: .75rem;
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: .9rem/1.5 var(--sans);
+  resize: vertical;
+}
+
+.share-status {
+  grid-column: 1 / -1;
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.share-status:empty {
+  display: none;
+}
+
+/* Evento precedente / successivo */
+.event-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.event-nav a {
+  display: grid;
+  gap: .2rem;
+  max-width: 48%;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.event-nav a:hover {
+  color: var(--accent);
+}
+
+.event-nav span {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.event-nav .is-next {
+  margin-left: auto;
+  text-align: right;
 }
 
 
@@ -1597,7 +1898,48 @@ textarea {
 
 }
 
+@media (max-width: 56rem) {
+  /* Pagina dell'evento: la locandina va sotto il titolo */
+  .event {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-poster {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    margin-bottom: 2.5rem;
+  }
+
+  .event-poster .concert-poster {
+    width: min(100%, 16rem);
+  }
+}
+
+@media (max-width: 48rem) {
+  .share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 40rem) {
+  .share {
+    padding: 1.25rem;
+  }
+
+  .event-when .badge {
+    display: table;
+    margin-bottom: .4rem;
+  }
+
+  .event-nav {
+    flex-direction: column;
+  }
+
+  .event-nav a {
+    max-width: none;
+  }
+
   .concert,
   .concert.is-past {
     grid-template-columns: 4.25rem 1fr;

@@ -12,6 +12,14 @@ const SITE = {
   name: "Futuro in Musica",
   email: "info@example.it",
 
+  // Indirizzo del sito pubblicato, senza la barra finale. Serve per le
+  // anteprime dei link condivisi (WhatsApp, Facebook…): mettilo appena
+  // il dominio è definitivo.
+  url: "https://www.example.it",
+
+  // Aggiunti in fondo al testo pronto per i social (pulsante "Copia testo")
+  hashtags: "#futuroinmusica #orchestragiovanile",
+
   // Chiave gratuita da https://web3forms.com (serve per il modulo contatti)
   web3formsKey: "INSERISCI_LA_TUA_ACCESS_KEY",
 };
@@ -25,6 +33,7 @@ const SITE = {
 
 const MENU = [
   { label: "Concerti",     href: "src/pages/concerti.html" },
+  { label: "Archivio",     href: "src/pages/archivio.html" },
   { label: "Componenti",   href: "src/pages/componenti.html" },
   { label: "Attività",     href: "src/pages/attivita.html" },
   { label: "Galleria",     href: "src/pages/galleria.html" },
@@ -34,17 +43,35 @@ const MENU = [
 ];
 
 
-/* ---------- Concerti ----------
-   date:    "AAAA-MM-GG"
-   time:    "HH:MM"
-   link:    indirizzo per prenotare (lascia "" se non c'è)
-   poster:  volantino o post del concerto, ad esempio
-            "photos/volantini/natale-2026.jpg" (va bene anche un PDF);
-            lascia "" se non c'è ancora
-   I concerti vengono ordinati da soli e quelli già passati finiscono
-   automaticamente in "Concerti passati". */
+/* ---------- Concerti ed eventi ----------
+   Ogni evento ha la sua pagina (un "articolo"), che si può condividere.
+   I prossimi compaiono in "Concerti", quelli già passati finiscono da
+   soli nell'"Archivio". L'ordine in cui li scrivi qui non conta.
 
-const CONCERTS = [
+   date:    "AAAA-MM-GG"
+   time:    "HH:MM" (lascia "" se non serve)
+   title:   il titolo
+   place:   il luogo
+   program: il programma, in breve (lascia "" se non c'è)
+   link:    indirizzo per prenotare (lascia "" se non c'è)
+   poster:  volantino o locandina, ad esempio
+            "photos/Volantini/natale-2026.jpg" (va bene anche un PDF);
+            lascia "" se non c'è ancora
+
+   Facoltativi (si possono anche non scrivere):
+   type:    etichetta, ad esempio "Trasferta", "Festival", "Rassegna"
+   album:   il titolo di un album della GALLERIA (più in basso), ad
+            esempio "Weilburg 2023": le sue foto compaiono nell'articolo
+   text:    il racconto dell'evento, tra due apici inversi ` `
+            (su Mac: Alt+9; su Windows: Alt+96). Dentro si può andare a
+            capo e usare liberamente apostrofi e virgolette.
+            Una riga vuota fa iniziare un nuovo paragrafo.
+   id:      l'indirizzo della pagina. Di solito non serve: viene fatto
+            da titolo e anno (es. "concerto-di-natale-2026"). Scrivilo
+            solo se cambi il titolo di un evento già condiviso, mettendo
+            il vecchio indirizzo, così i link già inviati funzionano ancora. */
+
+const EVENTS = [
   {
     date: "2026-12-08",
     time: "18:00",
@@ -53,6 +80,12 @@ const CONCERTS = [
     program: "Programma natalizio",
     link: "",
     poster: "photos/Volantini/locandina_2312-1.jpg",
+    text: `
+      ESEMPIO – sostituisci con la presentazione del concerto.
+      Qui puoi raccontare il programma, i solisti, l'occasione.
+
+      Una riga vuota, come quella sopra, inizia un nuovo paragrafo.
+    `,
   },
   {
     date: "2027-03-14",
@@ -71,6 +104,37 @@ const CONCERTS = [
     program: "Colonne sonore e arie d’opera",
     link: "",
     poster: "",
+  },
+
+  // ESEMPI di eventi passati: data, luogo e testo sono da sistemare
+  {
+    date: "2023-07-15",
+    time: "",
+    type: "Trasferta",
+    title: "Trasferta a Weilburg",
+    place: "Weilburg, Germania",
+    program: "",
+    link: "",
+    poster: "",
+    album: "Weilburg 2023",
+    text: `
+      ESEMPIO – qui va il racconto della trasferta: il viaggio, i
+      concerti, le persone incontrate.
+
+      Le foto qui sotto arrivano dall'album "Weilburg 2023" della
+      galleria: non serve elencarle di nuovo.
+    `,
+  },
+  {
+    date: "2021-09-01",
+    time: "",
+    type: "Festival",
+    title: "Festival 2021",
+    place: "Città",
+    program: "",
+    link: "",
+    poster: "",
+    album: "Festival 2021",
   },
 ];
 

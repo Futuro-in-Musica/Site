@@ -112,6 +112,36 @@ function initFooter() {
 }
 
 
+/* ---------- Eventi: dati e indirizzi ---------- */
+
+/** Gli eventi di data.js, ordinati per data e con il loro indirizzo (vedi shared.js). */
+const EVENT_LIST = prepareEvents(EVENTS, GALLERY);
+
+EVENT_LIST.filter((e) => e.missingAlbum).forEach((e) =>
+  console.warn(`Evento "${e.title}": l'album "${e.album}" non esiste in GALLERY`));
+
+const isPastEvent = (event) => event.date < todayISO();
+
+/** Pagina di un evento. Aprendo il sito direttamente dal computer (file://)
+    le pagine in eventi/ non esistono, quindi si usa src/pages/evento.html. */
+function eventUrl(event) {
+  return location.protocol === "file:"
+    ? pageUrl(`evento.html?e=${encodeURIComponent(event.id)}`)
+    : siteUrl(eventPath(event));
+}
+
+/** Indirizzo da condividere: quello del sito pubblicato, se è indicato in SITE.url. */
+function eventShareUrl(event) {
+  const base = SITE.url && !SITE.url.includes("example.") ? `${SITE.url.replace(/\/$/, "")}/` : SITE_ROOT;
+  return new URL(eventPath(event), base).href;
+}
+
+const albumUrl = (album) => `${pageUrl("galleria.html")}#${album.id}`;
+
+/** "ore 21:00" oppure niente, se l'orario non c'è. */
+const timeText = (event) => (event.time ? `ore ${event.time}` : "");
+
+
 /* ---------- Concerti ---------- */
 
 /** Volantino del concerto: miniatura cliccabile (immagine) oppure solo link (PDF). */
@@ -119,9 +149,9 @@ function concertPoster(concert) {
   if (!concert.poster) return { thumbnail: "", link: "" };
 
   const src = escapeHtml(siteUrl(concert.poster));
-  const isPdf = /\.pdf$/i.test(concert.poster);
-  const link = `<a class="text-link poster-link" href="${src}" download>${isPdf ? "Volantino (PDF)" : "Scarica il volantino"}</a>`;
-  if (isPdf) return { thumbnail: "", link };
+  const pdf = isPdf(concert.poster);
+  const link = `<a class="text-link poster-link" href="${src}" download>${pdf ? "Volantino (PDF)" : "Scarica il volantino"}</a>`;
+  if (pdf) return { thumbnail: "", link };
 
   const title = escapeHtml(concert.title);
   const thumbnail = `
@@ -145,9 +175,15 @@ function concertCard(concert, { past = false, featured = false } = {}) {
   const bookButton = concert.link && !past
     ? `<a class="btn btn-outline" href="${escapeHtml(concert.link)}">Prenota</a>`
     : "";
-  const actions = bookButton || poster.link
-    ? `<div class="concert-actions">${bookButton}${poster.link}</div>`
+  const readLink = concert.paragraphs.length
+    ? `<a class="text-link" href="${eventUrl(concert)}">${past ? "Leggi il racconto" : "Leggi di più"} →</a>`
     : "";
+  const photosLink = concert.album?.photos?.length
+    ? `<a class="text-link" href="${albumUrl(concert.album)}">Foto (${concert.album.photos.length})</a>`
+    : "";
+  const links = [bookButton, readLink, photosLink, poster.link].join("");
+  const meta = [weekdayFormat.format(date), timeText(concert)].filter(Boolean).join(" · ");
+  const type = concert.type ? `<span class="tag">${escapeHtml(concert.type)}</span>` : "";
 
   return `
     <article class="${classes}">
@@ -157,11 +193,11 @@ function concertCard(concert, { past = false, featured = false } = {}) {
         <span class="year">${date.getFullYear()}</span>
       </time>
       <div class="concert-body">
-        <p class="concert-meta">${badge}${weekdayFormat.format(date)} · ore ${escapeHtml(concert.time)}</p>
-        <h3>${escapeHtml(concert.title)}</h3>
+        <p class="concert-meta">${badge}${meta}${type}</p>
+        <h3><a href="${eventUrl(concert)}">${escapeHtml(concert.title)}</a></h3>
         <p class="concert-place">${escapeHtml(concert.place)}</p>
-        <p class="concert-program">${escapeHtml(concert.program)}</p>
-        ${actions}
+        ${concert.program ? `<p class="concert-program">${escapeHtml(concert.program)}</p>` : ""}
+        ${links ? `<div class="concert-actions">${links}</div>` : ""}
       </div>
       ${poster.thumbnail}
     </article>`;
@@ -178,21 +214,19 @@ function enablePosters(container) {
   // File del volantino non trovato: niente miniatura né link rotto
   container.addEventListener("error", (event) => {
     if (!event.target.closest?.(".concert-poster")) return;
-    const card = event.target.closest(".concert");
+    const card = event.target.closest(".concert, .event-poster");
     card.classList.remove("has-poster");
     card.querySelector(".concert-poster")?.remove();
     card.querySelector(".poster-link")?.remove();
   }, true);
 }
 
+/** Quanti eventi passati mostrare in "Concerti" (gli altri sono nell'Archivio). */
+const RECENT_PAST_EVENTS = 3;
+
 function initConcerts() {
-  const today = todayISO();
-  const upcoming = CONCERTS
-    .filter((c) => c.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const past = CONCERTS
-    .filter((c) => c.date < today)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const upcoming = EVENT_LIST.filter((e) => !isPastEvent(e));
+  const past = EVENT_LIST.filter(isPastEvent).reverse();
 
   const noConcerts = `
     <p class="empty-note">Il prossimo concerto verrà annunciato presto.
@@ -207,8 +241,8 @@ function initConcerts() {
 
   const pastList = byId("past");
   if (pastList) {
-    pastList.innerHTML = past.map((c) => concertCard(c, { past: true })).join("");
-    // Nasconde il titolo "Concerti passati" se non ce ne sono
+    pastList.innerHTML = past.slice(0, RECENT_PAST_EVENTS).map((c) => concertCard(c, { past: true })).join("");
+    // Nasconde il titolo "Eventi passati" se non ce ne sono
     byId("past-section")?.toggleAttribute("hidden", past.length === 0);
   }
 
@@ -218,6 +252,59 @@ function initConcerts() {
   }
 
   [nextList, pastList, homeNext].filter(Boolean).forEach(enablePosters);
+}
+
+
+/* ---------- Archivio eventi ----------
+   Gli eventi passati, dal più recente, divisi per anno. */
+
+function eventCard(event) {
+  const cover = event.image
+    ? `<img src="${escapeHtml(siteUrl(event.image))}" alt="" loading="lazy">`
+    : NOTE_ICON;
+  const meta = [longDateFormat.format(parseDate(event.date)), event.type].filter(Boolean).map(escapeHtml).join(" · ");
+  const text = event.paragraphs.length ? `<p class="event-card-excerpt">${escapeHtml(excerpt(event.text, 140))}</p>` : "";
+  const extras = [
+    event.paragraphs.length && "Racconto",
+    event.album?.photos?.length && `${event.album.photos.length} foto`,
+  ].filter(Boolean).join(" · ");
+
+  return `
+    <a class="event-card" href="${eventUrl(event)}">
+      <div class="event-card-cover${event.poster && event.image === event.poster ? " is-poster" : ""}">${cover}</div>
+      <div class="event-card-body">
+        <p class="event-card-meta">${meta}</p>
+        <h3>${escapeHtml(event.title)}</h3>
+        <p class="event-card-place">${escapeHtml(event.place)}</p>
+        ${text}
+        ${extras ? `<p class="event-card-extras">${extras}</p>` : ""}
+      </div>
+    </a>`;
+}
+
+function initArchive() {
+  const archive = byId("archive");
+  if (!archive) return;
+
+  const past = EVENT_LIST.filter(isPastEvent).reverse();
+  if (!past.length) {
+    archive.innerHTML = `<p class="empty-note">Ancora nessun evento in archivio.</p>`;
+    return;
+  }
+
+  const years = new Map();
+  past.forEach((event) => {
+    const year = event.date.slice(0, 4);
+    years.set(year, [...(years.get(year) ?? []), event]);
+  });
+
+  archive.innerHTML = [...years].map(([year, events]) => `
+    <section class="archive-year" aria-labelledby="anno-${year}">
+      <h2 id="anno-${year}" class="archive-year-title">${year}</h2>
+      <div class="event-grid">${events.map(eventCard).join("")}</div>
+    </section>`).join("");
+
+  enableImageStates(archive);
 }
 
 
@@ -254,35 +341,25 @@ const PHOTO_PLACEHOLDER = `<div class="photo-placeholder">${NOTE_ICON}<span>Foto
 
 const longDateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
 
-/** "Concerto di Natale 2025" → "concerto-di-natale-2025" */
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .normalize("NFD").replace(/[̀-ͯ]/g, "")  // toglie gli accenti
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 /** Prepara gli album di data.js: percorsi completi, copertina, ordine. */
 function prepareAlbums() {
-  const usedIds = new Set();
+  // Indirizzo dell'album: titolo + anno, reso unico se serve (vedi shared.js)
+  const ids = albumIds(GALLERY);
 
-  const albums = GALLERY.map((album) => {
+  const albums = GALLERY.map((album, i) => {
     const photos = (album.photos ?? []).map((photo) => {
       const { file, caption = "" } = typeof photo === "string" ? { file: photo } : photo;
       return { src: siteUrl(album.folder + file), caption };
     });
-
-    // Indirizzo dell'album: titolo + anno, reso unico se serve
-    let id = slugify(`${album.title} ${album.date?.slice(0, 4) ?? ""}`);
-    while (usedIds.has(id)) id += "-2";
-    usedIds.add(id);
+    const cover = albumCoverPath(album);
 
     return {
       ...album,
-      id,
+      id: ids[i],
       photos,
-      cover: album.cover ? siteUrl(album.folder + album.cover) : photos[0]?.src ?? "",
+      cover: cover ? siteUrl(cover) : "",
+      // Eventi che usano questo album (per il link "Leggi il racconto")
+      events: EVENT_LIST.filter((event) => event.album?.id === ids[i]),
     };
   });
 
@@ -337,6 +414,9 @@ function albumView(album) {
       <h2>${escapeHtml(album.title)}</h2>
       <p class="album-meta">${albumMeta(album)}</p>
       ${album.description ? `<p>${escapeHtml(album.description)}</p>` : ""}
+      ${album.events.map((event) => `
+        <p class="album-event"><a class="text-link" href="${eventUrl(event)}">${
+          event.paragraphs.length ? "Leggi il racconto" : "Vai all’evento"}: ${escapeHtml(event.title)} →</a></p>`).join("")}
     </header>
     <div class="photo-grid">${placeholders}</div>
     <div class="load-more">
@@ -416,19 +496,226 @@ function initGallery() {
     openLightbox(currentAlbum.photos, Number(button.dataset.index));
   });
 
-  // Foto scaricata: compare con una dissolvenza (vedi .is-loaded in style.css)
-  gallery.addEventListener("load", (event) => {
+  enableImageStates(gallery);
+}
+
+/** Dentro "container": le foto compaiono con una dissolvenza quando sono
+    scaricate (vedi .is-loaded in style.css) e una foto non trovata (nome
+    del file sbagliato?) lascia un riquadro al suo posto. */
+function enableImageStates(container) {
+  container.addEventListener("load", (event) => {
     if (event.target.tagName === "IMG") event.target.classList.add("is-loaded");
   }, true);
 
-  // Foto non trovata (nome del file sbagliato?): mostra un riquadro al suo posto
-  gallery.addEventListener("error", (event) => {
+  container.addEventListener("error", (event) => {
     if (event.target.tagName !== "IMG") return;
-    const container = event.target.closest(".zoom, .album-cover");
-    container?.classList.add("is-missing");
-    if (container?.matches(".zoom")) container.disabled = true;
+    const box = event.target.closest(".zoom, .album-cover, .event-card-cover");
+    if (!box) return;
+    box.classList.add("is-missing");
+    if (box.matches(".zoom")) box.disabled = true;
     event.target.remove();
   }, true);
+}
+
+
+/* ---------- Pagina di un evento ----------
+   Le pagine eventi/<indirizzo>/index.html le crea, durante la
+   pubblicazione, src/tools/genera-pagine-eventi.mjs: contengono i dati per
+   le anteprime dei link e l'indirizzo dell'evento (data-event nel <body>).
+   Il contenuto lo costruisce questa funzione, partendo da data.js. */
+
+/** Quante foto dell'album mostrare nella pagina dell'evento. */
+const EVENT_PHOTOS = 12;
+
+const paragraphsHtml = (paragraphs) => paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+
+function eventView(event, album) {
+  const past = isPastEvent(event);
+  const date = formatFullDate(event.date);
+  const when = [date.charAt(0).toUpperCase() + date.slice(1), timeText(event)].filter(Boolean).join(" · ");
+  const badge = past ? "" : `<span class="badge">${countdownLabel(event.date)}</span>`;
+  const poster = concertPoster(event);
+  const book = event.link && !past
+    ? `<a class="btn" href="${escapeHtml(event.link)}">Prenota</a>`
+    : "";
+
+  const index = EVENT_LIST.indexOf(event);
+  const older = EVENT_LIST[index - 1];
+  const newer = EVENT_LIST[index + 1];
+
+  const photos = album?.photos ?? [];
+  const photosSection = photos.length ? `
+    <section class="event-photos" aria-labelledby="event-photos-title">
+      <h2 id="event-photos-title" class="subheading">Foto</h2>
+      <div class="photo-grid">
+        ${photos.slice(0, EVENT_PHOTOS).map((photo, i) => photoFigure(album, photo, i)).join("")}
+      </div>
+      <p class="event-album-link">
+        <a class="btn btn-outline" href="${albumUrl(album)}">${
+          photos.length > EVENT_PHOTOS ? `Tutte le ${photos.length} foto dell’album` : "Apri l’album"} →</a>
+      </p>
+    </section>` : "";
+
+  return `
+    <a class="text-link back-link" href="${past ? pageUrl("archivio.html") : pageUrl("concerti.html")}">← ${past ? "Archivio eventi" : "Tutti i concerti"}</a>
+
+    <article class="event${poster.thumbnail ? " has-poster" : ""}">
+      <header class="event-header">
+        <p class="eyebrow">${escapeHtml(event.type || (past ? "Evento passato" : "Prossimo concerto"))}</p>
+        <h1>${escapeHtml(event.title)}</h1>
+        <p class="event-when">${badge}<time datetime="${escapeHtml(event.date)}">${escapeHtml(when)}</time></p>
+        <p class="event-place">${escapeHtml(event.place)}</p>
+        ${event.program ? `<p class="concert-program">${escapeHtml(event.program)}</p>` : ""}
+        ${book ? `<div class="concert-actions">${book}</div>` : ""}
+      </header>
+
+      ${poster.thumbnail || poster.link ? `
+        <aside class="event-poster">${poster.thumbnail}${poster.link}</aside>` : ""}
+
+      ${event.paragraphs.length ? `<div class="event-text story">${paragraphsHtml(event.paragraphs)}</div>` : ""}
+    </article>
+
+    ${photosSection}
+
+    ${shareBox(event)}
+
+    <nav class="event-nav" aria-label="Altri eventi">
+      ${older ? `<a href="${eventUrl(older)}"><span>← Evento precedente</span>${escapeHtml(older.title)}</a>` : "<span></span>"}
+      ${newer ? `<a class="is-next" href="${eventUrl(newer)}"><span>Evento successivo →</span>${escapeHtml(newer.title)}</a>` : ""}
+    </nav>`;
+}
+
+function initEventPage() {
+  const container = byId("event");
+  if (!container) return;
+
+  const id = document.body.dataset.event || new URLSearchParams(location.search).get("e");
+  const event = EVENT_LIST.find((e) => e.id === id);
+
+  if (!event) {
+    container.innerHTML = `
+      <p class="empty-note">Evento non trovato.
+      <a href="${pageUrl("archivio.html")}">Vai all’archivio</a></p>`;
+    return;
+  }
+
+  const album = event.album ? prepareAlbums().find((a) => a.id === event.album.id) : null;
+  container.innerHTML = eventView(event, album);
+  document.title = `${event.title} · ${SITE.name}`;
+
+  enablePosters(container);
+  enableImageStates(container);
+  enableShareBox(container, event);
+
+  container.addEventListener("click", (e) => {
+    const button = e.target.closest(".zoom");
+    if (button && album) openLightbox(album.photos, Number(button.dataset.index));
+  });
+}
+
+
+/* ---------- Condividi ----------
+   Link per WhatsApp e Facebook (anteprima con locandina e titolo, grazie
+   alle pagine create durante la pubblicazione) e testo pronto per
+   Instagram, dove i link nei post non funzionano. */
+
+/** Quanto può essere lungo il racconto nel testo per i social. */
+const SOCIAL_TEXT_LENGTH = 1500;
+
+/** Testo pronto da incollare in un post. */
+function socialText(event) {
+  const date = formatFullDate(event.date);
+  const when = [date.charAt(0).toUpperCase() + date.slice(1), timeText(event)].filter(Boolean).join(", ");
+
+  // Il racconto intero se non è troppo lungo, altrimenti i primi paragrafi
+  let story = "";
+  for (const paragraph of event.paragraphs) {
+    if (story && story.length + paragraph.length > SOCIAL_TEXT_LENGTH) break;
+    story += (story ? "\n\n" : "") + paragraph;
+  }
+  if (!story && event.program) story = event.program;
+
+  const lines = [
+    event.title,
+    `📅 ${when}`,
+    event.place && `📍 ${event.place}`,
+    story && `\n${story}`,
+    `\n${isPastEvent(event) ? "Foto e racconto" : "Tutte le informazioni"} sul nostro sito: ${eventShareUrl(event)}`,
+    SITE.hashtags && `\n${SITE.hashtags}`,
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+function shareBox(event) {
+  const url = eventShareUrl(event);
+  const shareText = `${event.title}\n${url}`;
+  const poster = event.poster && !isPdf(event.poster) ? siteUrl(event.poster) : "";
+
+  return `
+    <section class="share" aria-labelledby="share-title">
+      <h2 id="share-title">Condividi</h2>
+      <div class="share-group">
+        <p>Invia il link: nell’anteprima compaiono ${event.image ? (poster ? "la locandina" : "una foto") + " e il titolo" : "il titolo"}.</p>
+        <div class="share-buttons">
+          <button class="btn" type="button" data-share hidden>Condividi…</button>
+          <a class="btn btn-outline" href="https://wa.me/?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-outline" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a>
+          <button class="btn btn-outline" type="button" data-copy="link">Copia il link</button>
+        </div>
+      </div>
+      <div class="share-group">
+        <p>Per Instagram e per i post: testo già pronto${poster ? " e locandina da scaricare" : ""}.</p>
+        <textarea class="share-text" rows="7" readonly aria-label="Testo per i social">${escapeHtml(socialText(event))}</textarea>
+        <div class="share-buttons">
+          <button class="btn btn-outline" type="button" data-copy="text">Copia il testo</button>
+          ${poster ? `<a class="btn btn-outline" href="${escapeHtml(poster)}" download>Scarica la locandina</a>` : ""}
+        </div>
+      </div>
+      <p class="share-status" role="status"></p>
+    </section>`;
+}
+
+/** Copia negli appunti, anche dove navigator.clipboard non c'è (file://). */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.cssText = "position:fixed;opacity:0";
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+}
+
+function enableShareBox(container, event) {
+  const box = container.querySelector(".share");
+  if (!box) return;
+  const status = box.querySelector(".share-status");
+  const url = eventShareUrl(event);
+
+  // Sul telefono: il menu di condivisione del sistema (WhatsApp, Instagram, …)
+  const shareButton = box.querySelector("[data-share]");
+  if (navigator.share) {
+    shareButton.hidden = false;
+    shareButton.addEventListener("click", () => {
+      navigator.share({ title: event.title, url }).catch(() => {});
+    });
+  }
+
+  box.addEventListener("click", async (e) => {
+    const button = e.target.closest("[data-copy]");
+    if (!button) return;
+    const what = button.dataset.copy;
+    const ok = await copyText(what === "link" ? url : socialText(event));
+    status.textContent = ok
+      ? (what === "link" ? "Link copiato." : "Testo copiato: ora puoi incollarlo nel post.")
+      : "Non è stato possibile copiare: seleziona il testo e copialo a mano.";
+  });
 }
 
 
@@ -621,7 +908,7 @@ function initRevealOnScroll() {
   }, { threshold: 0.15 });
 
   document
-    .querySelectorAll(".concert, .timeline li, .section-card, .contacts .card, .activity, .reveal-me")
+    .querySelectorAll(".concert, .event-card, .timeline li, .section-card, .contacts .card, .activity, .reveal-me")
     .forEach((el) => {
       el.classList.add("reveal");
       observer.observe(el);
@@ -660,6 +947,8 @@ initFooter();
 initHero();
 initSiteInfo();
 initConcerts();
+initArchive();
+initEventPage();
 initPlayers();
 initGallery();
 initActivities();

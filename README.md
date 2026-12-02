@@ -13,9 +13,13 @@ photos/               tutte le foto (album, volantini, ritratti, foto della home
 src/
   pages/              le altre pagine (concerti.html, galleria.html, …)
   scripts/data.js     i DATI del sito: di solito si modifica solo questo
+  scripts/shared.js   funzioni usate sia dal sito sia dallo script di pubblicazione
   scripts/site.js     il codice che costruisce le pagine
   style/style.css     lo stile (colori, caratteri, impaginazione)
-  tools/              strumento per creare gli album (non fa parte del sito)
+  tools/              strumento per creare gli album e script che crea
+                      le pagine degli eventi (non fanno parte del sito)
+eventi/               pagine degli eventi: le crea Cloudflare a ogni
+                      pubblicazione, NON vanno su GitHub e non si modificano
 ```
 
 ## Cosa modificare
@@ -23,8 +27,9 @@ src/
 | Per cambiare…                         | apri                                        |
 |---------------------------------------|---------------------------------------------|
 | nome, email, chiave del modulo        | `src/scripts/data.js` → `SITE`              |
+| indirizzo del sito, hashtag           | `src/scripts/data.js` → `SITE`              |
 | voci del menu                         | `src/scripts/data.js` → `MENU`              |
-| concerti e volantini                  | `src/scripts/data.js` → `CONCERTS`          |
+| concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
 | componenti                            | `src/scripts/data.js` → `PLAYERS`           |
 | attività (ensemble jazz, …)           | `src/scripts/data.js` → `ACTIVITIES`        |
 | album e foto della galleria           | `src/scripts/data.js` → `GALLERY` + cartelle in `photos/` |
@@ -34,7 +39,8 @@ src/
 | informativa privacy                   | `src/pages/privacy.html`                    |
 | colori e caratteri                    | `src/style/style.css`, sezione 1            |
 
-I concerti passati si spostano da soli in "Concerti passati".
+Gli eventi passati si spostano da soli nell'Archivio (e gli ultimi tre
+compaiono anche in fondo alla pagina Concerti).
 
 ## Percorsi delle foto
 
@@ -66,6 +72,66 @@ Metti il volantino in `photos/Volantini/` e scrivi il percorso nel campo
 `poster` del concerto. Compare come miniatura nella scheda del concerto:
 cliccandola si ingrandisce, e sotto c'è il link "Scarica il volantino".
 Va bene anche un PDF: in quel caso compare solo il link.
+
+## Eventi e articoli
+
+Ogni voce di `EVENTS` è insieme il concerto in calendario e il suo
+articolo: ha una pagina sua, all'indirizzo `eventi/titolo-anno/`
+(es. `eventi/concerto-di-natale-2026/`). La si raggiunge cliccando il
+titolo nel calendario, nell'archivio o dall'album collegato.
+
+Oltre a data, luogo e volantino, un evento può avere:
+
+- `text`: il racconto, tra apici inversi `` ` ``. Una riga vuota inizia
+  un nuovo paragrafo; un semplice "a capo" vale come uno spazio.
+- `album`: il titolo di un album della galleria. Le prime 12 foto
+  compaiono nell'articolo, con il link a tutto l'album; nell'album
+  compare il link "Leggi il racconto".
+- `type`: un'etichetta come "Trasferta" o "Festival".
+- `id`: solo se cambi il titolo di un evento già condiviso: scrivi qui il
+  vecchio indirizzo (es. `"concerto-di-natale-2026"`) e i link già
+  inviati continueranno a funzionare.
+
+Per un evento passato di cui non c'è niente da raccontare basta non
+scrivere `text`: compare comunque nell'archivio.
+
+## Condividere un evento
+
+In fondo a ogni articolo c'è il riquadro **Condividi**:
+
+- **WhatsApp, Facebook, Copia il link** (e sul telefono **Condividi…**):
+  nell'anteprima del link compaiono il titolo, l'inizio del testo e la
+  locandina (oppure la copertina dell'album).
+- **Copia il testo**: un testo pronto per Instagram o per un post, con
+  titolo, data, luogo, racconto, link e gli hashtag di `SITE.hashtags`.
+- **Scarica la locandina**, da allegare al post.
+
+Perché l'anteprima abbia l'immagine, in `SITE.url` deve esserci
+l'indirizzo vero del sito. Le locandine devono essere **leggere**: sopra
+i 300 KB circa WhatsApp spesso non le mostra. Le anteprime vengono
+salvate da WhatsApp e Facebook: se cambi la locandina dopo aver già
+condiviso il link, la vecchia anteprima può restare per qualche giorno.
+
+## Pubblicazione (Cloudflare Pages)
+
+Le pagine in `eventi/` le crea lo script
+`src/tools/genera-pagine-eventi.mjs`, che Cloudflare lancia a ogni
+pubblicazione. Va impostato una volta sola, in Cloudflare:
+**Workers & Pages → il progetto → Settings → Build**:
+
+- Build command: `node src/tools/genera-pagine-eventi.mjs`
+- Build output directory: `/`
+
+Se `data.js` contiene un errore (una virgola o un apice mancante) lo
+script si ferma e la pubblicazione non avviene: il sito resta com'era e
+nel registro della build di Cloudflare c'è scritto dove si trova l'errore.
+Lo script segnala anche, come "Da controllare", volantini o album non
+trovati e immagini troppo pesanti per le anteprime.
+
+**Provare sul computer.** Aprendo direttamente i file `.html`, gli
+articoli si aprono comunque (tramite `src/pages/evento.html?e=…`). Per
+vedere le pagine esattamente come online serve [Node.js](https://nodejs.org):
+dalla cartella del sito lancia `node src/tools/genera-pagine-eventi.mjs`.
 
 ## Galleria
 
