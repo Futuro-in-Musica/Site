@@ -176,6 +176,17 @@ const EVENTS = [
     poster: "",
     album: "Festival 2021",
   },
+
+  {
+    date: "2012-12",
+    time: "",
+    type: "",
+    title: "Concerto di Natale",
+    place: "Chiesa di Sant'Antonino Martire, Quattro Castella",
+    program: "",
+    poster: "",
+    album: "",
+  },
 ];
 
 
@@ -557,6 +568,7 @@ const GALLERY = [
     description: "",
     folder: "photos/Varie/",
     cover: "",
+    split: true,
   },
   {
     title: "Archivio Stampa",
