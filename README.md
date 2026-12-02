@@ -155,7 +155,19 @@ Oltre a data, luogo e volantino, un evento può avere:
   un nuovo paragrafo; un semplice "a capo" vale come uno spazio.
 - `album`: il titolo di un album della galleria. Le prime 12 foto
   compaiono nell'articolo, con il link a tutto l'album; nell'album
-  compare il link "Leggi il racconto".
+  compare il link "Leggi il racconto". **Di solito non serve**: un
+  evento senza `album` si collega da solo all'album giusto:
+  - con la **stessa data**: foto `2012_05_27_…` ↔ evento del `2012-05-27`;
+  - oppure con lo **stesso mese o anno** (se l'album non ha il giorno) e
+    almeno una **parola in comune** tra il luogo o il titolo dell'evento
+    e il titolo dell'album: evento "Trasferta a Weilburg" del 2023, luogo
+    "Weilburg, Germania" → album "Weilburg 2023". Parole troppo comuni
+    ("concerto", "chiesa", "trasferta"…) e parole sotto le 4 lettere non
+    contano.
+
+  Lo script di pubblicazione elenca i collegamenti trovati da solo. Se
+  uno è sbagliato scrivi `album: "titolo giusto"`; con `album: ""`
+  l'evento non ha nessun album.
 - `type`: un'etichetta come "Trasferta" o "Festival".
 - `id`: solo se cambi il titolo di un evento già condiviso: scrivi qui il
   vecchio indirizzo (es. `"concerto-di-natale-2026"`) e i link già

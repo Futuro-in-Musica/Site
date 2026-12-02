@@ -654,7 +654,7 @@ function prepareAlbums() {
 
   // Dal più recente: vale la data, oppure l'anno scritto nel titolo
   // ("Weilburg 2023"); gli album senza nessuno dei due vanno in fondo
-  const when = (album) => album.date || album.title.match(/\b(?:19|20)\d{2}\b/)?.[0] || "";
+  const when = albumWhen;   // in shared.js
   return albums.sort((a, b) => {
     if (!when(a) || !when(b)) return Boolean(when(b)) - Boolean(when(a));
     return when(b).localeCompare(when(a));

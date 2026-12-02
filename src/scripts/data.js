@@ -94,7 +94,13 @@ const GROUPS = [
    group:   il gruppo che suona, ad esempio "jazz" (vedi GROUPS più su);
             se manca è l'orchestra
    album:   il titolo di un album della GALLERIA (più in basso), ad
-            esempio "Weilburg 2023": le sue foto compaiono nell'articolo
+            esempio "Weilburg 2023": le sue foto compaiono nell'articolo.
+            Di solito non serve: senza "album" l'evento si collega da
+            solo all'album con la stessa data (dal nome delle foto,
+            es. 2012_05_27_…), oppure dello stesso anno con una parola
+            del luogo o del titolo in comune ("Weilburg, Germania" →
+            "Weilburg 2023"). Scrivilo solo se il collegamento automatico
+            sbaglia; album: "" vuol dire nessun album
    text:    il racconto dell'evento, tra due apici inversi ` `
             (su Mac: Alt+9; su Windows: Alt+96). Dentro si può andare a
             capo e usare liberamente apostrofi e virgolette.

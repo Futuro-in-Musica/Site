@@ -288,6 +288,12 @@ events.forEach((event) => console.log(`  ${eventPath(event)}`));
 console.log(`\nAnteprima dei link aggiornata in ${pages.length} pagine.`);
 const photoCount = gallery.reduce((sum, album) => sum + album.photos.length, 0);
 console.log(`Foto negli album: ${photoCount} (elenco in src/scripts/elenco-foto.js).`);
+const linkedEvents = events.filter((event) => event.autoAlbum);
+if (linkedEvents.length) {
+  console.log(`\nEventi collegati da soli a un album (${linkedEvents.length}):`);
+  linkedEvents.forEach((event) => console.log(`  ${event.date} ${event.title} → ${event.album.title}`));
+  console.log(`  (se uno è sbagliato, scrivi nell'evento album: "titolo giusto", oppure album: "" per nessuno)`);
+}
 if (autoAlbums.length) {
   console.log(`\nAlbum creati dai nomi delle foto (${autoAlbums.length}):`);
   autoAlbums.forEach((album) => console.log(`  ${album.title} (${album.photos.length} foto)`));

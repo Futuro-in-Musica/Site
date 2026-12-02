@@ -249,6 +249,45 @@ function formatFullDate(iso) {
 /** Indirizzo della pagina di un evento, a partire dalla cartella principale. */
 const eventPath = (event) => `eventi/${event.id}/`;
 
+/* ---------- Album di un evento, trovato da solo ----------
+   Un evento senza il campo "album" viene collegato da solo all'album
+   giusto, confrontando la data dell'evento con quella dell'album (letta
+   dal nome delle foto, dal campo "date" o dall'anno nel titolo):
+   - stesso giorno: album "Reggio emilia 2012" con foto 2012_05_27_… e
+     evento del 2012-05-27;
+   - stesso mese o stesso anno (se l'album non ha il giorno), ma solo se
+     una parola del luogo o del titolo dell'evento è anche nel titolo
+     dell'album: evento "Trasferta a Weilburg" del 2023-07-15, luogo
+     "Weilburg, Germania" → album "Weilburg 2023".
+   Se più album vanno bene vince quello con più parole in comune.
+   Con album: "" l'evento non viene collegato a nessun album. */
+
+// Parole troppo comuni per dire che evento e album sono la stessa cosa
+const COMMON_WORDS = new Set(["concerto", "concerti", "chiesa", "della", "delle", "dello", "degli",
+  "nella", "nelle", "presso", "trasferta", "orchestra", "italia", "provincia"]);
+
+const significantWords = (text) => new Set(slugify(text).split("-")
+  .filter((word) => word.length >= 4 && !/^\d+$/.test(word) && !COMMON_WORDS.has(word)));
+
+/** Data dell'album: "AAAA-MM-GG", "AAAA-MM", "AAAA" oppure l'anno del titolo. */
+const albumWhen = (album) => album.date || album.title.match(/\b(?:19|20)\d{2}\b/)?.[0] || "";
+
+function findAlbumFor(event, albums) {
+  const eventWords = significantWords(`${event.title} ${event.place}`);
+  let best = null;
+  let bestScore = 0;
+  albums.forEach((album) => {
+    const when = albumWhen(album);
+    if (!when || !album.photos?.length || !event.date.startsWith(when)) return;
+    const common = [...significantWords(album.title)].filter((word) => eventWords.has(word)).length;
+    const sameDay = when.length === 10;
+    if (!sameDay && !common) return;
+    const score = (sameDay ? 10 : when.length === 7 ? 5 : 0) + common;
+    if (score > bestScore) [best, bestScore] = [album, score];
+  });
+  return best;
+}
+
 /**
  * Prepara gli eventi di data.js: li ordina per data, dà a ognuno il suo
  * indirizzo (titolo + anno, oppure il campo "id" se c'è) e collega
@@ -268,14 +307,20 @@ function prepareEvents(events, gallery) {
     return slugify(event.id || (event.title.includes(year) ? event.title : `${event.title} ${year}`));
   });
 
+  const albumsWithId = gallery.map((album, i) => ({ ...album, id: ids[i] }));
+
   return sorted.map((event, i) => {
-    const album = event.album ? albumsByTitle.get(event.album.trim().toLowerCase()) ?? null : null;
+    // album: "Titolo" → quell'album; album: "" → nessuno; senza album → lo cerca da solo
+    const autoAlbum = event.album === undefined ? findAlbumFor(event, albumsWithId) : null;
+    const album = autoAlbum
+      ?? (event.album ? albumsByTitle.get(event.album.trim().toLowerCase()) ?? null : null);
     const poster = event.poster && !isPdf(event.poster) ? event.poster : "";
     return {
       ...event,
       id: eventIds[i],
       album,
       missingAlbum: Boolean(event.album && !album),
+      autoAlbum: Boolean(autoAlbum),
       paragraphs: textParagraphs(event.text),
       // Immagine per schede e anteprime: volantino, altrimenti copertina dell'album
       image: poster || (album ? albumCoverPath(album) : ""),
