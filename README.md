@@ -182,7 +182,9 @@ Oltre a data, luogo e volantino, un evento può avere:
 
   Lo script di pubblicazione elenca i collegamenti trovati da solo. Se
   uno è sbagliato scrivi `album: "titolo giusto"`; con `album: ""`
-  l'evento non ha nessun album.
+  l'evento non ha nessun album. Gli album creati dai nomi delle foto
+  (vedi Galleria) che corrispondono a un evento prendono il titolo
+  dell'evento.
 - `type`: un'etichetta come "Trasferta" o "Festival".
 - `id`: solo se cambi il titolo di un evento già condiviso: scrivi qui il
   vecchio indirizzo (es. `"concerto-di-natale-2026"`) e i link già
@@ -300,6 +302,24 @@ dalla cartella del sito lancia `node src/tools/genera-pagine-eventi.mjs`.
   tre giorni) chiama le foto solo con anno e posto, o con anno, mese e posto.
   Lo script di pubblicazione elenca gli album creati e avvisa se due album
   hanno lo stesso titolo.
+- **Album creati dai nomi delle foto che corrispondono a un evento**: se
+  un album nato dai nomi delle foto corrisponde a un evento di `EVENTS`
+  (stesse regole del collegamento automatico: stesso giorno, oppure
+  stesso mese o anno con una parola in comune), diventa l'album
+  dell'evento e **prende il suo titolo e la sua data**:
+  `2026_12_08_rivalta_1.jpg` + evento "Concerto di Natale" dell'8
+  dicembre 2026 → album "Concerto di Natale", 8 dicembre 2026, con le
+  foto nell'articolo. Foto con il giorno vanno anche a un evento dello
+  stesso mese, se hanno una parola in comune: per una trasferta di più
+  giorni, `2023_07_14_weilburg_1.jpg` e `2023_07_16_weilburg_1.jpg`
+  finiscono entrambe nell'evento "Trasferta a Weilburg" del 15 luglio,
+  in un album solo. Se l'evento indica in `album` un album scritto in
+  `GALLERY` (es. `album: "Weilburg 2023"`), le foto si aggiungono a
+  quello, che tiene il suo titolo. Lo script di pubblicazione elenca gli
+  album nati così, con il titolo che avrebbero avuto (es. `Concerto di
+  Natale ← Rivalta 2026`). Se le foto finiscono nell'evento sbagliato,
+  scrivi nell'evento giusto `album: "Rivalta 2026"` (il titolo dopo la
+  freccia), oppure `album: ""` in quello sbagliato.
 - I file che iniziano con `00` (icone, copertine) non compaiono tra le
   foto dell'album; si possono usare come `cover`.
 - Se vuoi scegliere tu quali foto e in che ordine, o mettere le

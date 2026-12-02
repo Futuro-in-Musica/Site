@@ -171,13 +171,35 @@ function splitByPhotoName(album) {
  * Foto degli album. Se in data.js un album non ha l'elenco "photos",
  * si usano le foto trovate nella sua cartella durante la pubblicazione
  * (le elenca src/tools/genera-pagine-eventi.mjs in src/scripts/elenco-foto.js).
- * Gli album con split: true diventano un album per ogni anno/data/posto.
+ * Gli album con split: true diventano un album per ogni anno/data/posto;
+ * quelli che corrispondono a un evento di EVENTS diventano l'album
+ * dell'evento, con il suo titolo (vedi mergeIntoEvents).
  */
-function withFolderPhotos(gallery, folderFiles = {}) {
+function withFolderPhotos(gallery, folderFiles = {}, events = []) {
   const albums = gallery
     .map((album) => ({ ...album, photos: album.photos?.length ? album.photos : folderFiles[album.folder] ?? [] }))
     .flatMap((album) => (album.split ? splitByPhotoName(album) : [album]));
-  return mergeIntoExistingAlbums(albums);
+  return mergeIntoEvents(mergeIntoExistingAlbums(albums), events);
+}
+
+const albumKey = (album) => album.title.trim().toLowerCase();
+
+/**
+ * Aggiunge in fondo all'album "target" le foto di "source", tranne quelle
+ * che ci sono già (stesso nome del file). Se le cartelle sono diverse, il
+ * percorso delle foto aggiunte parte dalla cartella di "target".
+ * target deve essere una copia: GALLERY non cambia.
+ */
+function appendPhotos(target, source) {
+  const baseName = (photo) => photoFile(photo).split("/").pop().toLowerCase();
+  const prefix = source.folder === target.folder
+    ? ""
+    : "../".repeat(target.folder.split("/").filter(Boolean).length) + source.folder;
+  const present = new Set(target.photos.map(baseName));
+  const added = source.photos
+    .filter((photo) => !present.has(baseName(photo)))
+    .map((photo) => (typeof photo === "string" ? prefix + photo : { ...photo, file: prefix + photo.file }));
+  target.photos = [...target.photos, ...added];
 }
 
 /**
@@ -187,24 +209,73 @@ function withFolderPhotos(gallery, folderFiles = {}) {
  * già (stesso nome del file).
  */
 function mergeIntoExistingAlbums(albums) {
-  const key = (album) => album.title.trim().toLowerCase();
-  const existing = new Map(albums.filter((a) => !a.fromPhotoNames).map((a) => [key(a), a]));
-  const baseName = (photo) => photoFile(photo).split("/").pop().toLowerCase();
-
+  const existing = new Map(albums.filter((a) => !a.fromPhotoNames).map((a) => [albumKey(a), a]));
   return albums.filter((album) => {
-    const target = album.fromPhotoNames && existing.get(key(album));
+    const target = album.fromPhotoNames && existing.get(albumKey(album));
     if (!target) return true;
-    // Percorso della foto a partire dalla cartella dell'album che la accoglie
-    const up = "../".repeat(target.folder.split("/").filter(Boolean).length);
-    const present = new Set(target.photos.map(baseName));
-    const added = album.photos
-      .filter((photo) => !present.has(baseName(photo)))
-      .map((photo) => (typeof photo === "string"
-        ? up + album.folder + photo
-        : { ...photo, file: up + album.folder + photo.file }));
-    target.photos = [...target.photos, ...added];   // target è una copia, GALLERY non cambia
+    appendPhotos(target, album);
     return false;
   });
+}
+
+/* ---------- Album creati dai nomi delle foto → album dell'evento ----------
+   Un album creato dai nomi delle foto (split: true) che corrisponde a un
+   evento di EVENTS, con le stesse regole del collegamento automatico
+   (stesso giorno, oppure stesso mese o anno con una parola in comune;
+   vedi matchScore più sotto), diventa l'album dell'evento:
+     foto 2026_12_08_rivalta_1.jpg + evento "Concerto di Natale" del
+     2026-12-08 a Rivalta → album "Concerto di Natale", 8 dicembre 2026
+   - il titolo dell'album diventa quello dell'evento, la data quella
+     dell'evento;
+   - se più album vanno allo stesso evento (es. una trasferta con foto
+     di giorni diversi) diventano un album solo;
+   - se l'evento indica in "album" un album scritto in GALLERY (es.
+     "Weilburg 2023"), le foto si aggiungono a quello, che tiene il suo
+     titolo;
+   - un evento con album: "" non prende foto.
+   Ogni album va all'evento che corrisponde meglio. */
+
+/** Evento a cui va un album creato dai nomi delle foto (null se nessuno).
+    Un album con il giorno va anche a un evento dello stesso mese, se hanno
+    una parola in comune: le foto del 14 e del 16 luglio di "Weilburg"
+    vanno alla "Trasferta a Weilburg" del 15 luglio. */
+function eventForAlbum(album, events) {
+  const when = albumWhen(album);
+  return bestMatch(events.filter((event) => event.album !== ""), (event) =>
+    // album: "Reggio emilia 2012" scritto nell'evento: va sempre a quello
+    (event.album && event.album.trim().toLowerCase() === albumKey(album) ? 100 : 0)
+      || matchScore(event, when, album.title)
+      || (when.length === 10 ? matchScore(event, when.slice(0, 7), album.title) : 0));
+}
+
+function mergeIntoEvents(albums, events) {
+  const handWritten = new Map(albums.filter((a) => !a.fromPhotoNames).map((a) => [albumKey(a), a]));
+  const byEvent = new Map();
+  albums.filter((album) => album.fromPhotoNames && album.photos.length).forEach((album) => {
+    const event = eventForAlbum(album, events);
+    if (!event) return;
+    if (!byEvent.has(event)) byEvent.set(event, []);
+    byEvent.get(event).push(album);
+  });
+
+  const removed = new Set();
+  byEvent.forEach((matched, event) => {
+    matched.sort((a, b) => albumWhen(a).localeCompare(albumWhen(b)));
+    // L'evento indica un album scritto in GALLERY: le foto vanno lì
+    const named = event.album && handWritten.get(event.album.trim().toLowerCase());
+    const target = named || matched[0];
+    // Titoli degli album uniti, per l'elenco dello script di pubblicazione
+    target.mergedTitles = [...(target.mergedTitles ?? []), ...matched.map((album) => album.title)];
+    matched.filter((album) => album !== target).forEach((album) => {
+      appendPhotos(target, album);
+      removed.add(album);
+    });
+    if (named) return;
+    target.title = event.title;
+    target.date = event.date;
+    target.forEvent = event;   // prepareEvents lo collega a questo evento
+  });
+  return albums.filter((album) => !removed.has(album));
 }
 
 /** Testo dell'articolo → paragrafi. Una riga vuota separa i paragrafi;
@@ -368,9 +439,14 @@ function prepareEvents(events, gallery, posterFiles = []) {
   const albumsWithId = gallery.map((album, i) => ({ ...album, id: ids[i] }));
   const autoPosters = assignPosters(events, posterFiles);
 
+  // Gli album fatti per un evento (vedi mergeIntoEvents) non vanno ad altri eventi
+  const freeAlbums = albumsWithId.filter((album) => !album.forEvent);
+
   return sorted.map((event, i) => {
+    // Album creato dai nomi delle foto per questo evento; altrimenti
     // album: "Titolo" → quell'album; album: "" → nessuno; senza album → lo cerca da solo
-    const autoAlbum = event.album === undefined ? findAlbumFor(event, albumsWithId) : null;
+    const ownAlbum = albumsWithId.find((album) => album.forEvent === event) ?? null;
+    const autoAlbum = ownAlbum ?? (event.album === undefined ? findAlbumFor(event, freeAlbums) : null);
     const album = autoAlbum
       ?? (event.album ? albumsByTitle.get(event.album.trim().toLowerCase()) ?? null : null);
     const autoPoster = autoPosters.get(event) ?? "";
@@ -383,7 +459,7 @@ function prepareEvents(events, gallery, posterFiles = []) {
       id: eventIds[i],
       album,
       missingAlbum: Boolean(event.album && !album),
-      autoAlbum: Boolean(autoAlbum),
+      autoAlbum: Boolean(autoAlbum) && event.album === undefined,
       paragraphs: textParagraphs(event.text),
       // Immagine per schede e anteprime: volantino, altrimenti copertina dell'album
       image: poster || (album ? albumCoverPath(album) : ""),

@@ -100,14 +100,15 @@ writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
   "",
 ].join("\n"));
 
-const gallery = withFolderPhotos(GALLERY, folderFiles);
+const gallery = withFolderPhotos(GALLERY, folderFiles, EVENTS);
 const events = prepareEvents(EVENTS, gallery, folderFiles[POSTERS]);
 
 // Album creati dai nomi delle foto (split: true): due album con lo stesso
 // titolo confondono gli eventi che li indicano in "album".
 const autoAlbums = gallery.filter((album) => album.fromPhotoNames);
+// Quelli che hanno preso il titolo di un evento sono già collegati al loro evento.
 const titleCount = new Map();
-gallery.forEach((album) => {
+gallery.filter((album) => !album.forEvent).forEach((album) => {
   const key = album.title.trim().toLowerCase();
   titleCount.set(key, (titleCount.get(key) ?? 0) + 1);
 });
@@ -301,7 +302,8 @@ if (posterEvents.length) {
   posterEvents.forEach((event) => console.log(`  ${event.date} ${event.title} → ${event.poster}`));
   console.log(`  (se uno è sbagliato, scrivi nell'evento poster: "percorso giusto", oppure poster: "nessuno")`);
 }
-const linkedEvents = events.filter((event) => event.autoAlbum);
+// (quelli con l'album creato dai nomi delle foto sono nell'elenco più sotto)
+const linkedEvents = events.filter((event) => event.autoAlbum && !event.album.forEvent);
 if (linkedEvents.length) {
   console.log(`\nEventi collegati da soli a un album (${linkedEvents.length}):`);
   linkedEvents.forEach((event) => console.log(`  ${event.date} ${event.title} → ${event.album.title}`));
@@ -309,7 +311,20 @@ if (linkedEvents.length) {
 }
 if (autoAlbums.length) {
   console.log(`\nAlbum creati dai nomi delle foto (${autoAlbums.length}):`);
-  autoAlbums.forEach((album) => console.log(`  ${album.title} (${album.photos.length} foto)`));
+  autoAlbums.forEach((album) => console.log(album.forEvent
+    ? `  ${album.title} (${album.photos.length} foto) ← ${album.mergedTitles.join(" + ")}: album dell'evento del ${album.forEvent.date}`
+    : `  ${album.title} (${album.photos.length} foto)`));
+}
+// Album scritti in GALLERY che un evento indica in "album": hanno ricevuto
+// le foto degli album creati dai nomi delle foto di quell'evento
+const filledAlbums = gallery.filter((album) => !album.fromPhotoNames && album.mergedTitles);
+if (filledAlbums.length) {
+  console.log(`\nFoto aggiunte all'album di un evento (${filledAlbums.length}):`);
+  filledAlbums.forEach((album) => console.log(`  ${album.title} ← ${album.mergedTitles.join(" + ")}`));
+}
+if (autoAlbums.some((album) => album.forEvent) || filledAlbums.length) {
+  console.log(`  (se le foto sono finite nell'evento sbagliato, scrivi nell'evento giusto album: "…" con il titolo dopo ←,`);
+  console.log(`   oppure album: "" nell'evento sbagliato)`);
 }
 if (warnings.length) {
   console.log(`\nDa controllare (${warnings.length}):`);

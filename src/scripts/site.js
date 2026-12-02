@@ -228,8 +228,9 @@ function initGroupSwitch() {
 /** Gli album di data.js, con le foto trovate nelle cartelle (vedi shared.js).
     PHOTO_FILES è in elenco-foto.js, creato a ogni pubblicazione: se manca
     (sito aperto dal computer senza aver lanciato lo script) restano solo
-    le foto scritte a mano in data.js. */
-const ALBUM_LIST = withFolderPhotos(GALLERY, typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES);
+    le foto scritte a mano in data.js. Gli album creati dai nomi delle foto
+    che corrispondono a un evento prendono il titolo dell'evento. */
+const ALBUM_LIST = withFolderPhotos(GALLERY, typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES, EVENTS);
 
 /** Gli eventi di data.js, ordinati per data e con il loro indirizzo (vedi shared.js). */
 const EVENT_LIST = prepareEvents(EVENTS, ALBUM_LIST,
