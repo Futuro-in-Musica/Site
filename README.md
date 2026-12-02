@@ -28,6 +28,8 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 |---------------------------------------|---------------------------------------------|
 | nome, email, chiave del modulo        | `src/scripts/data.js` → `SITE`              |
 | indirizzo del sito, hashtag           | `src/scripts/data.js` → `SITE`              |
+| codice fiscale (5 per mille)          | `src/scripts/data.js` → `SITE`              |
+| link a Facebook e Instagram           | `src/scripts/data.js` → `SITE` (lascia `""` per nascondere il pulsante) |
 | voci del menu                         | `src/scripts/data.js` → `MENU`              |
 | concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
 | componenti                            | `src/scripts/data.js` → `PLAYERS`           |

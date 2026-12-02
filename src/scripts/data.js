@@ -20,6 +20,15 @@ const SITE = {
   // Aggiunti in fondo al testo pronto per i social (pulsante "Copia testo")
   hashtags: "#futuroinmusica #orchestragiovanile",
 
+  // Codice fiscale dell'associazione (per il 5 per mille): compare nella
+  // pagina iniziale e in "Associazione"
+  fiscalCode: "00000000000",
+
+  // Indirizzi delle pagine social (lascia "" quelle che non ci sono:
+  // il pulsante non compare)
+  facebook: "https://www.facebook.com/",
+  instagram: "https://www.instagram.com/",
+
   // Chiave gratuita da https://web3forms.com (serve per il modulo contatti)
   web3formsKey: "INSERISCI_LA_TUA_ACCESS_KEY",
 };

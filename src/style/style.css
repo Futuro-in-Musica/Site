@@ -82,6 +82,14 @@ html {
   scroll-padding-top: 5rem;
 }
 
+/* I link a un punto della stessa pagina (es. "Seguici" nella pagina
+   iniziale) ci arrivano scorrendo, se non è chiesto movimento ridotto */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   margin: 0;
   background: var(--paper);
@@ -1590,6 +1598,74 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Pagina iniziale: riquadri "Sostienici" e "Seguici sui social" */
+.home-support .eyebrow {
+  margin: 0;
+  color: var(--gold);
+}
+
+.home-support h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+}
+
+.home-support .card {
+  border-top: 3px solid var(--accent);
+}
+
+.fiscal-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-top: auto;
+  padding: .75rem 1rem;
+  border: 1px dashed var(--staff);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.fiscal-code-row .fiscal-code {
+  margin: 0 !important;
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: .35rem .9rem;
+  font-size: .9rem;
+}
+
+.social-card[hidden] {
+  display: none;
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: auto;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 48px;
+  padding: .6rem 1.25rem .6rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color .2s, color .2s, transform .2s;
+}
+
+.social-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
 .legal-info {
   margin: 0;
   color: var(--muted);
@@ -1660,7 +1736,7 @@ h3 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.1rem;
-  max-width: 40rem;
+  max-width: 50rem;
   padding: 2rem;
   box-shadow: var(--shadow);
 }

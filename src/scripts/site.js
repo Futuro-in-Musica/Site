@@ -838,6 +838,49 @@ function initSiteInfo() {
     link.href = `mailto:${SITE.email}`;
     link.textContent = SITE.email;
   });
+  document.querySelectorAll(".site-fiscal-code").forEach((el) => {
+    el.textContent = SITE.fiscalCode;
+  });
+}
+
+
+/* ---------- Sostienici e social (pagina iniziale) ---------- */
+
+const SOCIAL_ICONS = {
+  facebook: `
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4A21 21 0 0 0 14.3 4c-2.3 0-3.8 1.4-3.8 3.9v2.6H8v3h2.5V21z"/>
+    </svg>`,
+  instagram: `
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="18" height="18" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>
+    </svg>`,
+};
+
+function initSupportAndSocial() {
+  // Pulsanti dei social: solo quelli con un indirizzo in SITE
+  const links = byId("social-links");
+  if (links) {
+    const networks = [["facebook", "Facebook"], ["instagram", "Instagram"]]
+      .filter(([key]) => SITE[key]);
+    links.innerHTML = networks.map(([key, label]) => `
+      <a class="social-link is-${key}" href="${escapeHtml(SITE[key])}" target="_blank" rel="noopener">
+        ${SOCIAL_ICONS[key]}<span>${label}</span>
+      </a>`).join("");
+    // Nessun social indicato: il riquadro non compare
+    byId("social-card")?.toggleAttribute("hidden", networks.length === 0);
+  }
+
+  // "Copia" accanto al codice fiscale
+  document.querySelectorAll("[data-copy-fiscal-code]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const ok = await copyText(SITE.fiscalCode);
+      button.textContent = ok ? "Copiato" : "Copia";
+      setTimeout(() => { button.textContent = "Copia"; }, 2000);
+    });
+  });
 }
 
 
@@ -952,6 +995,7 @@ initEventPage();
 initPlayers();
 initGallery();
 initActivities();
+initSupportAndSocial();
 initContactForm();
 initRevealOnScroll();
 initMobileMenu();
