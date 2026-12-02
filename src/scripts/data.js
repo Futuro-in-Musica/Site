@@ -21,6 +21,10 @@ const SITE = {
   // quello con la sua data nel nome (es. 2026_12_08_Rivalta.jpg)
   posters: "photos/Volantini/",
 
+  // Cartella dei programmi in PDF: un evento senza "programFile" prende
+  // da solo quello con la sua data nel nome (es. 2026_12_08_Rivalta.pdf)
+  programs: "photos/Programma/",
+
   // Aggiunti in fondo al testo pronto per i social (pulsante "Copia testo")
   hashtags: "#futuroinmusica #orchestragiovanile",
 
@@ -84,7 +88,8 @@ const GROUPS = [
    time:    "HH:MM" (lascia "" se non serve)
    title:   il titolo
    place:   il luogo
-   program: il programma, in breve (lascia "" se non c'è)
+   program: il programma, in breve (lascia "" se non c'è). Il
+            programma in PDF si trova da solo: vedi "programFile"
    poster:  volantino o locandina, ad esempio
             "photos/Volantini/natale-2026.jpg" (va bene anche un PDF).
             Di solito non serve: con "" (o senza poster) l'evento prende
@@ -99,6 +104,16 @@ const GROUPS = [
             Google Maps per trovare il posto giusto (in Google Maps:
             Condividi → Copia link). Senza "map", il pulsante
             "Come arrivare" porta al luogo scritto in "place"
+   programFile: il programma in PDF, che compare come link
+            "Programma (PDF)" da scaricare (anche insieme al testo di
+            "program"). Di solito non serve: con "" (o senza programFile)
+            l'evento prende da solo il PDF di photos/program/ con la sua
+            data nel nome, es. 2026_12_08_Rivalta.pdf (stesse regole del
+            volantino). Scrivilo solo se il PDF ha un nome diverso o se
+            quello trovato è sbagliato, ad esempio
+            "photos/program/programma-natale.pdf"; programFile: "nessuno"
+            vuol dire nessun PDF. Si può anche scrivere il percorso del
+            PDF direttamente in "program": allora c'è il PDF ma nessun testo
    type:    etichetta, ad esempio "Trasferta", "Festival", "Rassegna"
    group:   il gruppo che suona, ad esempio "jazz" (vedi GROUPS più su);
             se manca è l'orchestra
@@ -111,7 +126,9 @@ const GROUPS = [
             "Weilburg 2023"). Gli album creati dai nomi delle foto
             (split: true, vedi GALLERIA) che corrispondono all'evento
             prendono il suo titolo. Scrivilo solo se il collegamento
-            automatico sbaglia; album: "" vuol dire nessun album
+            automatico sbaglia. Come per "poster": album: "" (o senza
+            album) vuol dire "trovalo da solo", album: "nessuno" vuol
+            dire nessun album
    text:    il racconto dell'evento, tra due apici inversi ` `
             (su Mac: Alt+9; su Windows: Alt+96). Dentro si può andare a
             capo e usare liberamente apostrofi e virgolette.
@@ -644,7 +661,6 @@ const GALLERY = [
     description: "",
     folder: "photos/Varie/",
     cover: "",
-    split: true,
   },
   {
     title: "Archivio Stampa",

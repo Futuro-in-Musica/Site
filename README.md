@@ -34,6 +34,7 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 | voci del menu                         | `src/scripts/data.js` → `MENU`              |
 | concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
 | volantini dei concerti                | `photos/Volantini/`, con la data nel nome (si collegano da soli) |
+| programmi dei concerti in PDF         | `photos/program/`, con la data nel nome (si collegano da soli) |
 | gruppi (orchestra, ensemble jazz, …)  | `src/scripts/data.js` → `GROUPS`            |
 | componenti (un elenco per gruppo)     | `src/scripts/data.js` → `PLAYERS`           |
 | direttori, maestri, collaboratori passati | `src/scripts/data.js` → `CONDUCTORS`    |
@@ -152,6 +153,24 @@ resta senza volantino. La cartella si cambia in `data.js` → `SITE.posters`. Co
 cliccandola si ingrandisce, e sotto c'è il link "Scarica il volantino".
 Va bene anche un PDF: in quel caso compare solo il link.
 
+## Programmi in PDF
+
+Oltre al testo breve in `program`, un concerto può avere il programma in
+PDF: compare il link **Programma (PDF)** da scaricare, nella scheda del
+concerto e nell'articolo. Metti il PDF in `photos/program/` chiamandolo
+con la data del concerto, come i volantini (es. `2026_12_08_Rivalta.pdf`,
+oppure `2026_12_programma_natale.pdf` → concerto di dicembre 2026 con
+"natale" nel titolo): il concerto lo prende **da solo**, con le stesse
+regole dei volantini. Lo script di pubblicazione elenca i programmi
+trovati da soli.
+
+Se il PDF ha un nome diverso o quello trovato è sbagliato, scrivi il
+percorso nel campo `programFile` del concerto (es.
+`programFile: "photos/program/programma-natale.pdf"`); con
+`programFile: "nessuno"` il concerto resta senza PDF. Se non serve il
+testo, si può scrivere il percorso direttamente in `program`. La
+cartella si cambia in `data.js` → `SITE.programs`.
+
 ## Eventi e articoli
 
 Ogni voce di `EVENTS` è insieme il concerto in calendario e il suo
@@ -181,8 +200,9 @@ Oltre a data, luogo e volantino, un evento può avere:
     contano.
 
   Lo script di pubblicazione elenca i collegamenti trovati da solo. Se
-  uno è sbagliato scrivi `album: "titolo giusto"`; con `album: ""`
-  l'evento non ha nessun album. Gli album creati dai nomi delle foto
+  uno è sbagliato scrivi `album: "titolo giusto"`; con
+  `album: "nessuno"` l'evento non ha nessun album (come per `poster`,
+  `album: ""` vuol dire "trovalo da solo"). Gli album creati dai nomi delle foto
   (vedi Galleria) che corrispondono a un evento prendono il titolo
   dell'evento.
 - `type`: un'etichetta come "Trasferta" o "Festival".
@@ -319,7 +339,7 @@ dalla cartella del sito lancia `node src/tools/genera-pagine-eventi.mjs`.
   album nati così, con il titolo che avrebbero avuto (es. `Concerto di
   Natale ← Rivalta 2026`). Se le foto finiscono nell'evento sbagliato,
   scrivi nell'evento giusto `album: "Rivalta 2026"` (il titolo dopo la
-  freccia), oppure `album: ""` in quello sbagliato.
+  freccia), oppure `album: "nessuno"` in quello sbagliato.
 - I file che iniziano con `00` (icone, copertine) non compaiono tra le
   foto dell'album; si possono usare come `cover`.
 - Se vuoi scegliere tu quali foto e in che ordine, o mettere le

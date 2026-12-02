@@ -234,7 +234,8 @@ const ALBUM_LIST = withFolderPhotos(GALLERY, typeof PHOTO_FILES === "undefined" 
 
 /** Gli eventi di data.js, ordinati per data e con il loro indirizzo (vedi shared.js). */
 const EVENT_LIST = prepareEvents(EVENTS, ALBUM_LIST,
-  (typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES)[posterFolder()] ?? []);
+  (typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES)[posterFolder()] ?? [],
+  (typeof PHOTO_FILES === "undefined" ? {} : PHOTO_FILES)[programFolder()] ?? []);
 
 EVENT_LIST.filter((e) => e.missingAlbum).forEach((e) =>
   console.warn(`Evento "${e.title}": l'album "${e.album}" non esiste in GALLERY`));
@@ -296,6 +297,13 @@ function concertPoster(concert) {
   return { thumbnail, link };
 }
 
+/** Link al programma in PDF, da scaricare (vedi programFile in data.js). */
+function programLink(concert) {
+  return concert.programFile
+    ? `<a class="text-link program-link" href="${escapeHtml(siteUrl(concert.programFile))}" download>Programma (PDF)</a>`
+    : "";
+}
+
 function concertCard(concert, { past = false, featured = false } = {}) {
   const date = parseDate(concert.date);
   const poster = concertPoster(concert);
@@ -314,7 +322,7 @@ function concertCard(concert, { past = false, featured = false } = {}) {
   const photosLink = concert.album?.photos?.length
     ? `<a class="text-link" href="${albumUrl(concert.album)}">Foto (${concert.album.photos.length})</a>`
     : "";
-  const links = [mapButton, readLink, photosLink, poster.link].join("");
+  const links = [mapButton, readLink, photosLink, programLink(concert), poster.link].join("");
   const meta = [weekdayFormat.format(date), timeText(concert)].filter(Boolean).join(" · ");
   const type = [groupLabel(concert), concert.type].filter(Boolean)
     .map((label) => `<span class="tag">${escapeHtml(label)}</span>`).join("");
@@ -982,7 +990,7 @@ function eventView(event, album) {
         <p class="event-when">${badge}<time datetime="${escapeHtml(event.date)}">${escapeHtml(when)}</time></p>
         <p class="event-place">${escapeHtml(event.place)}</p>
         ${event.program ? `<p class="concert-program">${escapeHtml(event.program)}</p>` : ""}
-        ${map ? `<div class="concert-actions">${map}</div>` : ""}
+        ${map || event.programFile ? `<div class="concert-actions">${map}${programLink(event)}</div>` : ""}
       </header>
 
       ${poster.thumbnail || poster.link ? `

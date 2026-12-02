@@ -232,8 +232,18 @@ function mergeIntoExistingAlbums(albums) {
    - se l'evento indica in "album" un album scritto in GALLERY (es.
      "Weilburg 2023"), le foto si aggiungono a quello, che tiene il suo
      titolo;
-   - un evento con album: "" non prende foto.
+   - un evento con album: "nessuno" non prende foto.
    Ogni album va all'evento che corrisponde meglio. */
+
+/* Il campo "album" di un evento, come il campo "poster":
+   - assente o "" → l'album si trova da solo;
+   - "nessuno"    → nessun album;
+   - "Titolo"     → quell'album. */
+const wantsNoAlbum = (event) => String(event.album ?? "").trim().toLowerCase() === "nessuno";
+const wantsAutoAlbum = (event) => !String(event.album ?? "").trim();
+/** Titolo dell'album scritto nell'evento, in minuscolo ("" se non c'è). */
+const namedAlbumKey = (event) =>
+  (wantsAutoAlbum(event) || wantsNoAlbum(event) ? "" : event.album.trim().toLowerCase());
 
 /** Evento a cui va un album creato dai nomi delle foto (null se nessuno).
     Un album con il giorno va anche a un evento dello stesso mese, se hanno
@@ -241,9 +251,9 @@ function mergeIntoExistingAlbums(albums) {
     vanno alla "Trasferta a Weilburg" del 15 luglio. */
 function eventForAlbum(album, events) {
   const when = albumWhen(album);
-  return bestMatch(events.filter((event) => event.album !== ""), (event) =>
+  return bestMatch(events.filter((event) => !wantsNoAlbum(event)), (event) =>
     // album: "Reggio emilia 2012" scritto nell'evento: va sempre a quello
-    (event.album && event.album.trim().toLowerCase() === albumKey(album) ? 100 : 0)
+    (namedAlbumKey(event) === albumKey(album) ? 100 : 0)
       || matchScore(event, when, album.title)
       || (when.length === 10 ? matchScore(event, when.slice(0, 7), album.title) : 0));
 }
@@ -262,7 +272,7 @@ function mergeIntoEvents(albums, events) {
   byEvent.forEach((matched, event) => {
     matched.sort((a, b) => albumWhen(a).localeCompare(albumWhen(b)));
     // L'evento indica un album scritto in GALLERY: le foto vanno lì
-    const named = event.album && handWritten.get(event.album.trim().toLowerCase());
+    const named = handWritten.get(namedAlbumKey(event));
     const target = named || matched[0];
     // Titoli degli album uniti, per l'elenco dello script di pubblicazione
     target.mergedTitles = [...(target.mergedTitles ?? []), ...matched.map((album) => album.title)];
@@ -331,7 +341,7 @@ const eventPath = (event) => `eventi/${event.id}/`;
      dell'album: evento "Trasferta a Weilburg" del 2023-07-15, luogo
      "Weilburg, Germania" → album "Weilburg 2023".
    Se più album vanno bene vince quello con più parole in comune.
-   Con album: "" l'evento non viene collegato a nessun album. */
+   Con album: "nessuno" l'evento non viene collegato a nessun album. */
 
 // Parole troppo comuni per dire che evento e album sono la stessa cosa
 const COMMON_WORDS = new Set(["concerto", "concerti", "chiesa", "della", "delle", "dello", "degli",
@@ -389,18 +399,21 @@ function findAlbumFor(event, albums) {
 const posterFolder = () => (SITE.posters || "photos/Volantini/").replace(/\/?$/, "/");
 
 /**
- * Volantini trovati da soli: Map evento → percorso. Ogni volantino va a un
- * solo evento, quello che corrisponde meglio (due concerti lo stesso
- * giorno: vince quello con il posto del volantino nel luogo o nel titolo).
+ * File trovati da soli (volantini, programmi): Map evento → percorso.
+ * chosen(event) è il file scritto a mano nell'evento ("" se va cercato da
+ * solo, "nessuno" se non lo vuole). Ogni file va a un solo evento, quello
+ * che corrisponde meglio (due concerti lo stesso giorno: vince quello con
+ * il posto del nome del file nel luogo o nel titolo); i file già scritti a
+ * mano in un evento non vengono dati ad altri.
  */
-function assignPosters(events, files) {
+function assignFiles(events, files, folder, chosen) {
   const pad = (n) => String(n).padStart(2, "0");
-  const taken = new Set(events.map((event) => event.poster?.split("/").pop().toLowerCase()).filter(Boolean));
+  const taken = new Set(events.map((event) => chosen(event).split("/").pop().toLowerCase()).filter(Boolean));
   const candidates = [];
   files.filter((name) => !taken.has(name.toLowerCase())).forEach((name) => {
     const { year, month, day, place } = photoNameParts(name);
     const when = [year, month && pad(month), day && pad(day)].filter(Boolean).join("-");
-    events.filter((event) => !event.poster).forEach((event) => {
+    events.filter((event) => !chosen(event)).forEach((event) => {
       const score = matchScore(event, when, place);
       // a parità, meglio un'immagine (si vede nella scheda) di un PDF
       if (score) candidates.push({ event, name, score: score + (isPdf(name) ? 0 : 0.5) });
@@ -411,18 +424,43 @@ function assignPosters(events, files) {
   const used = new Set();
   candidates.sort((x, y) => y.score - x.score).forEach(({ event, name }) => {
     if (result.has(event) || used.has(name)) return;
-    result.set(event, posterFolder() + name);
+    result.set(event, folder + name);
     used.add(name);
   });
   return result;
 }
+
+/** Volantini trovati da soli: Map evento → percorso. */
+const assignPosters = (events, files) =>
+  assignFiles(events, files, posterFolder(), (event) => String(event.poster ?? "").trim());
+
+/* ---------- Programma di un evento in PDF, trovato da solo ----------
+   Oltre al testo in "program", un evento può avere il programma in PDF,
+   che compare come link "Programma (PDF)" da scaricare. Un evento senza
+   "programFile" (o con programFile: "") prende da solo il PDF della
+   cartella SITE.programs (photos/program/) che ha nel nome la sua data,
+   con le stesse regole dei volantini:
+     2026_12_08_Rivalta.pdf → evento del 2026-12-08
+     2026_12_programma_natale.pdf → evento di dicembre 2026 con "natale"
+                                    nel titolo o nel luogo
+   programFile: "percorso" vale sempre; programFile: "nessuno" vuol dire
+   nessun PDF. Va bene anche scrivere il percorso direttamente in
+   "program" (program: "photos/program/natale.pdf"): allora l'evento ha
+   il PDF e nessun testo. */
+
+/** Cartella dei programmi (SITE.programs in data.js), con la "/" finale. */
+const programFolder = () => (SITE.programs || "photos/program/").replace(/\/?$/, "/");
+
+/** Il PDF del programma scritto a mano nell'evento ("" se va cercato da solo). */
+const chosenProgramFile = (event) =>
+  String(event.programFile ?? "").trim() || (isPdf(String(event.program ?? "").trim()) ? event.program.trim() : "");
 
 /**
  * Prepara gli eventi di data.js: li ordina per data, dà a ognuno il suo
  * indirizzo (titolo + anno, oppure il campo "id" se c'è) e collega
  * l'album della galleria indicato in "album".
  */
-function prepareEvents(events, gallery, posterFiles = []) {
+function prepareEvents(events, gallery, posterFiles = [], programFiles = []) {
   const ids = albumIds(gallery);
   const albumsByTitle = new Map(
     gallery.map((album, i) => [album.title.trim().toLowerCase(), { ...album, id: ids[i] }]));
@@ -438,28 +476,35 @@ function prepareEvents(events, gallery, posterFiles = []) {
 
   const albumsWithId = gallery.map((album, i) => ({ ...album, id: ids[i] }));
   const autoPosters = assignPosters(events, posterFiles);
+  const autoPrograms = assignFiles(events, programFiles.filter(isPdf), programFolder(), chosenProgramFile);
 
   // Gli album fatti per un evento (vedi mergeIntoEvents) non vanno ad altri eventi
   const freeAlbums = albumsWithId.filter((album) => !album.forEvent);
 
   return sorted.map((event, i) => {
     // Album creato dai nomi delle foto per questo evento; altrimenti
-    // album: "Titolo" → quell'album; album: "" → nessuno; senza album → lo cerca da solo
+    // album: "Titolo" → quell'album; album: "nessuno" → nessuno; senza album (o "") → lo cerca da solo
     const ownAlbum = albumsWithId.find((album) => album.forEvent === event) ?? null;
-    const autoAlbum = ownAlbum ?? (event.album === undefined ? findAlbumFor(event, freeAlbums) : null);
+    const autoAlbum = ownAlbum ?? (wantsAutoAlbum(event) ? findAlbumFor(event, freeAlbums) : null);
     const album = autoAlbum
-      ?? (event.album ? albumsByTitle.get(event.album.trim().toLowerCase()) ?? null : null);
+      ?? (namedAlbumKey(event) ? albumsByTitle.get(namedAlbumKey(event)) ?? null : null);
     const autoPoster = autoPosters.get(event) ?? "";
     const posterPath = event.poster === "nessuno" ? "" : event.poster || autoPoster;
     const poster = posterPath && !isPdf(posterPath) ? posterPath : "";
+    const autoProgram = autoPrograms.get(event) ?? "";
+    const programPath = chosenProgramFile(event) === "nessuno" ? "" : chosenProgramFile(event) || autoProgram;
     return {
       ...event,
       poster: posterPath,
       autoPoster: Boolean(autoPoster),
+      // program: solo il testo; programFile: il PDF del programma
+      program: isPdf(String(event.program ?? "").trim()) ? "" : event.program ?? "",
+      programFile: programPath,
+      autoProgram: Boolean(autoProgram),
       id: eventIds[i],
       album,
-      missingAlbum: Boolean(event.album && !album),
-      autoAlbum: Boolean(autoAlbum) && event.album === undefined,
+      missingAlbum: Boolean(namedAlbumKey(event) && !album),
+      autoAlbum: Boolean(autoAlbum) && wantsAutoAlbum(event),
       paragraphs: textParagraphs(event.text),
       // Immagine per schede e anteprime: volantino, altrimenti copertina dell'album
       image: poster || (album ? albumCoverPath(album) : ""),

@@ -46,8 +46,8 @@ const context = vm.createContext({ console, Intl, URL });
 for (const file of ["src/scripts/data.js", "src/scripts/shared.js"]) {
   vm.runInContext(readFileSync(join(ROOT, file), "utf8"), context, { filename: file });
 }
-const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder } =
-  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder })", context);
+const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder, programFolder } =
+  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder, programFolder })", context);
 
 
 /* ---------- Foto degli album, lette dalle cartelle ---------- */
@@ -92,6 +92,14 @@ folderFiles[POSTERS] = existsSync(postersDir) && statSync(postersDir).isDirector
   ? readdirSync(postersDir).filter((name) => /\.(jpe?g|png|webp|gif|avif|pdf)$/i.test(name) && !name.startsWith(".")).sort(byName)
   : [];
 
+// Programmi in PDF: servono a dare il programma agli eventi senza "programFile".
+// La cartella è facoltativa: se non c'è, nessun avviso.
+const PROGRAMS = programFolder();
+const programsDir = join(ROOT, PROGRAMS);
+folderFiles[PROGRAMS] = existsSync(programsDir) && statSync(programsDir).isDirectory()
+  ? readdirSync(programsDir).filter((name) => isPdf(name) && !name.startsWith(".")).sort(byName)
+  : [];
+
 writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
   "/* Foto delle cartelle degli album. Lo crea src/tools/genera-pagine-eventi.mjs",
   "   a ogni pubblicazione: non modificarlo, non serve salvarlo su GitHub. */",
@@ -101,7 +109,7 @@ writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
 ].join("\n"));
 
 const gallery = withFolderPhotos(GALLERY, folderFiles, EVENTS);
-const events = prepareEvents(EVENTS, gallery, folderFiles[POSTERS]);
+const events = prepareEvents(EVENTS, gallery, folderFiles[POSTERS], folderFiles[PROGRAMS]);
 
 // Album creati dai nomi delle foto (split: true): due album con lo stesso
 // titolo confondono gli eventi che li indicano in "album".
@@ -219,6 +227,7 @@ for (const event of events) {
 
   if (event.missingAlbum) warn(`"${event.title}": l'album "${event.album}" non esiste in GALLERY.`);
   if (event.poster) checkFile(event.poster, "volantino", event, { preview: !isPdf(event.poster) });
+  if (event.programFile) checkFile(event.programFile, "programma", event);
   if (event.image && event.image !== event.poster) checkFile(event.image, "copertina dell'album", event, { preview: true });
 
   const html = rebasePaths(template, outDir)
@@ -302,12 +311,18 @@ if (posterEvents.length) {
   posterEvents.forEach((event) => console.log(`  ${event.date} ${event.title} → ${event.poster}`));
   console.log(`  (se uno è sbagliato, scrivi nell'evento poster: "percorso giusto", oppure poster: "nessuno")`);
 }
+const programEvents = events.filter((event) => event.autoProgram);
+if (programEvents.length) {
+  console.log(`\nProgrammi in PDF trovati da soli (${programEvents.length}):`);
+  programEvents.forEach((event) => console.log(`  ${event.date} ${event.title} → ${event.programFile}`));
+  console.log(`  (se uno è sbagliato, scrivi nell'evento programFile: "percorso giusto", oppure programFile: "nessuno")`);
+}
 // (quelli con l'album creato dai nomi delle foto sono nell'elenco più sotto)
 const linkedEvents = events.filter((event) => event.autoAlbum && !event.album.forEvent);
 if (linkedEvents.length) {
   console.log(`\nEventi collegati da soli a un album (${linkedEvents.length}):`);
   linkedEvents.forEach((event) => console.log(`  ${event.date} ${event.title} → ${event.album.title}`));
-  console.log(`  (se uno è sbagliato, scrivi nell'evento album: "titolo giusto", oppure album: "" per nessuno)`);
+  console.log(`  (se uno è sbagliato, scrivi nell'evento album: "titolo giusto", oppure album: "nessuno")`);
 }
 if (autoAlbums.length) {
   console.log(`\nAlbum creati dai nomi delle foto (${autoAlbums.length}):`);
@@ -324,7 +339,7 @@ if (filledAlbums.length) {
 }
 if (autoAlbums.some((album) => album.forEvent) || filledAlbums.length) {
   console.log(`  (se le foto sono finite nell'evento sbagliato, scrivi nell'evento giusto album: "…" con il titolo dopo ←,`);
-  console.log(`   oppure album: "" nell'evento sbagliato)`);
+  console.log(`   oppure album: "nessuno" nell'evento sbagliato)`);
 }
 if (warnings.length) {
   console.log(`\nDa controllare (${warnings.length}):`);
