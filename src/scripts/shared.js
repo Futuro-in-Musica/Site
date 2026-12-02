@@ -53,9 +53,20 @@ function textParagraphs(text) {
     .filter(Boolean);
 }
 
+/** Nei testi si possono scrivere [link](indirizzo), **grassetto** e *corsivo*. */
+const TEXT_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+/** Toglie link, grassetto e corsivo: resta il testo semplice (per anteprime e social). */
+function plainText(text) {
+  return String(text ?? "")
+    .replace(TEXT_LINK, "$1")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\*(.+?)\*/g, "$1");
+}
+
 /** Le prime parole del testo, per anteprime e schede. */
 function excerpt(text, maxLength = 180) {
-  const plain = textParagraphs(text).join(" ").replace(/\s+/g, " ");
+  const plain = plainText(textParagraphs(text).join(" ")).replace(/\s+/g, " ");
   if (plain.length <= maxLength) return plain;
   const cut = plain.slice(0, maxLength);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,.;:–-]+$/, "")}…`;

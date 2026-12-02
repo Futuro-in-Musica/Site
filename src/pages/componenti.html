@@ -32,53 +32,19 @@
            compaiono solo quando è scelto quel gruppo. -->
       <div id="group-switch"></div>
 
-      <!-- ===== Orchestra ===== -->
-      <div data-group="orchestra">
-
-      <section class="conductor" aria-labelledby="conductor-name">
-        <!-- Foto: il file va nella cartella photos/ (qui photos/direttore.jpg).
-             Senza foto, al posto di <img …> si può scrivere:
-             <div class="portrait" aria-hidden="true">DC</div> -->
-        <img class="portrait" src="../../photos/direttore.jpg" alt="Davide Castellari">
-        <div>
-          <p class="role">Direttore</p>
-          <h2 id="conductor-name">Davide Castellari</h2>
-          <p>Breve biografia del direttore: formazione, esperienze, da quanti anni guida l’orchestra.</p>
-        </div>
-      </section>
-
-      <section class="conductor" aria-labelledby="maestro-name">
-        <!-- Foto: il file va nella cartella photos/ (qui photos/Orchestra/Anna Vezzani.png) -->
-        <img class="portrait" src="../../photos/Orchestra/Anna Vezzani.png" alt="Anna Vezzani">
-        <div>
-          <p class="role">Maestro</p>
-          <h2 id="maestro-name">Anna Vezzani</h2>
-          <p>Breve biografia del maestro.</p>
-        </div>
-      </section>
-
-      </div>
-
-      <!-- ===== Ensemble jazz ===== -->
-      <div data-group="jazz" hidden>
-
-      <section class="conductor" aria-labelledby="jazz-leader-name">
-        <!-- Senza foto resta il cerchio con le iniziali. Con la foto:
-             <img class="portrait" src="../../photos/nome-foto.jpg" alt="Nome Cognome"> -->
-        <img class="portrait" src="../../photos/Ensemble Jazz 49/Andrea Corradi.jpg" alt="Andrea Corradi">
-        <div>
-          <p class="role">Responsabile dell’ensemble</p>
-          <h2 id="jazz-leader-name">Andrea Corradi</h2>
-          <p>Breve biografia di chi guida l’ensemble jazz.</p>
-        </div>
-      </section>
-
-      </div>
-
+      <!-- Direttori e maestri: li costruisce site.js con CONDUCTORS di data.js -->
+      <div id="conductors"></div>
 
       <h2>Le sezioni</h2>
       <!-- Riempito da site.js con i dati di data.js -->
       <div class="sections" id="players"></div>
+
+      <!-- Collaboratori passati: quelli con "past: true" in CONDUCTORS (data.js).
+           Se il gruppo scelto non ne ha, la sezione non compare. -->
+      <section class="past-conductors" id="past-conductors" aria-labelledby="past-title" hidden>
+        <h2 id="past-title">Collaboratori passati</h2>
+        <ul class="past-grid"></ul>
+      </section>
 
     </div>
   </main>

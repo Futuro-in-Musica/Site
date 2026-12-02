@@ -81,12 +81,15 @@ const GROUPS = [
    title:   il titolo
    place:   il luogo
    program: il programma, in breve (lascia "" se non c'è)
-   link:    indirizzo per prenotare (lascia "" se non c'è)
    poster:  volantino o locandina, ad esempio
             "photos/Volantini/natale-2026.jpg" (va bene anche un PDF);
             lascia "" se non c'è ancora
 
    Facoltativi (si possono anche non scrivere):
+   map:     il link della mappa, solo se il nome in "place" non basta a
+            Google Maps per trovare il posto giusto (in Google Maps:
+            Condividi → Copia link). Senza "map", il pulsante
+            "Come arrivare" porta al luogo scritto in "place"
    type:    etichetta, ad esempio "Trasferta", "Festival", "Rassegna"
    group:   il gruppo che suona, ad esempio "jazz" (vedi GROUPS più su);
             se manca è l'orchestra
@@ -96,6 +99,10 @@ const GROUPS = [
             (su Mac: Alt+9; su Windows: Alt+96). Dentro si può andare a
             capo e usare liberamente apostrofi e virgolette.
             Una riga vuota fa iniziare un nuovo paragrafo.
+            Link:      [testo da cliccare](https://www.sito.it)
+                       (anche pagine del sito: [i concerti](src/pages/concerti.html))
+            Grassetto: **parole in grassetto**
+            Corsivo:   *parole in corsivo*
    id:      l'indirizzo della pagina. Di solito non serve: viene fatto
             da titolo e anno (es. "concerto-di-natale-2026"). Scrivilo
             solo se cambi il titolo di un evento già condiviso, mettendo
@@ -108,7 +115,6 @@ const EVENTS = [
     title: "Concerto di Natale",
     place: "Chiesa di Rivalta, Reggio Emilia",
     program: "",
-    link: "",
     poster: "photos/Volantini/2026_12_08_Rivalta.jpg",
     text: `
       Maestri Concertatori: 
@@ -121,7 +127,6 @@ const EVENTS = [
     title: "Concerto di Natale",
     place: "Chiesa di Quattro Castella, Quattro Castella (RE)",
     program: "",
-    link: "",
     poster: "",
     text: `
       Tradizionale concerto natalizio, vi aspettiamo numerosi!
@@ -136,7 +141,6 @@ const EVENTS = [
     title: "Trasferta a Weilburg",
     place: "Weilburg, Germania",
     program: "",
-    link: "",
     poster: "",
     album: "Weilburg 2023",
     text: `
@@ -154,17 +158,166 @@ const EVENTS = [
     title: "Festival 2021",
     place: "Città",
     program: "",
-    link: "",
     poster: "",
     album: "Festival 2021",
   },
 ];
 
 
+/* ---------- Direttori, maestri e collaboratori passati ----------
+   Chi guida i gruppi, oggi e in passato. Compaiono nella pagina
+   "Componenti" nell'ordine in cui sono scritti qui: chi c'è adesso in
+   alto, chi ha "past: true" in fondo, sotto "Collaboratori passati".
+   Chi ha il testo "text" ha anche una pagina tutta sua, che si apre
+   cliccando il nome (indirizzo: src/pages/persona.html?p=nome-cognome).
+
+   name:    nome e cognome
+   role:    il ruolo, ad esempio "Direttore", "Maestro"
+   group:   il gruppo, ad esempio "jazz" (vedi GROUPS più su);
+            se manca è l'orchestra
+   photo:   la foto, ad esempio "photos/direttore.jpg"; lascia "" per
+            avere il cerchio con le iniziali
+   years:   gli anni, ad esempio "dal 2012" o "2014–2019" (facoltativo)
+   summary: due righe per la pagina Componenti
+   text:    la biografia completa, tra apici inversi ` ` (come il racconto
+            degli eventi: una riga vuota inizia un nuovo paragrafo, e si
+            possono scrivere link, **grassetto** e *corsivo*, vedi EVENTS).
+            Facoltativo: senza, la persona non ha una pagina sua
+   past:    true per chi non collabora più (facoltativo) */
+
+const CONDUCTORS = [
+  {
+    name:    "Davide Castellari",
+    role:    "Direttore",
+    photo:   "photos/direttore.jpg",
+    years:   "dal 2012",
+    summary: "Breve biografia del direttore: formazione, esperienze, da quanti anni guida l’orchestra.",
+    text: `
+      Davide Castellari è nato il 7 settembre 1967 a Castelnovo Monti (RE). È diplomato in Clarinetto, Sassofono
+      ed ha approfondito lo studio della musica jazz con Tommaso Lama, Piero Leveratto, Furio di Castri e Augusto Mancinelli,
+      diplomandosi anche in “Musica jazz” al conservatorio di Parma nel 2002.
+
+      È componente del “Quartetto di Saxofoni 900” con il quale ha partecipato anche ad importanti manifestazioni quali ad esempio
+      l’“Emilia Romagna Festival”. Dal 2000 è direttore della Banda Musicale di Felina con la quale ha partecipato a varie manifestazioni,
+      concerti e progetti teatrali importanti come “Miracolo a Milano”, al teatro Municipale “ Valli” (Re), sotto la direzione artistica
+      di Daniele Abbado e con le musiche di Giorgio Battistelli, o “Tant que nous sommes vivants”, sempre al teatro “Valli” nell’ Opera
+      itinerante di Christian Boltanski, Jean Kalman e Franck Krawczyk.
+
+      Svolge un’intensa attività concertistica nell’ambito della musica jazz partecipando anche ad importanti rassegne come
+      “Al chiaro di luna” o “Sweet Music Jazz Club” al teatro Bismantova di Castelnovo Monti (RE). Ha collaborato anche a progetti
+      con la Corale della Resurrezione diretta da G. Mareggini, come la messa Jazz “To Hope! A celebration” (D. Brubeck),
+      e la “Missa Gaia” di Paul Winter.
+
+      Dal 2003 è componente, in qualità di 1° sax alto, della Merulo Big Band diretta dal M° Giovanni Picciati.
+
+      Con il gruppo “Soqquadro Italiano” ha partecipato ad importanti rassegne concertistiche in Italia e all’estero: al teatro Verdi
+      di Salerno il 23 ottobre 2011 il concerto-spettacolo “Acqua che dagli occhi” e il 9 dicembre 2012 il concerto “Da Monteverdi a Mina”;
+      il 4 settembre 2012 al Teatro dei Vigilanti (Portoferraio-Isola d’Elba), nell’ambito della rassegna “Elba Isola Musicale d’Europa”,
+      il concerto “Da Monteverdi a Mina”; 28 Febbraio 2013 all’Oratorio del Gonfalone (Roma) il concerto-spettacolo Who’s afraid of Baroque?
+      (Chi ha paura del Barocco?); il 30 maggio 2013 nell’ambito della rassegna “Operdagen Festival”, il concerto “Da Monteverdi a Mina”
+      al Nieuwe Luxor Theatre di Rotterdam.
+
+      Il 1 luglio 2015 ha partecipato in piazza Maggiore a Bologna alla serata dedicata a Buster Keaton, Scherlock Jr. e One Week,
+      suonando con l’Orchestra del Teatro Comunale.
+
+      Ha svolto un’intensa attività concertistica con il gruppo [“Anima Montanara”](https://www.animamontanara.it), con il quale ha all’attivo
+      tre produzioni discografiche. Nel settembre 2017, 2018 e 2019 ha partecipato alle Master class di Tiger Okoshi
+      (docente alla Berkeley School di Boston) “L’eco dei passi: seminario di alta formazione musicale”.
+    `,
+  },
+  {
+    name:    "Anna Vezzani",
+    role:    "Maestro",
+    photo:   "photos/Orchestra/Anna Vezzani.png",
+    summary: "Breve biografia del maestro.",
+    text: `
+      Compie gli studi musicali presso l’Istituto musicale “A. Peri” di Reggio Emilia sotto la guida del maestro G. Luconi diplomandosi 
+      brillantemente presso il Conservatorio statale di musica “A. Boito” di Parma. Segue i corsi di perfezionamento del maestro G. Bandini 
+      presso l’Accademia Musicale del Teatro Cinghio a Parma. Ha frequentato master class in Italia e all'estero con il Duo Assad, P. Pegoraro,
+      T. Hopstock, P. Steidl. Ospite di importanti manifestazioni artistiche (I concerti della via Lattea, Estri armonici, Concerti al tramonto…),
+      svolge un’intensa attività concertistica esibendosi in  diverse città italiane in qualità di solista e in varie formazioni cameristiche 
+      quali: duo di chitarra, chitarra-flauto, chitarra-flauto-violoncello, chitarra-clavicembalo. 
+
+      Si esibisce stabilmente in duo con il tenore G. Pedrini. I vasti interessi musicali la portano ai confini della musica classica verso 
+      l’espressione di altre forme musicali, quali il tango, il vals e la milonga, realizzate tramite la formazione fisarmonica-violino-chitarra 
+      (trio Medici). Progetta e realizza spettacoli integrati di musica e poesia. Nel 1999 fonda “Le chitarre della Rocca”, ensemble composto 
+      esclusivamente da chitarre in veste orchestrale. Dal 2004 è responsabile della direzione artistica della sezione musica della fondazione Arti&Arte.
+    `,
+  },
+  {
+    name:    "Andrea Corradi",
+    role:    "Responsabile dell’ensemble",
+    group:   "jazz",
+    photo:   "photos/Ensemble Jazz 49/Andrea Corradi.jpg",
+    summary: "Breve biografia di chi guida l’ensemble jazz.",
+    text: `
+      Ha compiuto gli studi di saxofono presso il Conservatorio “A. Boito” di Parma e, sotto la guida del maestro Massimo Ferraguti, si è diplomato
+      brillantemente nel luglio 1998. In seguito si è perfezionato con Federico Mondelci e Marco Gerboni ai “Corsi Internazionali di Perfezionamento” 
+      (1998, 1999 e 2002) organizzati dalla Fondazione S. Cecilia di Portogruaro (VE). Nell’agosto 1999 è stato allievo di Claude Delangle al Meisterkurse 
+      dello “Stiftung Schleswig-Musik Festival”, masterclass tenutosi presso il Conservatorio di Musica di Lubecca (Germania). Durante l’A.A. 1999/2000 ha svolto 
+      attività di allievo tirocinante nella classe del Prof. F. Mondelci presso il Conservatorio “G. Rossini” di Pesaro.
+
+      Dal 2000 al 2004 è stato docente di saxofono (cattedra non pareggiata) presso l’Istituto Musicale Pareggiato “G. B. Pergolesi” di Ancona. 
+      Dal 2003 ad oggi insegna saxofono nella Scuola Media ad Indirizzo Musicale dell’Istituto Comprensivo “Lepido” di Reggio Emilia (cattedra di ruolo). 
+      Attualmente è anche docente di Materie Musicali di Base dei corsi pre-accademici dell’Istituto Musicale Pareggiato “A. Peri” di Reggio Emilia.
+
+      Nell’arco di questi anni ha avuto diverse esperienze sia come solista che nell’ambito della musica da camera con più formazioni: duo con pianoforte, 
+      duo con chitarra, duo con arpa, duo con organo, duo, quartetto, ensemble di sei e dodici saxofoni.
+
+      È risultato vincitore, in duo e in quartetto, di sei primi premi in concorsi nazionali e internazionali, e dei premi speciali per la Musica del 
+      Novecento storico e Contemporanea ai concorsi di “Viglianoviva” di Vigliano Biellese (2001) e “L. Nono” di Venaria Reale (2002), per l'esecuzione di 
+      P. Hindemith, A. Desénclos, F. Donatoni e S. Gubaidulina.
+
+      Ha svolto attività concertistica per diverse associazioni musicali a Roma, Parma (Teatro Regio), Torino, Milano, Ancona (Teatro delle Muse), 
+      Reggio Emilia (Teatro Municipale R. Valli), Bologna, Perugia, Fiesole (FI), Portogruaro (VE), Napoli, Ragusa, Busseto (PR), Assisi, Avellino, 
+      ed in altri centri minori.
+
+      Nell'ambito dell’edizione dell’agosto 2000 del Festival delle Nazioni di Città di Castello (PG), ha partecipato alla prima esecuzione assoluta 
+      di “Studi per l’intonazione del mare” di S. Sciarrino, opera che è stata incisa per la casa discografica Stradivarius.
+
+      Ha collaborato con l'Orchestra “Pro-Arte Marche”, con l'Orchestra Sinfonica dell'Emilia Romagna “A. Toscanini” sotto la direzione del maestro 
+      E. Morricone, con la “Jazz Art Orchestra” di Brescello (RE), con la “Saxorchestra “di F. Mondelci e con l’ensemble “Hallo Mr. Sax!” di M. Marzi.
+
+      Ha partecipato alle edizioni 2000, 2001 e 2002 del “Festival Internazionale del Saxofono di Fermo”, rendendosi protagonista di esecuzioni in 
+      prima nazionale di composizioni originali per duo e quartetto di saxofoni di autori contemporanei italiani e stranieri.
+      Il compositore di Pesaro Giacomo Bellucci gli ha dedicato “SAXSONG”, brano per saxofono contralto e orchestra pubblicato dalla Casa Musicale 
+      Eco-Monza.
+
+      Dal 2000 al 2004 è stato membro della “CB Band” orchestra jazz di Reggio Emilia con la quale ha collaborato con Henghel Gualdi e alcuni 
+      esponenti della musica leggera italiana: Alexia, Jenny B, Gatto Panceri.
+
+      Attualmente affianca all’attività di concertista in ambito classico quella jazzistica, in duo, trio e quartetto (anche di saxofoni) 
+      esibendosi all’interno di manifestazioni e rassegne che si tengono abitualmente a Reggio Emilia e provincia, ma non solo.
+
+      È membro del SAXOFOLLIA PROJECT formazione con la quale ha realizzato, in prima assoluta, “BACH IN JAZZ” un programma originale 
+      interamente dedicato alle musiche di J.S. Bach arrangiate in chiave jazzistica, commissionato dalla direzione artistica della rassegna 
+      “SOLI DEO GLORIA” di Reggio Emilia.
+
+      Nel 2008 ha conseguito il Diploma Accademico di II Livello per la formazione dei docenti della classe di concorso A077 (AK77 Saxofono – 
+      Strumento Musicale nella Scuola Media) presso l’Istituto Superiore di Studi Musicali “O. Vecchi – A. Tonelli” di Modena.
+      Nel 2011 ha conseguito il Biennio Specialistico di II Livello in Musica Jazz presso il Conservatorio “A. Buzzolla” di Adria.
+
+      Andrea Corradi suona abitualmente i saxofoni soprano, contralto, tenore e baritono.
+      `,
+  },
+
+  // Esempio di collaboratore passato: togli "//" all'inizio delle righe
+  // e scrivi i dati veri.
+  // {
+  //   name:    "Nome Cognome",
+  //   role:    "Direttore",
+  //   photo:   "",
+  //   years:   "2012–2016",
+  //   summary: "Due righe su che cosa ha fatto con l’orchestra.",
+  //   text:    ``,
+  //   past:    true,
+  // },
+];
+
+
 /* ---------- Componenti ----------
    Un elenco per ogni gruppo di GROUPS (orchestra, jazz, …), diviso per
-   sezione. Il direttore e il maestro si modificano invece in
-   src/pages/componenti.html. */
+   sezione. Direttori e maestri sono invece in CONDUCTORS, qui sopra. */
 
 const PLAYERS = {
 

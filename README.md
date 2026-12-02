@@ -34,10 +34,10 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 | concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
 | gruppi (orchestra, ensemble jazz, …)  | `src/scripts/data.js` → `GROUPS`            |
 | componenti (un elenco per gruppo)     | `src/scripts/data.js` → `PLAYERS`           |
+| direttori, maestri, collaboratori passati | `src/scripts/data.js` → `CONDUCTORS`    |
 | attività (ensemble jazz, …)           | `src/scripts/data.js` → `ACTIVITIES`        |
 | album e foto della galleria           | `src/scripts/data.js` → `GALLERY` + cartelle in `photos/` |
 | foto grande della pagina iniziale     | sostituisci `photos/orchestra.jpg`          |
-| direttore, maestro, responsabile jazz | `src/pages/componenti.html`                 |
 | testi di storia, associazione, contatti | il file `.html` in `src/pages/`           |
 | informativa privacy                   | `src/pages/privacy.html`                    |
 | colori e caratteri                    | `src/style/style.css`, sezione 1            |
@@ -56,9 +56,9 @@ elencati in `GROUPS` (in `data.js`); il primo è l'orchestra.
   anche la voce "Tutti" (la scelta iniziale), e le voci degli altri
   gruppi hanno l'etichetta "Ensemble jazz".
 - **Componenti**: in `PLAYERS` c'è un elenco per gruppo
-  (`orchestra: { … }`, `jazz: { … }`).
-- **Testi scritti nelle pagine** (direttore in `componenti.html`,
-  racconto in `storia.html`): i blocchi con `data-group="jazz"`
+  (`orchestra: { … }`, `jazz: { … }`); in `CONDUCTORS` ogni persona ha
+  il suo `group` (senza, è dell'orchestra).
+- **Testi scritti nelle pagine** (racconto in `storia.html`): i blocchi con `data-group="jazz"`
   compaiono solo quando è scelto l'ensemble jazz, quelli con
   `data-group="orchestra"` solo per l'orchestra.
 - **Attività**: con `group: "jazz"`, nella scheda dell'attività
@@ -72,7 +72,37 @@ di qualunque gruppo.
 
 Per aggiungere un gruppo: una riga in `GROUPS`
 (es. `{ id: "coro", name: "Coro" }`), un elenco in `PLAYERS` e i
-blocchi `data-group="coro"` in `componenti.html` e `storia.html`.
+blocchi `data-group="coro"` in `storia.html`.
+
+## Direttori, maestri e collaboratori passati
+
+Sono tutti in `CONDUCTORS`, in `data.js`, nell'ordine in cui compaiono
+nella pagina Componenti. Per ciascuno: nome, ruolo, gruppo, foto, anni,
+`summary` (le due righe sotto il nome) e `text` (la biografia completa).
+
+- Chi ha `text` ha una pagina tutta sua, che si apre cliccando il nome o
+  la foto: `src/pages/persona.html?p=nome-cognome`.
+- Quando qualcuno smette di collaborare, aggiungi `past: true`: passa da
+  solo in fondo alla pagina, sotto "Collaboratori passati", e la sua
+  pagina resta raggiungibile. La sezione compare solo se il gruppo
+  scelto ha almeno un collaboratore passato.
+- Senza foto (o se la foto non si trova) compare il cerchio con le
+  iniziali.
+
+## Le tappe nella Storia
+
+In `storia.html` le tappe stanno dentro il racconto: ogni tappa si scrive
+subito **prima** del paragrafo a cui si riferisce:
+
+```html
+<div class="tappa"><span class="year">2016</span> Fondazione di Futuro in Musica</div>
+<p>Sin dall’inizio, l’Orchestra…</p>
+```
+
+Sul computer compaiono nel margine a sinistra, all'altezza del loro
+paragrafo, unite da una linea; sul telefono come piccola etichetta sopra
+il paragrafo. Due tappe di seguito si mettono una sotto l'altra. L'ultima
+ha il pallino pieno.
 
 ## Percorsi delle foto
 
@@ -89,7 +119,7 @@ Il sito li sistema da solo, quindi funzionano sia dalla pagina iniziale
 sia dalle pagine in `src/pages/`.
 
 Fa eccezione solo chi scrive un'immagine **direttamente in una pagina
-HTML** di `src/pages/` (es. le foto del direttore in `componenti.html`):
+HTML** di `src/pages/`:
 lì il percorso parte dalla pagina, quindi va scritto
 `../../photos/nome-foto.jpg`. In `index.html`, che sta nella cartella
 principale, basta `photos/nome-foto.jpg`.
@@ -114,6 +144,11 @@ titolo nel calendario, nell'archivio o dall'album collegato.
 
 Oltre a data, luogo e volantino, un evento può avere:
 
+- `map`: il link di Google Maps, solo se serve. Ogni concerto in
+  programma ha il pulsante **Come arrivare**, che apre il percorso fino
+  al luogo scritto in `place`: scrivilo preciso (es. "Chiesa di Rivalta,
+  Reggio Emilia"). Se Maps non trova il posto giusto, in Google Maps
+  cerca il luogo, Condividi → Copia link, e incollalo in `map`.
 - `text`: il racconto, tra apici inversi `` ` ``. Una riga vuota inizia
   un nuovo paragrafo; un semplice "a capo" vale come uno spazio.
 - `album`: il titolo di un album della galleria. Le prime 12 foto

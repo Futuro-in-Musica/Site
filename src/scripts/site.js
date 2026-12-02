@@ -255,6 +255,22 @@ const timeText = (event) => (event.time ? `ore ${event.time}` : "");
 
 /* ---------- Concerti ---------- */
 
+/** Indicazioni per arrivare: il link scritto in "map", altrimenti
+    Google Maps con il percorso fino al luogo scritto in "place". */
+function mapUrl(event) {
+  if (event.map) return event.map;
+  if (!event.place) return "";
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.place)}`;
+}
+
+/** Pulsante "Come arrivare" (vuoto se l'evento non ha né luogo né mappa). */
+function mapLink(event, className) {
+  const url = mapUrl(event);
+  return url
+    ? `<a class="${className}" href="${escapeHtml(url)}" target="_blank" rel="noopener">Come arrivare</a>`
+    : "";
+}
+
 /** Volantino del concerto: miniatura cliccabile (immagine) oppure solo link (PDF). */
 function concertPoster(concert) {
   if (!concert.poster) return { thumbnail: "", link: "" };
@@ -283,16 +299,14 @@ function concertCard(concert, { past = false, featured = false } = {}) {
   ].filter(Boolean).join(" ");
 
   const badge = featured ? `<span class="badge">${countdownLabel(concert.date)}</span>` : "";
-  const bookButton = concert.link && !past
-    ? `<a class="btn btn-outline" href="${escapeHtml(concert.link)}">Prenota</a>`
-    : "";
+  const mapButton = past ? "" : mapLink(concert, "btn btn-outline");
   const readLink = concert.paragraphs.length
     ? `<a class="text-link" href="${eventUrl(concert)}">${past ? "Leggi il racconto" : "Leggi di più"} →</a>`
     : "";
   const photosLink = concert.album?.photos?.length
     ? `<a class="text-link" href="${albumUrl(concert.album)}">Foto (${concert.album.photos.length})</a>`
     : "";
-  const links = [bookButton, readLink, photosLink, poster.link].join("");
+  const links = [mapButton, readLink, photosLink, poster.link].join("");
   const meta = [weekdayFormat.format(date), timeText(concert)].filter(Boolean).join(" · ");
   const type = [groupLabel(concert), concert.type].filter(Boolean)
     .map((label) => `<span class="tag">${escapeHtml(label)}</span>`).join("");
@@ -452,6 +466,147 @@ function initPlayers() {
         </ul>
       </section>`).join("");
   });
+}
+
+
+/* ---------- Direttori, maestri e collaboratori passati ----------
+   Dati in CONDUCTORS (data.js). In componenti.html: chi c'è adesso in
+   alto (#conductors), chi ha "past: true" in fondo (#past-conductors).
+   Chi ha la biografia completa ("text") ha la sua pagina, persona.html. */
+
+const CONDUCTOR_LIST = (() => {
+  const list = typeof CONDUCTORS === "undefined" ? [] : CONDUCTORS;
+  const ids = uniqueIds(list, (person) => slugify(person.name));
+  return list.map((person, i) => ({
+    ...person,
+    id: ids[i],
+    group: groupOf(person),
+    paragraphs: textParagraphs(person.text),
+  }));
+})();
+
+const hasPersonPage = (person) => person.paragraphs.length > 0;
+
+const personUrl = (person) => pageUrl(`persona.html?p=${encodeURIComponent(person.id)}`);
+
+/** "Davide Castellari" → "DC" */
+const initials = (name) => {
+  const words = String(name ?? "").trim().split(/\s+/).filter(Boolean);
+  return words.length > 1 ? words[0][0] + words.at(-1)[0] : (words[0]?.[0] ?? "");
+};
+
+/** Ritratto: la foto, oppure il cerchio con le iniziali (anche se la foto non si trova). */
+function portraitHtml(person, extraClass = "") {
+  const className = `portrait${extraClass ? ` ${extraClass}` : ""}`;
+  const fallback = `<div class="${className}" aria-hidden="true">${escapeHtml(initials(person.name))}</div>`;
+  if (!person.photo) return fallback;
+  return `<img class="${className}" src="${escapeHtml(siteUrl(person.photo))}" alt="${escapeHtml(person.name)}"
+    data-initials="${escapeHtml(initials(person.name))}">`;
+}
+
+/** Dentro "container": un ritratto non trovato diventa il cerchio con le iniziali. */
+function enablePortraitFallback(container) {
+  container.addEventListener("error", (event) => {
+    const img = event.target;
+    if (img.tagName !== "IMG" || !img.classList.contains("portrait")) return;
+    const div = document.createElement("div");
+    div.className = img.className;
+    div.setAttribute("aria-hidden", "true");
+    div.textContent = img.dataset.initials ?? "";
+    img.replaceWith(div);
+  }, true);
+}
+
+function conductorCard(person) {
+  const link = hasPersonPage(person) ? personUrl(person) : "";
+  const portrait = portraitHtml(person);
+  const headingId = `conductor-${person.id}`;
+  return `
+    <section class="conductor" aria-labelledby="${headingId}">
+      ${link ? `<a class="portrait-link" href="${link}" tabindex="-1" aria-hidden="true">${portrait}</a>` : portrait}
+      <div>
+        <p class="role">${[person.role, person.years].filter(Boolean).map(escapeHtml).join(" · ")}</p>
+        <h2 id="${headingId}">${link ? `<a href="${link}">${escapeHtml(person.name)}</a>` : escapeHtml(person.name)}</h2>
+        ${person.summary ? `<p>${richTextHtml(person.summary)}</p>` : ""}
+        ${link ? `<a class="text-link conductor-more" href="${link}">Leggi la biografia →</a>` : ""}
+      </div>
+    </section>`;
+}
+
+function pastCard(person) {
+  const link = hasPersonPage(person) ? personUrl(person) : "";
+  return `
+    <li class="past-card${link ? " has-link" : ""}">
+      ${portraitHtml(person, "is-small")}
+      <div>
+        <h3>${link ? `<a href="${link}">${escapeHtml(person.name)}</a>` : escapeHtml(person.name)}</h3>
+        <p class="role">${escapeHtml(person.role ?? "")}</p>
+        ${person.years ? `<p class="past-years">${escapeHtml(person.years)}</p>` : ""}
+      </div>
+    </li>`;
+}
+
+function initConductors() {
+  const current = byId("conductors");
+  const past = byId("past-conductors");
+  if (!current && !past) return;
+
+  [current, past].forEach((box) => box && enablePortraitFallback(box));
+
+  onGroupChange(() => {
+    const group = selectedGroup() ?? MAIN_GROUP;
+    const people = CONDUCTOR_LIST.filter((person) => person.group === group);
+
+    if (current) current.innerHTML = people.filter((p) => !p.past).map(conductorCard).join("");
+
+    if (past) {
+      const former = people.filter((p) => p.past);
+      past.hidden = !former.length;
+      past.querySelector(".past-grid").innerHTML = former.map(pastCard).join("");
+    }
+  });
+}
+
+
+/* ---------- Pagina di una persona (persona.html?p=nome-cognome) ---------- */
+
+function initPersonPage() {
+  const container = byId("person");
+  if (!container) return;
+
+  const id = new URLSearchParams(location.search).get("p");
+  const person = CONDUCTOR_LIST.find((p) => p.id === id);
+  const back = groupPageUrl("componenti.html", person?.group ?? MAIN_GROUP);
+
+  if (!person) {
+    container.innerHTML = `
+      <p class="empty-note">Persona non trovata.
+      <a href="${pageUrl("componenti.html")}">Vai ai componenti</a></p>`;
+    return;
+  }
+
+  const eyebrow = [groupLabel(person), person.past ? "Collaboratore passato" : ""].filter(Boolean);
+  const paragraphs = person.paragraphs.length ? person.paragraphs : textParagraphs(person.summary);
+
+  container.innerHTML = `
+    <a class="text-link back-link" href="${back}">← Componenti</a>
+
+    <article class="person">
+      <header class="person-header">
+        ${portraitHtml(person, "is-large")}
+        <div>
+          ${eyebrow.length ? `<p class="eyebrow">${eyebrow.map(escapeHtml).join(" · ")}</p>` : ""}
+          <p class="role">${escapeHtml(person.role ?? "")}</p>
+          <h1>${escapeHtml(person.name)}</h1>
+          ${person.years ? `<p class="person-years">${escapeHtml(person.years)}</p>` : ""}
+        </div>
+      </header>
+
+      ${paragraphs.length ? `<div class="story">${paragraphsHtml(paragraphs)}</div>` : ""}
+    </article>`;
+
+  enablePortraitFallback(container);
+  document.title = `${person.name} · ${SITE.name}`;
 }
 
 
@@ -662,7 +817,34 @@ function enableImageStates(container) {
 /** Quante foto dell'album mostrare nella pagina dell'evento. */
 const EVENT_PHOTOS = 12;
 
-const paragraphsHtml = (paragraphs) => paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+/** **grassetto** e *corsivo* (il testo è già reso sicuro). */
+const emphasisHtml = (text) => escapeHtml(text)
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/\*(.+?)\*/g, "<em>$1</em>");
+
+/** [testo](indirizzo): i siti esterni si aprono in una nuova scheda; un
+    indirizzo come "src/pages/concerti.html" porta a una pagina del sito. */
+function textLinkHtml(label, url) {
+  if (/^www\./i.test(url)) url = `https://${url}`;
+  const external = /^https?:\/\//i.test(url);
+  const contact = /^(mailto|tel):/i.test(url);
+  if (!external && !contact && /^[a-z][a-z0-9+.-]*:/i.test(url)) return emphasisHtml(label); // indirizzi non validi
+  const href = external || contact ? url : siteUrl(url);
+  return `<a href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${emphasisHtml(label)}</a>`;
+}
+
+/** Testo di data.js → HTML, con link, grassetto e corsivo. */
+function richTextHtml(text) {
+  let html = "";
+  let last = 0;
+  for (const match of String(text ?? "").matchAll(TEXT_LINK)) {
+    html += emphasisHtml(text.slice(last, match.index)) + textLinkHtml(match[1], match[2]);
+    last = match.index + match[0].length;
+  }
+  return html + emphasisHtml(String(text ?? "").slice(last));
+}
+
+const paragraphsHtml = (paragraphs) => paragraphs.map((p) => `<p>${richTextHtml(p)}</p>`).join("");
 
 function eventView(event, album) {
   const past = isPastEvent(event);
@@ -670,9 +852,7 @@ function eventView(event, album) {
   const when = [date.charAt(0).toUpperCase() + date.slice(1), timeText(event)].filter(Boolean).join(" · ");
   const badge = past ? "" : `<span class="badge">${countdownLabel(event.date)}</span>`;
   const poster = concertPoster(event);
-  const book = event.link && !past
-    ? `<a class="btn" href="${escapeHtml(event.link)}">Prenota</a>`
-    : "";
+  const map = past ? "" : mapLink(event, "btn");
 
   const index = EVENT_LIST.indexOf(event);
   const older = EVENT_LIST[index - 1];
@@ -702,7 +882,7 @@ function eventView(event, album) {
         <p class="event-when">${badge}<time datetime="${escapeHtml(event.date)}">${escapeHtml(when)}</time></p>
         <p class="event-place">${escapeHtml(event.place)}</p>
         ${event.program ? `<p class="concert-program">${escapeHtml(event.program)}</p>` : ""}
-        ${book ? `<div class="concert-actions">${book}</div>` : ""}
+        ${map ? `<div class="concert-actions">${map}</div>` : ""}
       </header>
 
       ${poster.thumbnail || poster.link ? `
@@ -765,7 +945,7 @@ function socialText(event) {
 
   // Il racconto intero se non è troppo lungo, altrimenti i primi paragrafi
   let story = "";
-  for (const paragraph of event.paragraphs) {
+  for (const paragraph of event.paragraphs.map(plainText)) {
     if (story && story.length + paragraph.length > SOCIAL_TEXT_LENGTH) break;
     story += (story ? "\n\n" : "") + paragraph;
   }
@@ -1098,7 +1278,7 @@ function initRevealOnScroll() {
   }, { threshold: 0.15 });
 
   document
-    .querySelectorAll(".concert, .event-card, .timeline li, .section-card, .contacts .card, .activity, .reveal-me")
+    .querySelectorAll(".concert, .event-card, .tappa, .section-card, .contacts .card, .activity, .reveal-me")
     .forEach((el) => {
       el.classList.add("reveal");
       observer.observe(el);
@@ -1141,6 +1321,8 @@ initConcerts();
 initArchive();
 initEventPage();
 initPlayers();
+initConductors();
+initPersonPage();
 initGallery();
 initActivities();
 initSupportAndSocial();
