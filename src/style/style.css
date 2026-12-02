@@ -80,6 +80,11 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 5rem;
+  /* Spazio sempre riservato alla barra di scorrimento: così la pagina
+     non si sposta di lato quando diventa più corta dello schermo
+     (ad esempio scegliendo "Ensemble jazz") o passando da una pagina
+     lunga a una corta */
+  scrollbar-gutter: stable;
 }
 
 /* I link a un punto della stessa pagina (es. "Seguici" nella pagina

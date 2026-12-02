@@ -22,12 +22,12 @@ const SITE = {
 
   // Codice fiscale dell'associazione (per il 5 per mille): compare nella
   // pagina iniziale e in "Associazione"
-  fiscalCode: "00000000000",
+  fiscalCode: "91154900350",
 
   // Indirizzi delle pagine social (lascia "" quelle che non ci sono:
   // il pulsante non compare)
-  facebook: "https://www.facebook.com/",
-  instagram: "https://www.instagram.com/",
+  facebook: "https://www.facebook.com/FuturoinMusica4C/",
+  instagram: "https://www.instagram.com/orchestragiovanile_4c/",
 
   // Chiave gratuita da https://web3forms.com (serve per il modulo contatti)
   web3formsKey: "INSERISCI_LA_TUA_ACCESS_KEY",
@@ -104,36 +104,28 @@ const GROUPS = [
 const EVENTS = [
   {
     date: "2026-12-08",
-    time: "18:00",
+    time: "17:30",
     title: "Concerto di Natale",
-    place: "Chiesa di San Nome, Città",
-    program: "Programma natalizio",
+    place: "Chiesa di Rivalta, Reggio Emilia",
+    program: "",
     link: "",
     poster: "photos/Volantini/2026_12_08_Rivalta.jpg",
     text: `
-      ESEMPIO – sostituisci con la presentazione del concerto.
-      Qui puoi raccontare il programma, i solisti, l'occasione.
-
-      Una riga vuota, come quella sopra, inizia un nuovo paragrafo.
+      Maestri Concertatori: 
+      D. Castellari, A. Vezzani.
     `,
   },
   {
-    date: "2027-03-14",
+    date: "2026-12-18",
     time: "21:00",
-    title: "Concerto di primavera",
-    place: "Teatro Comunale, Città",
-    program: "Beethoven, Sinfonia n. 7 · Mozart, Concerto per clarinetto",
+    title: "Concerto di Natale",
+    place: "Chiesa di Quattro Castella, Quattro Castella (RE)",
+    program: "",
     link: "",
     poster: "",
-  },
-  {
-    date: "2027-06-20",
-    time: "21:30",
-    title: "Serata d’estate in piazza",
-    place: "Piazza Principale, Città",
-    program: "Colonne sonore e arie d’opera",
-    link: "",
-    poster: "",
+    text: `
+      Tradizionale concerto natalizio, vi aspettiamo numerosi!
+      `,
   },
 
   // ESEMPI di eventi passati: data, luogo e testo sono da sistemare
@@ -269,7 +261,7 @@ const ACTIVITIES = [
     image: "photos/Ensemble Jazz 49/ensamblejazz49.JPG",
   },
   {
-    title: "Nome attività",
+    title: "Musicanti di corte",
     description: "Descrivi qui un’altra attività dell’associazione: un laboratorio, un coro, un corso di musica d’insieme…",
     details: ["Prove: giorno e orario"],
     image: "",

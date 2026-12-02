@@ -160,6 +160,30 @@ nel registro della build di Cloudflare c'è scritto dove si trova l'errore.
 Lo script segnala anche, come "Da controllare", volantini o album non
 trovati e immagini troppo pesanti per le anteprime.
 
+## Pubblicazione su Aruba (in alternativa a Cloudflare)
+
+Se il sito sta sull'hosting Linux di Aruba, lo pubblica GitHub da solo
+a ogni modifica: crea le pagine degli eventi e carica via FTP solo i
+file cambiati. Le istruzioni sono in `.github/workflows/pubblica-aruba.yml`.
+Da fare una volta sola:
+
+1. Su GitHub: **Settings → Secrets and variables → Actions → New
+   repository secret**, e aggiungi `FTP_SERVER`, `FTP_USERNAME` e
+   `FTP_PASSWORD` (i dati FTP sono nel pannello di Aruba).
+2. Se i file del sito non vanno nella cartella principale dello spazio
+   FTP, nella scheda **Variables** aggiungi `FTP_DIR` con la cartella
+   giusta e la "/" finale.
+3. In `data.js`, `SITE.url` deve avere l'indirizzo vero del sito.
+4. Scheda **Actions** → "Pubblica su Aruba" → **Run workflow**. La
+   prima volta carica tutte le foto e ci mette un po'.
+
+Se il primo tentativo si ferma con un errore di certificato o di
+collegamento, aggiungi tra le Variables `FTP_PROTOCOL` = `ftp`.
+
+Il certificato per https è incluso nell'hosting Linux di Aruba. Usa
+un posto solo alla volta: se pubblichi su Aruba, scollega il progetto
+da Cloudflare (e viceversa), così non esistono due copie del sito.
+
 **Provare sul computer.** Aprendo direttamente i file `.html`, gli
 articoli si aprono comunque (tramite `src/pages/evento.html?e=…`). Per
 vedere le pagine esattamente come online serve [Node.js](https://nodejs.org):
@@ -196,3 +220,8 @@ visitatori.
 - Per creare una pagina nuova, copia ad esempio `src/pages/storia.html`,
   cambia titolo e contenuto dentro `<main>`, poi aggiungila a `MENU`
   come `src/pages/nome-pagina.html`.
+
+
+## Altro
+
+Domini più vecchi, o se non funziona: dal pannello admin.aruba.it → pannello del dominio → Sicurezza → Redirect HTTPS → Attiva. Prima la guida chiede di controllare che il certificato SSL risulti installato.

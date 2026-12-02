@@ -1,0 +1,67 @@
+# =====================================================================
+# PUBBLICAZIONE SU ARUBA
+# A ogni modifica salvata su GitHub (ramo "main"):
+#   1. crea le pagine degli eventi (src/tools/genera-pagine-eventi.mjs)
+#   2. carica su Aruba via FTP solo i file cambiati, e cancella quelli tolti
+#
+# Da impostare una volta sola, su GitHub:
+#   Settings → Secrets and variables → Actions
+#   - scheda "Secrets":   FTP_SERVER   (es. ftp.vostrodominio.it)
+#                         FTP_USERNAME
+#                         FTP_PASSWORD
+#   - scheda "Variables" (facoltative):
+#                         FTP_DIR       cartella del sito sul server, con la
+#                                       "/" finale (se manca: la principale, ./)
+#                         FTP_PROTOCOL  "ftp" se il collegamento sicuro
+#                                       (ftps, quello predefinito) non funziona
+#
+# Si può lanciare anche a mano: scheda "Actions" → "Pubblica su Aruba"
+# → "Run workflow". Se qualcosa va storto GitHub manda un'email e il
+# sito resta com'era.
+# =====================================================================
+
+name: Pubblica su Aruba
+
+on:
+  push:
+    branches: [Main]
+  workflow_dispatch:
+
+# Una pubblicazione alla volta: se ne parte un'altra, aspetta la fine
+concurrency:
+  group: pubblica-aruba
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120   # il primo caricamento, con tutte le foto, è lungo
+
+    steps:
+      - name: Prende i file del sito
+        uses: actions/checkout@v4
+
+      - name: Prepara Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Crea le pagine degli eventi
+        run: node src/tools/genera-pagine-eventi.mjs
+
+      - name: Carica su Aruba (solo i file cambiati)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          server-dir: ${{ vars.FTP_DIR || './' }}
+          # File che non servono sul sito
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            .github/**
+            src/tools/**
+            README.md
