@@ -10,7 +10,7 @@
 
 const SITE = {
   name: "Futuro in Musica",
-  email: "info@example.it",
+  email: "futuroinmusica@gmail.com",
 
   // Indirizzo del sito pubblicato, senza la barra finale. Serve per le
   // anteprime dei link condivisi (WhatsApp, Facebook…): mettilo appena
@@ -190,7 +190,7 @@ const CONDUCTORS = [
     name:    "Davide Castellari",
     role:    "Direttore",
     photo:   "photos/direttore.jpg",
-    years:   "dal 2012",
+    years:   "dal 2022",
     summary: "Breve biografia del direttore: formazione, esperienze, da quanti anni guida l’orchestra.",
     text: `
       Davide Castellari è nato il 7 settembre 1967 a Castelnovo Monti (RE). È diplomato in Clarinetto, Sassofono
@@ -246,7 +246,7 @@ const CONDUCTORS = [
   },
   {
     name:    "Andrea Corradi",
-    role:    "Responsabile dell’ensemble",
+    role:    "Maestro dell’ensemble",
     group:   "jazz",
     photo:   "photos/Ensemble Jazz 49/Andrea Corradi.jpg",
     summary: "Breve biografia di chi guida l’ensemble jazz.",
@@ -303,15 +303,15 @@ const CONDUCTORS = [
 
   // Esempio di collaboratore passato: togli "//" all'inizio delle righe
   // e scrivi i dati veri.
-  // {
-  //   name:    "Nome Cognome",
-  //   role:    "Direttore",
-  //   photo:   "",
-  //   years:   "2012–2016",
-  //   summary: "Due righe su che cosa ha fatto con l’orchestra.",
-  //   text:    ``,
-  //   past:    true,
-  // },
+  {
+    name:    "Saverio Settembrino",
+    role:    "Direttore",
+    photo:   "",
+    years:   "2012–2022",
+    summary: "Due righe su che cosa ha fatto con l’orchestra.",
+    text:    ``,
+    past:    true,
+  },
 ];
 
 
