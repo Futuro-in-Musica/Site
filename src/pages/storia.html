@@ -25,32 +25,76 @@
         <h1>Storia</h1>
       </header>
 
+      <!-- Selettore Orchestra / Ensemble jazz: lo costruisce site.js con i
+           GROUPS di data.js. Più sotto, i blocchi con data-group="…"
+           compaiono solo quando è scelto quel gruppo. -->
+      <div id="group-switch"></div>
+
+      <!-- ===== Orchestra ===== -->
+      <div data-group="orchestra">
+
+      <!-- Le tappe stanno dentro il racconto: ogni <div class="tappa"> si
+           scrive subito prima del paragrafo a cui si riferisce. Sul computer
+           compaiono nel margine a sinistra, sul telefono sopra il paragrafo.
+           L'ultima tappa ha il pallino pieno. -->
       <div class="story">
-        <p>Racconta qui come è nata l’orchestra: chi l’ha fondata, in quale anno, con quale idea. Due o tre paragrafi bastano.</p>
-        <p>Aggiungi i luoghi in cui suonate, il repertorio che vi caratterizza e che cosa vi tiene insieme.</p>
+        <div class="tappa"><span class="year">2012</span> Fondazione dell’orchestra</div>
+        <p>L’Orchestra Giovanile di Quattro Castella nasce nel 2012 per iniziativa di un gruppo di genitori. 
+          L’obiettivo è dare continuità al percorso musicale e potenziare le competenze acquisite dai ragazzi 
+          che hanno frequentato, o frequentano, i corsi di strumento presso la scuola media “A. Balletti” di 
+          Quattro Castella. </p>
+        <p>Questo progetto permette ai ragazzi di sperimentare un percorso musicale collettivo, una volta 
+          completato l'indirizzo musicale scolastico: un’opportunità per chi non accede ad una formazione 
+          specifica in Conservatorio, aperta a chiunque abbia acquisito competenze musicali presso scuole 
+          o corsi privati. L’idea è di far vivere a ciascun giovane strumentista l’esperienza del far musica 
+          insieme, sia da un punto di vista tecnico-strumentale che emotivo e sociale.</p>
+        <p>Il progetto persegue infatti un’altra importante finalità: l’aggregazione dei giovani intorno a
+          emozioni e suggestioni che il potere della musica sa evocare. L'Orchestra non è solo uno strumento 
+          di diffusione della pratica musicale, ma anche promozione di relazioni tra ragazzi e di interazioni 
+          con i diversi contesti sociali; offre opportunità di incontro, aggregazione, conoscenza e socializzazione.</p>
+        <div class="tappa"><span class="year">2016</span> Fondazione di Futuro in Musica</div>
+        <p>Sin dall’inizio, l’Orchestra ha potuto contare sul sostegno e Patrocinio dell'Amministrazione 
+          Comunale di Quattro Castella, che ha creduto nel progetto fornendo un valido e rassicurante supporto.
+           Il gruppo fondatore si è inizialmente appoggiato all’Associazione “Scuola e Territorio”, che ha accolto
+            il progetto, consentendo piena autonomia nella gestione e organizzazione di eventi e attività. 
+            Ciò ha permesso una crescita e un consolidamento dei soggetti coinvolti. A partire dal 2016 il 
+            gruppo si organizza autonomamente nell’Associazione di promozione sociale “Futuro in Musica”, 
+            regolarmente iscritta nel registro regionale delle A.p.s.; tale Associazione ha come scopi statutari [aggiungere link]
+            la promozione e diffusione della musica tra i giovani.</p>
+            <div class="tappa"><span class="year">2018</span> Primo Festival delle Orchestre Giovanili</div>
+            <div class="tappa"><span class="year">Oggi</span> 40 ragazzi di varie età accomunati da una passione per la musica</div>
+            <p>Attualmente l'Associazione, oltre alla più ampia e numerosa Orchestra Giovanile diretta dal 
+              Maestro Davide Castellari, comprende anche due formazioni da camera, l'EnsambleJazz49, 
+              curata dal Maestro Andrea Corradi e i Musicanti di Corte, ideati  e seguiti dalla Maestra 
+              Donatella Romei.
+              Collaborano nella direzione artistica dell’Orchestra i Maestri Davide Castellari e Anna Vezzani.
+              Ad oggi i ragazzi coinvolti nell’Orchestra sono complessivamente una trentina, di età compresa 
+              tra i 12 e i 32 anni, e suonano vari strumenti: violino, flauto traverso, clarinetto, chitarra, 
+              pianoforte, sassofono, senza dimenticare le percussioni e le voci.
+              La scelta del repertorio, volutamente ampio, spazia dal jazz d’autore, 
+              alle colonne sonore di Film passando per il genere moderno. Le attività di preparazione 
+              dell’Orchestra e degli ensemble si svolgono .... [Menzionare il Garage] nel passato.
+              Le attività dell’Orchestra Giovanile, dell'EnsambleJazz49 e dei Musicanti di Corte sono 
+              aperte a TUTTI i giovani che suonano uno strumento e sono interessati a condividere 
+              esperienze musicali e di gruppo.
+            </p>
       </div>
 
-      <section class="block" aria-labelledby="timeline-title">
-        <h2 id="timeline-title">Le tappe</h2>
-        <ol class="timeline">
-          <li>
-            <span class="year">Anno</span>
-            <p>Fondazione dell’orchestra.</p>
-          </li>
-          <li>
-            <span class="year">Anno</span>
-            <p>Primo concerto pubblico.</p>
-          </li>
-          <li>
-            <span class="year">Anno</span>
-            <p>Una tappa importante: un tour, una collaborazione, un premio.</p>
-          </li>
-          <li>
-            <span class="year">Oggi</span>
-            <p>Quanti siete e che cosa state preparando.</p>
-          </li>
-        </ol>
-      </section>
+
+      </div>
+
+      <!-- ===== Ensemble jazz ===== -->
+      <div data-group="jazz" hidden>
+
+      <div class="story">
+        <div class="tappa"><span class="year">Anno</span> Nascita dell’ensemble.</div>
+        <p>Racconta qui come è nato l’ensemble jazz: da chi è partita l’idea, in quale anno, chi ne ha fatto parte.</p>
+        <div class="tappa"><span class="year">Oggi</span> Quanti siete e che cosa state preparando.</div>
+        <p>Aggiungi il repertorio, i locali e le rassegne in cui avete suonato.</p>
+      </div>
+
+
+      </div>
 
     </div>
   </main>
@@ -59,6 +103,7 @@
   <footer class="site-footer"></footer>
 
   <script src="../scripts/data.js"></script>
+  <script src="../scripts/shared.js"></script>
   <script src="../scripts/site.js"></script>
 </body>
 </html>

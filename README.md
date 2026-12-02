@@ -13,9 +13,13 @@ photos/               tutte le foto (album, volantini, ritratti, foto della home
 src/
   pages/              le altre pagine (concerti.html, galleria.html, …)
   scripts/data.js     i DATI del sito: di solito si modifica solo questo
+  scripts/shared.js   funzioni usate sia dal sito sia dallo script di pubblicazione
   scripts/site.js     il codice che costruisce le pagine
   style/style.css     lo stile (colori, caratteri, impaginazione)
-  tools/              strumento per creare gli album (non fa parte del sito)
+  tools/              strumento per creare gli album e script che crea
+                      le pagine degli eventi (non fanno parte del sito)
+eventi/               pagine degli eventi: le crea Cloudflare a ogni
+                      pubblicazione, NON vanno su GitHub e non si modificano
 ```
 
 ## Cosa modificare
@@ -23,18 +27,82 @@ src/
 | Per cambiare…                         | apri                                        |
 |---------------------------------------|---------------------------------------------|
 | nome, email, chiave del modulo        | `src/scripts/data.js` → `SITE`              |
+| indirizzo del sito, hashtag           | `src/scripts/data.js` → `SITE`              |
+| codice fiscale (5 per mille)          | `src/scripts/data.js` → `SITE`              |
+| link a Facebook e Instagram           | `src/scripts/data.js` → `SITE` (lascia `""` per nascondere il pulsante) |
 | voci del menu                         | `src/scripts/data.js` → `MENU`              |
-| concerti e volantini                  | `src/scripts/data.js` → `CONCERTS`          |
-| componenti                            | `src/scripts/data.js` → `PLAYERS`           |
+| concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
+| gruppi (orchestra, ensemble jazz, …)  | `src/scripts/data.js` → `GROUPS`            |
+| componenti (un elenco per gruppo)     | `src/scripts/data.js` → `PLAYERS`           |
+| direttori, maestri, collaboratori passati | `src/scripts/data.js` → `CONDUCTORS`    |
 | attività (ensemble jazz, …)           | `src/scripts/data.js` → `ACTIVITIES`        |
 | album e foto della galleria           | `src/scripts/data.js` → `GALLERY` + cartelle in `photos/` |
 | foto grande della pagina iniziale     | sostituisci `photos/orchestra.jpg`          |
-| direttore e maestro                   | `src/pages/componenti.html`                 |
 | testi di storia, associazione, contatti | il file `.html` in `src/pages/`           |
 | informativa privacy                   | `src/pages/privacy.html`                    |
 | colori e caratteri                    | `src/style/style.css`, sezione 1            |
 
-I concerti passati si spostano da soli in "Concerti passati".
+Gli eventi passati si spostano da soli nell'Archivio (e gli ultimi tre
+compaiono anche in fondo alla pagina Concerti).
+
+## Orchestra, ensemble jazz e altri gruppi
+
+In Concerti, Archivio, Galleria, Componenti e Storia, sotto il titolo,
+c'è un selettore per vedere solo la parte di un gruppo. I gruppi sono
+elencati in `GROUPS` (in `data.js`); il primo è l'orchestra.
+
+- **Concerti, eventi e album**: aggiungi `group: "jazz"` a quelli
+  dell'ensemble. Senza `group` sono dell'orchestra. Qui il selettore ha
+  anche la voce "Tutti" (la scelta iniziale), e le voci degli altri
+  gruppi hanno l'etichetta "Ensemble jazz".
+- **Componenti**: in `PLAYERS` c'è un elenco per gruppo
+  (`orchestra: { … }`, `jazz: { … }`); in `CONDUCTORS` ogni persona ha
+  il suo `group` (senza, è dell'orchestra).
+- **Testi scritti nelle pagine** (racconto in `storia.html`): i blocchi con `data-group="jazz"`
+  compaiono solo quando è scelto l'ensemble jazz, quelli con
+  `data-group="orchestra"` solo per l'orchestra.
+- **Attività**: con `group: "jazz"`, nella scheda dell'attività
+  compaiono i link a concerti, componenti, foto e storia dell'ensemble.
+
+La scelta resta valida passando da una pagina all'altra e compare
+nell'indirizzo (es. `concerti.html?gruppo=jazz`): si può condividere
+il link che apre direttamente la parte dell'ensemble. La pagina iniziale
+non ha il selettore: il "Prossimo concerto" è il primo in calendario,
+di qualunque gruppo.
+
+Per aggiungere un gruppo: una riga in `GROUPS`
+(es. `{ id: "coro", name: "Coro" }`), un elenco in `PLAYERS` e i
+blocchi `data-group="coro"` in `storia.html`.
+
+## Direttori, maestri e collaboratori passati
+
+Sono tutti in `CONDUCTORS`, in `data.js`, nell'ordine in cui compaiono
+nella pagina Componenti. Per ciascuno: nome, ruolo, gruppo, foto, anni,
+`summary` (le due righe sotto il nome) e `text` (la biografia completa).
+
+- Chi ha `text` ha una pagina tutta sua, che si apre cliccando il nome o
+  la foto: `src/pages/persona.html?p=nome-cognome`.
+- Quando qualcuno smette di collaborare, aggiungi `past: true`: passa da
+  solo in fondo alla pagina, sotto "Collaboratori passati", e la sua
+  pagina resta raggiungibile. La sezione compare solo se il gruppo
+  scelto ha almeno un collaboratore passato.
+- Senza foto (o se la foto non si trova) compare il cerchio con le
+  iniziali.
+
+## Le tappe nella Storia
+
+In `storia.html` le tappe stanno dentro il racconto: ogni tappa si scrive
+subito **prima** del paragrafo a cui si riferisce:
+
+```html
+<div class="tappa"><span class="year">2016</span> Fondazione di Futuro in Musica</div>
+<p>Sin dall’inizio, l’Orchestra…</p>
+```
+
+Sul computer compaiono nel margine a sinistra, all'altezza del loro
+paragrafo, unite da una linea; sul telefono come piccola etichetta sopra
+il paragrafo. Due tappe di seguito si mettono una sotto l'altra. L'ultima
+ha il pallino pieno.
 
 ## Percorsi delle foto
 
@@ -51,7 +119,7 @@ Il sito li sistema da solo, quindi funzionano sia dalla pagina iniziale
 sia dalle pagine in `src/pages/`.
 
 Fa eccezione solo chi scrive un'immagine **direttamente in una pagina
-HTML** di `src/pages/` (es. le foto del direttore in `componenti.html`):
+HTML** di `src/pages/`:
 lì il percorso parte dalla pagina, quindi va scritto
 `../../photos/nome-foto.jpg`. In `index.html`, che sta nella cartella
 principale, basta `photos/nome-foto.jpg`.
@@ -66,6 +134,95 @@ Metti il volantino in `photos/Volantini/` e scrivi il percorso nel campo
 `poster` del concerto. Compare come miniatura nella scheda del concerto:
 cliccandola si ingrandisce, e sotto c'è il link "Scarica il volantino".
 Va bene anche un PDF: in quel caso compare solo il link.
+
+## Eventi e articoli
+
+Ogni voce di `EVENTS` è insieme il concerto in calendario e il suo
+articolo: ha una pagina sua, all'indirizzo `eventi/titolo-anno/`
+(es. `eventi/concerto-di-natale-2026/`). La si raggiunge cliccando il
+titolo nel calendario, nell'archivio o dall'album collegato.
+
+Oltre a data, luogo e volantino, un evento può avere:
+
+- `map`: il link di Google Maps, solo se serve. Ogni concerto in
+  programma ha il pulsante **Come arrivare**, che apre il percorso fino
+  al luogo scritto in `place`: scrivilo preciso (es. "Chiesa di Rivalta,
+  Reggio Emilia"). Se Maps non trova il posto giusto, in Google Maps
+  cerca il luogo, Condividi → Copia link, e incollalo in `map`.
+- `text`: il racconto, tra apici inversi `` ` ``. Una riga vuota inizia
+  un nuovo paragrafo; un semplice "a capo" vale come uno spazio.
+- `album`: il titolo di un album della galleria. Le prime 12 foto
+  compaiono nell'articolo, con il link a tutto l'album; nell'album
+  compare il link "Leggi il racconto".
+- `type`: un'etichetta come "Trasferta" o "Festival".
+- `id`: solo se cambi il titolo di un evento già condiviso: scrivi qui il
+  vecchio indirizzo (es. `"concerto-di-natale-2026"`) e i link già
+  inviati continueranno a funzionare.
+
+Per un evento passato di cui non c'è niente da raccontare basta non
+scrivere `text`: compare comunque nell'archivio.
+
+## Condividere un evento
+
+In fondo a ogni articolo c'è il riquadro **Condividi**:
+
+- **WhatsApp, Facebook, Copia il link** (e sul telefono **Condividi…**):
+  nell'anteprima del link compaiono il titolo, l'inizio del testo e la
+  locandina (oppure la copertina dell'album).
+- **Copia il testo**: un testo pronto per Instagram o per un post, con
+  titolo, data, luogo, racconto, link e gli hashtag di `SITE.hashtags`.
+- **Scarica la locandina**, da allegare al post.
+
+Perché l'anteprima abbia l'immagine, in `SITE.url` deve esserci
+l'indirizzo vero del sito. Le locandine devono essere **leggere**: sopra
+i 300 KB circa WhatsApp spesso non le mostra. Le anteprime vengono
+salvate da WhatsApp e Facebook: se cambi la locandina dopo aver già
+condiviso il link, la vecchia anteprima può restare per qualche giorno.
+
+## Pubblicazione (Cloudflare Pages)
+
+Le pagine in `eventi/` le crea lo script
+`src/tools/genera-pagine-eventi.mjs`, che Cloudflare lancia a ogni
+pubblicazione. Va impostato una volta sola, in Cloudflare:
+**Workers & Pages → il progetto → Settings → Build**:
+
+- Build command: `node src/tools/genera-pagine-eventi.mjs`
+- Build output directory: `/`
+
+Se `data.js` contiene un errore (una virgola o un apice mancante) lo
+script si ferma e la pubblicazione non avviene: il sito resta com'era e
+nel registro della build di Cloudflare c'è scritto dove si trova l'errore.
+Lo script segnala anche, come "Da controllare", volantini o album non
+trovati e immagini troppo pesanti per le anteprime.
+
+## Pubblicazione su Aruba (in alternativa a Cloudflare)
+
+Se il sito sta sull'hosting Linux di Aruba, lo pubblica GitHub da solo
+a ogni modifica: crea le pagine degli eventi e carica via FTP solo i
+file cambiati. Le istruzioni sono in `.github/workflows/pubblica-aruba.yml`.
+Da fare una volta sola:
+
+1. Su GitHub: **Settings → Secrets and variables → Actions → New
+   repository secret**, e aggiungi `FTP_SERVER`, `FTP_USERNAME` e
+   `FTP_PASSWORD` (i dati FTP sono nel pannello di Aruba).
+2. Se i file del sito non vanno nella cartella principale dello spazio
+   FTP, nella scheda **Variables** aggiungi `FTP_DIR` con la cartella
+   giusta e la "/" finale.
+3. In `data.js`, `SITE.url` deve avere l'indirizzo vero del sito.
+4. Scheda **Actions** → "Pubblica su Aruba" → **Run workflow**. La
+   prima volta carica tutte le foto e ci mette un po'.
+
+Se il primo tentativo si ferma con un errore di certificato o di
+collegamento, aggiungi tra le Variables `FTP_PROTOCOL` = `ftp`.
+
+Il certificato per https è incluso nell'hosting Linux di Aruba. Usa
+un posto solo alla volta: se pubblichi su Aruba, scollega il progetto
+da Cloudflare (e viceversa), così non esistono due copie del sito.
+
+**Provare sul computer.** Aprendo direttamente i file `.html`, gli
+articoli si aprono comunque (tramite `src/pages/evento.html?e=…`). Per
+vedere le pagine esattamente come online serve [Node.js](https://nodejs.org):
+dalla cartella del sito lancia `node src/tools/genera-pagine-eventi.mjs`.
 
 ## Galleria
 
@@ -98,3 +255,8 @@ visitatori.
 - Per creare una pagina nuova, copia ad esempio `src/pages/storia.html`,
   cambia titolo e contenuto dentro `<main>`, poi aggiungila a `MENU`
   come `src/pages/nome-pagina.html`.
+
+
+## Altro
+
+Domini più vecchi, o se non funziona: dal pannello admin.aruba.it → pannello del dominio → Sicurezza → Redirect HTTPS → Attiva. Prima la guida chiede di controllare che il certificato SSL risulti installato.

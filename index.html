@@ -28,7 +28,7 @@
         <p class="lead">Musica suonata insieme, dal vivo, per chi vuole ascoltarla da vicino.</p>
         <div class="hero-actions">
           <a class="btn" href="src/pages/concerti.html">Vedi tutti i concerti</a>
-          <a class="btn btn-outline" href="src/pages/contatti.html">Suona con noi</a>
+          <a class="btn btn-outline" href="#seguici">Sostienici</a>
         </div>
       </div>
     </section>
@@ -74,6 +74,29 @@
         </div>
       </section>
 
+      <!-- Codice fiscale e link ai social: si modificano in data.js (SITE) -->
+      <section class="block" id="seguici" aria-label="Sostienici e seguici">
+        <div class="support home-support">
+          <div class="card">
+            <p class="eyebrow">Sostienici</p>
+            <h2>Il tuo 5 per mille all’orchestra</h2>
+            <p>Donare il 5x1000 non costa nulla, ma può aiutare molto nel sostenere le attività dell’Orchestra Giovanile e degli Ensemble di Quattro Castella. 
+              Nella tua dichiarazione dei redditi scegli di donarlo all’Associazione di Promozione Sociale Futuro in Musica</p>
+            <div class="fiscal-code-row">
+              <p class="fiscal-code site-fiscal-code">00000000000</p>
+              <button class="btn btn-outline btn-small" type="button" data-copy-fiscal-code>Copia</button>
+            </div>
+            <a class="text-link" href="src/pages/associazione.html#support-title">Altri modi per sostenerci →</a>
+          </div>
+          <div class="card social-card" id="social-card">
+            <p class="eyebrow">Social</p>
+            <h2>Seguici sui social</h2>
+            <p>Foto dei concerti, prove, trasferte e tutti gli annunci dei prossimi appuntamenti.</p>
+            <div class="social-links" id="social-links"></div>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
 
@@ -81,6 +104,7 @@
   <footer class="site-footer"></footer>
 
   <script src="src/scripts/data.js"></script>
+  <script src="src/scripts/shared.js"></script>
   <script src="src/scripts/site.js"></script>
 </body>
 </html>

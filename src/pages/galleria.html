@@ -26,6 +26,10 @@
         <p class="intro">Concerti, eventi e momenti passati insieme, album per album.</p>
       </header>
 
+      <!-- Selettore Tutti / Orchestra / Ensemble jazz: lo costruisce site.js
+           con i GROUPS di data.js -->
+      <div id="group-switch" data-all></div>
+
       <!-- Album e foto: li costruisce site.js con i dati di GALLERY in data.js -->
       <div id="gallery"></div>
 
@@ -36,6 +40,7 @@
   <footer class="site-footer"></footer>
 
   <script src="../scripts/data.js"></script>
+  <script src="../scripts/shared.js"></script>
   <script src="../scripts/site.js"></script>
 </body>
 </html>

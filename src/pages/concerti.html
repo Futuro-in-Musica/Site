@@ -26,6 +26,10 @@
         <p class="intro">Dove e quando ascoltarci dal vivo.</p>
       </header>
 
+      <!-- Selettore Tutti / Orchestra / Ensemble jazz: lo costruisce site.js
+           con i GROUPS di data.js -->
+      <div id="group-switch" data-all></div>
+
       <section aria-labelledby="next-heading">
         <h2 id="next-heading" class="visually-hidden">Prossimi concerti</h2>
         <!-- Riempiti da site.js con i dati di data.js -->
@@ -33,8 +37,9 @@
       </section>
 
       <section id="past-section" aria-labelledby="past-heading">
-        <h2 id="past-heading" class="subheading">Concerti passati</h2>
+        <h2 id="past-heading" class="subheading">Eventi passati</h2>
         <div id="past"></div>
+        <p class="archive-link"><a class="text-link" href="archivio.html">Tutti gli eventi passati, con racconti e foto →</a></p>
       </section>
 
     </div>
@@ -44,6 +49,7 @@
   <footer class="site-footer"></footer>
 
   <script src="../scripts/data.js"></script>
+  <script src="../scripts/shared.js"></script>
   <script src="../scripts/site.js"></script>
 </body>
 </html>
