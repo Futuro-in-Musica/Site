@@ -242,6 +242,17 @@ Siviglia (Spagna)
 Sono passati più di 30 anni dalla nascita del Conservatorio Elementare di Musica di Nervión, che oggi è diventato il centro di riferimento della provincia di Siviglia, chiamato Conservatorio Professionale di Musica “Francisco Guerrero” (sito internet). Negli anni ’80 a Siviglia esisteva solo il Conservatorio Superiore, sovraffollato dalla crescente domanda di educazione e formazione musicale di qualità. Per questo motivo, nel settembre 1988 il Ministero della Pubblica Istruzione ha creato i primi quattro Conservatori di musica elementare a Siviglia: “La Palmera”, “Macarena”, “Triana” e “Nervión”. Le previsioni iniziali di 150 studenti sono state immediatamente superate dalla realtà, poiché le 300 iscrizioni sono state presto superate. In ogni corso è stato aumentato il numero delle specialità: “Violino”, “Pianoforte”, “Chitarra”, “Clarinetto”, “Percussioni”, “Sassofono” e “Violoncello”. Nascono così l’orchestra e il coro del conservatorio, grazie alla collaborazione e al lavoro extra di diversi docenti: dal 1992, anno dell’Esposizione Universale, gli studenti sono già più di 800. Nel 1996 è stata inserita la specialità di “Viola”, e due anni dopo “Oboe” e “Corno”. Nel 1999 sono state incorporate “Fagotto” e “Contrabasso”, seguite dalla “Tromba” nel 2001 e dal “Trombone”, fino al 2018, anno in cui è stata introdotta la specialità “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare il prestigioso riconoscimento che è stato assegnato al conservatorio nel 2002: Primo Premio Nazionale per le Migliori Pratiche Educative nella modalità di Istruzione Secondaria. Il conservatorio è stato il primo ad ottenere questo riconoscimento.
     `
   },
+
+  {
+    date: "2012-12",
+    time: "",
+    type: "",
+    title: "Concerto di Natale",
+    place: "Chiesa di Sant'Antonino Martire, Quattro Castella",
+    program: "",
+    poster: "",
+    album: "",
+  },
 ];
 
 
@@ -633,6 +644,7 @@ const GALLERY = [
     description: "",
     folder: "photos/Varie/",
     cover: "",
+    split: true,
   },
   {
     title: "Archivio Stampa",
