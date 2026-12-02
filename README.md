@@ -32,17 +32,47 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 | link a Facebook e Instagram           | `src/scripts/data.js` → `SITE` (lascia `""` per nascondere il pulsante) |
 | voci del menu                         | `src/scripts/data.js` → `MENU`              |
 | concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
-| componenti                            | `src/scripts/data.js` → `PLAYERS`           |
+| gruppi (orchestra, ensemble jazz, …)  | `src/scripts/data.js` → `GROUPS`            |
+| componenti (un elenco per gruppo)     | `src/scripts/data.js` → `PLAYERS`           |
 | attività (ensemble jazz, …)           | `src/scripts/data.js` → `ACTIVITIES`        |
 | album e foto della galleria           | `src/scripts/data.js` → `GALLERY` + cartelle in `photos/` |
 | foto grande della pagina iniziale     | sostituisci `photos/orchestra.jpg`          |
-| direttore e maestro                   | `src/pages/componenti.html`                 |
+| direttore, maestro, responsabile jazz | `src/pages/componenti.html`                 |
 | testi di storia, associazione, contatti | il file `.html` in `src/pages/`           |
 | informativa privacy                   | `src/pages/privacy.html`                    |
 | colori e caratteri                    | `src/style/style.css`, sezione 1            |
 
 Gli eventi passati si spostano da soli nell'Archivio (e gli ultimi tre
 compaiono anche in fondo alla pagina Concerti).
+
+## Orchestra, ensemble jazz e altri gruppi
+
+In Concerti, Archivio, Galleria, Componenti e Storia, sotto il titolo,
+c'è un selettore per vedere solo la parte di un gruppo. I gruppi sono
+elencati in `GROUPS` (in `data.js`); il primo è l'orchestra.
+
+- **Concerti, eventi e album**: aggiungi `group: "jazz"` a quelli
+  dell'ensemble. Senza `group` sono dell'orchestra. Qui il selettore ha
+  anche la voce "Tutti" (la scelta iniziale), e le voci degli altri
+  gruppi hanno l'etichetta "Ensemble jazz".
+- **Componenti**: in `PLAYERS` c'è un elenco per gruppo
+  (`orchestra: { … }`, `jazz: { … }`).
+- **Testi scritti nelle pagine** (direttore in `componenti.html`,
+  racconto in `storia.html`): i blocchi con `data-group="jazz"`
+  compaiono solo quando è scelto l'ensemble jazz, quelli con
+  `data-group="orchestra"` solo per l'orchestra.
+- **Attività**: con `group: "jazz"`, nella scheda dell'attività
+  compaiono i link a concerti, componenti, foto e storia dell'ensemble.
+
+La scelta resta valida passando da una pagina all'altra e compare
+nell'indirizzo (es. `concerti.html?gruppo=jazz`): si può condividere
+il link che apre direttamente la parte dell'ensemble. La pagina iniziale
+non ha il selettore: il "Prossimo concerto" è il primo in calendario,
+di qualunque gruppo.
+
+Per aggiungere un gruppo: una riga in `GROUPS`
+(es. `{ id: "coro", name: "Coro" }`), un elenco in `PLAYERS` e i
+blocchi `data-group="coro"` in `componenti.html` e `storia.html`.
 
 ## Percorsi delle foto
 

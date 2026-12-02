@@ -52,6 +52,25 @@ const MENU = [
 ];
 
 
+/* ---------- Gruppi ----------
+   L'orchestra e gli altri gruppi dell'associazione. Nelle pagine
+   Concerti, Archivio, Componenti, Galleria e Storia compare un
+   selettore con questi nomi, per vedere solo la parte di un gruppo.
+
+   id:    nome breve, senza spazi né accenti: è quello da scrivere nel
+          campo "group" di eventi, album, componenti e attività
+   name:  il nome che si legge sul sito
+
+   Il primo è il gruppo "principale": eventi e album senza "group"
+   appartengono a lui, e non ricevono nessuna etichetta.
+   Con un solo gruppo il selettore non compare. */
+
+const GROUPS = [
+  { id: "orchestra", name: "Orchestra" },
+  { id: "jazz",      name: "Ensemble jazz" },
+];
+
+
 /* ---------- Concerti ed eventi ----------
    Ogni evento ha la sua pagina (un "articolo"), che si può condividere.
    I prossimi compaiono in "Concerti", quelli già passati finiscono da
@@ -69,6 +88,8 @@ const MENU = [
 
    Facoltativi (si possono anche non scrivere):
    type:    etichetta, ad esempio "Trasferta", "Festival", "Rassegna"
+   group:   il gruppo che suona, ad esempio "jazz" (vedi GROUPS più su);
+            se manca è l'orchestra
    album:   il titolo di un album della GALLERIA (più in basso), ad
             esempio "Weilburg 2023": le sue foto compaiono nell'articolo
    text:    il racconto dell'evento, tra due apici inversi ` `
@@ -88,7 +109,7 @@ const EVENTS = [
     place: "Chiesa di San Nome, Città",
     program: "Programma natalizio",
     link: "",
-    poster: "photos/Volantini/locandina_2312-1.jpg",
+    poster: "photos/Volantini/2026_12_08_Rivalta.jpg",
     text: `
       ESEMPIO – sostituisci con la presentazione del concerto.
       Qui puoi raccontare il programma, i solisti, l'occasione.
@@ -148,69 +169,85 @@ const EVENTS = [
 ];
 
 
-/* ---------- Componenti, divisi per sezione ---------- */
+/* ---------- Componenti ----------
+   Un elenco per ogni gruppo di GROUPS (orchestra, jazz, …), diviso per
+   sezione. Il direttore e il maestro si modificano invece in
+   src/pages/componenti.html. */
 
 const PLAYERS = {
-  "Voci": [
-    { name: "Camilla Vescovi"},
-    { name: "Valentina Corradini"},
-    { name: "Annalisa Venerato"},
-    { name: "Clarissa Giuranno"},
-  ],
-  "Flauti": [
-    { name: "Camilla Vescovi"},
-    { name: "Valentina Corradini"},
-    { name: "Donatella Romei"},
-    { name: "Viola Bocchi"},
-    { name: "Francesca Rivolvecchi"},
-    { name: "Beatrice Fontana"},
-    { name: "Ligeia Alberti"},
-    { name: "Angelica Zatelli"},
-  ],
-  "Clarinetti": [
-    { name: "Tommaso Vezzosi"},
-    { name: "Simone Losi"},
-    { name: "Maria Piccolo"},
-    { name: "Carlotta Rinaldini"},
-    { name: "Leonardo Scarascia"},
-    { name: "Martina Gualerzi"},
-    { name: "Luca Secchi"},
-    { name: "Gianluca Filippini"},
-  ],
-  "Sassofoni": [
-    { name: "Emanuele Alberti"},
-    { name: "Federico Massari"},
-    { name: "Fabio Casamatti"},
-  ],
-  "Trombe": [
-    { name: "Fabiano Metraglia"},
-  ],
-  "Eufonio": [
-    { name: "Guido Buratti"},
-  ],
-  "Violini": [
-    { name: "Annalisa Venerato"},
-    { name: "Marta Vezzosi"},
-    { name: "Nicole Craiun"}
-  ],
-  "Chitarre": [
-    { name: "Emanuele Leone"},
-    { name: "Anna Vezzani"},
-    { name: "Valentina Paterakis"},
-    { name: "Daniele Morelli"},
-  ],
-  "Basso Elettrico": [
-    { name: "Mattia Furin"},
-  ],
-  "Tastiere": [
-    { name: "Francesco Pallotti"},
-    { name: "Clarissa Giuranno"},
-    { name: "Maria Sara Vezzosi"},
-  ],
-  "Percussioni": [
-    { name: "Augusto Trolli" },
-    { name: "Alice Lugli" },
-  ],
+
+  orchestra: {
+    "Voci": [
+      { name: "Camilla Vescovi"},
+      { name: "Valentina Corradini"},
+      { name: "Annalisa Venerato"},
+      { name: "Clarissa Giuranno"},
+    ],
+    "Flauti": [
+      { name: "Camilla Vescovi"},
+      { name: "Valentina Corradini"},
+      { name: "Donatella Romei"},
+      { name: "Viola Bocchi"},
+      { name: "Francesca Rivolvecchi"},
+      { name: "Beatrice Fontana"},
+      { name: "Ligeia Alberti"},
+      { name: "Angelica Zatelli"},
+    ],
+    "Clarinetti": [
+      { name: "Tommaso Vezzosi"},
+      { name: "Simone Losi"},
+      { name: "Maria Piccolo"},
+      { name: "Carlotta Rinaldini"},
+      { name: "Leonardo Scarascia"},
+      { name: "Martina Gualerzi"},
+      { name: "Luca Secchi"},
+      { name: "Gianluca Filippini"},
+    ],
+    "Sassofoni": [
+      { name: "Emanuele Alberti"},
+      { name: "Federico Massari"},
+      { name: "Fabio Casamatti"},
+    ],
+    "Trombe": [
+      { name: "Fabiano Metraglia"},
+    ],
+    "Eufonio": [
+      { name: "Guido Buratti"},
+    ],
+    "Violini": [
+      { name: "Annalisa Venerato"},
+      { name: "Marta Vezzosi"},
+      { name: "Nicole Craiun"}
+    ],
+    "Chitarre": [
+      { name: "Emanuele Leone"},
+      { name: "Anna Vezzani"},
+      { name: "Valentina Paterakis"},
+      { name: "Daniele Morelli"},
+    ],
+    "Basso Elettrico": [
+      { name: "Mattia Furin"},
+    ],
+    "Tastiere": [
+      { name: "Francesco Pallotti"},
+      { name: "Clarissa Giuranno"},
+      { name: "Maria Sara Vezzosi"},
+    ],
+    "Percussioni": [
+      { name: "Augusto Trolli" },
+      { name: "Alice Lugli" },
+    ],
+  },
+
+  jazz: {
+    // Elenco da completare. Finché è vuoto, nella pagina compare
+    // "L'elenco dei componenti verrà pubblicato presto".
+    // Si scrive come quello dell'orchestra, ad esempio:
+    //   "Sassofoni": [
+    //     { name: "Nome Cognome" },
+    //   ],
+  },
+
 };
 
 
@@ -218,11 +255,15 @@ const PLAYERS = {
    Le attività oltre all'orchestra (ensemble, laboratori, …), mostrate
    nella pagina "Attività" nell'ordine in cui sono scritte qui.
    image:   foto facoltativa, ad esempio "photos/attivita/jazz.jpg"
-   details: righe brevi di informazioni pratiche (facoltative) */
+   details: righe brevi di informazioni pratiche (facoltative)
+   group:   facoltativo: se l'attività è uno dei GROUPS (es. "jazz"),
+            sotto la descrizione compaiono i link ai suoi concerti,
+            componenti, foto e storia */
 
 const ACTIVITIES = [
   {
     title: "Ensemble jazz",
+    group: "jazz",
     description: "Un piccolo gruppo che si dedica al jazz e all’improvvisazione: standard, arrangiamenti originali e tanta voglia di suonare insieme.",
     details: ["Prove: giorno e orario", "Per chi: strumentisti con un po’ di esperienza"],
     image: "photos/Ensemble Jazz 49/ensamblejazz49.JPG",
@@ -251,6 +292,8 @@ const ACTIVITIES = [
 
    date:  "AAAA-MM-GG" (facoltativa: gli album con la data vengono
           ordinati dal più recente, quelli senza data vanno in fondo)
+   group: il gruppo, ad esempio "jazz" (facoltativo: se manca è
+          l'orchestra)
    cover: la foto di copertina (facoltativa: se manca si usa la prima) */
 
 const GALLERY = [
@@ -781,6 +824,7 @@ const GALLERY = [
   },
   {
     title: "Ensemble Jazz",
+    group: "jazz",
     description: "",
     folder: "photos/Ensemble Jazz 49/",
     cover: "ensamblejazz49.JPG",

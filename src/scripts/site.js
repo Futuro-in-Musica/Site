@@ -112,6 +112,117 @@ function initFooter() {
 }
 
 
+/* ---------- Gruppi: orchestra, ensemble jazz, … ----------
+   Nelle pagine con <div id="group-switch"> compare un selettore con i
+   GROUPS di data.js. La scelta resta valida passando da una pagina
+   all'altra (finché la scheda del browser è aperta) e si vede
+   nell'indirizzo (es. concerti.html?gruppo=jazz), così si può
+   condividere. Con data-all nel <div> c'è anche la voce "Tutti". */
+
+const MAIN_GROUP = GROUPS[0]?.id ?? "";
+const ALL = "tutti";
+const GROUP_PARAM = "gruppo";
+
+/** Gruppo di un evento o di un album: se non è indicato, il principale. */
+const groupOf = (item) => item.group || MAIN_GROUP;
+const groupName = (id) => GROUPS.find((group) => group.id === id)?.name ?? id;
+
+/** Gruppo scelto nel selettore. null: la pagina non ha il selettore e mostra tutto. */
+let activeGroup = null;
+const groupRenderers = [];
+
+/** Il gruppo scelto, oppure null se si vedono tutti. */
+const selectedGroup = () => (activeGroup === ALL ? null : activeGroup);
+
+const inActiveGroup = (item) => !selectedGroup() || groupOf(item) === selectedGroup();
+
+/** Etichetta col nome del gruppo, solo per i gruppi diversi dal principale. */
+function groupLabel(item) {
+  const id = groupOf(item);
+  return id === MAIN_GROUP ? "" : groupName(id);
+}
+
+/** Pagina di un gruppo, es. groupPageUrl("concerti.html", "jazz"). */
+const groupPageUrl = (name, group) =>
+  pageUrl(group === MAIN_GROUP ? name : `${name}?${GROUP_PARAM}=${encodeURIComponent(group)}`);
+
+/** Registra una funzione che ridisegna una parte della pagina quando
+    cambia il gruppo, e la esegue subito una prima volta. */
+function onGroupChange(render) {
+  groupRenderers.push(render);
+  render();
+}
+
+function readStoredGroup() {
+  try { return sessionStorage.getItem(GROUP_PARAM); } catch { return null; }
+}
+
+function storeGroup(id) {
+  try { sessionStorage.setItem(GROUP_PARAM, id); } catch { /* navigazione privata: pazienza */ }
+}
+
+/** Mostra solo i blocchi scritti nell'HTML con data-group="…" del gruppo scelto
+    (anche più gruppi separati da spazi: data-group="orchestra jazz"). */
+function showGroupBlocks() {
+  const group = selectedGroup() ?? MAIN_GROUP;
+  document.querySelectorAll("[data-group]").forEach((el) => {
+    el.hidden = !el.dataset.group.split(/\s+/).includes(group);
+  });
+}
+
+function initGroupSwitch() {
+  const box = byId("group-switch");
+  if (!box) return;
+
+  if (GROUPS.length < 2) {
+    box.remove();
+    activeGroup = MAIN_GROUP;
+    showGroupBlocks();
+    return;
+  }
+
+  const withAll = box.hasAttribute("data-all");
+  const options = [...(withAll ? [{ id: ALL, name: "Tutti" }] : []), ...GROUPS];
+  const pageDefault = withAll ? ALL : MAIN_GROUP;
+  const isValid = (id) => options.some((option) => option.id === id);
+
+  // Prima l'indirizzo (link condiviso), poi l'ultima scelta fatta
+  const fromUrl = new URLSearchParams(location.search).get(GROUP_PARAM);
+  const stored = readStoredGroup();
+  activeGroup = [fromUrl, stored].find(isValid) ?? pageDefault;
+  if (fromUrl === activeGroup) storeGroup(activeGroup);
+
+  box.className = "group-switch";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Scegli il gruppo");
+  box.innerHTML = options.map((option) => `
+    <button type="button" data-group-id="${escapeHtml(option.id)}">${escapeHtml(option.name)}</button>`).join("");
+
+  const updateButtons = () => box.querySelectorAll("button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.groupId === activeGroup));
+  });
+  updateButtons();
+  showGroupBlocks();
+
+  box.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || button.dataset.groupId === activeGroup) return;
+
+    activeGroup = button.dataset.groupId;
+    storeGroup(activeGroup);
+
+    const url = new URL(location.href);
+    if (activeGroup === pageDefault) url.searchParams.delete(GROUP_PARAM);
+    else url.searchParams.set(GROUP_PARAM, activeGroup);
+    history.replaceState(history.state, "", url);
+
+    updateButtons();
+    showGroupBlocks();
+    groupRenderers.forEach((render) => render());
+  });
+}
+
+
 /* ---------- Eventi: dati e indirizzi ---------- */
 
 /** Gli eventi di data.js, ordinati per data e con il loro indirizzo (vedi shared.js). */
@@ -183,7 +294,8 @@ function concertCard(concert, { past = false, featured = false } = {}) {
     : "";
   const links = [bookButton, readLink, photosLink, poster.link].join("");
   const meta = [weekdayFormat.format(date), timeText(concert)].filter(Boolean).join(" · ");
-  const type = concert.type ? `<span class="tag">${escapeHtml(concert.type)}</span>` : "";
+  const type = [groupLabel(concert), concert.type].filter(Boolean)
+    .map((label) => `<span class="tag">${escapeHtml(label)}</span>`).join("");
 
   return `
     <article class="${classes}">
@@ -225,31 +337,36 @@ function enablePosters(container) {
 const RECENT_PAST_EVENTS = 3;
 
 function initConcerts() {
-  const upcoming = EVENT_LIST.filter((e) => !isPastEvent(e));
-  const past = EVENT_LIST.filter(isPastEvent).reverse();
-
-  const noConcerts = `
-    <p class="empty-note">Il prossimo concerto verrà annunciato presto.
-    <a href="${pageUrl("contatti.html")}">Scrivici</a> per restare aggiornato.</p>`;
-
   const nextList = byId("next");
-  if (nextList) {
-    nextList.innerHTML = upcoming.length
-      ? upcoming.map((c, i) => concertCard(c, { featured: i === 0 })).join("")
-      : noConcerts;
-  }
-
   const pastList = byId("past");
-  if (pastList) {
-    pastList.innerHTML = past.slice(0, RECENT_PAST_EVENTS).map((c) => concertCard(c, { past: true })).join("");
-    // Nasconde il titolo "Eventi passati" se non ce ne sono
-    byId("past-section")?.toggleAttribute("hidden", past.length === 0);
-  }
-
   const homeNext = byId("home-next");
-  if (homeNext) {
-    homeNext.innerHTML = upcoming.length ? concertCard(upcoming[0], { featured: true }) : noConcerts;
-  }
+  if (!nextList && !pastList && !homeNext) return;
+
+  onGroupChange(() => {
+    const events = EVENT_LIST.filter(inActiveGroup);
+    const upcoming = events.filter((e) => !isPastEvent(e));
+    const past = events.filter(isPastEvent).reverse();
+    const noConcerts = `
+      <p class="empty-note">${selectedGroup() ? "Per ora nessun concerto in calendario." : "Il prossimo concerto verrà annunciato presto."}
+      <a href="${pageUrl("contatti.html")}">Scrivici</a> per restare aggiornato.</p>`;
+
+    if (nextList) {
+      nextList.innerHTML = upcoming.length
+        ? upcoming.map((c, i) => concertCard(c, { featured: i === 0 })).join("")
+        : noConcerts;
+    }
+
+    if (pastList) {
+      pastList.innerHTML = past.slice(0, RECENT_PAST_EVENTS).map((c) => concertCard(c, { past: true })).join("");
+      // Nasconde il titolo "Eventi passati" se non ce ne sono
+      byId("past-section")?.toggleAttribute("hidden", past.length === 0);
+    }
+
+    // Pagina iniziale: il prossimo concerto, di qualunque gruppo
+    if (homeNext) {
+      homeNext.innerHTML = upcoming.length ? concertCard(upcoming[0], { featured: true }) : noConcerts;
+    }
+  });
 
   [nextList, pastList, homeNext].filter(Boolean).forEach(enablePosters);
 }
@@ -262,7 +379,8 @@ function eventCard(event) {
   const cover = event.image
     ? `<img src="${escapeHtml(siteUrl(event.image))}" alt="" loading="lazy">`
     : NOTE_ICON;
-  const meta = [longDateFormat.format(parseDate(event.date)), event.type].filter(Boolean).map(escapeHtml).join(" · ");
+  const meta = [longDateFormat.format(parseDate(event.date)), groupLabel(event), event.type]
+    .filter(Boolean).map(escapeHtml).join(" · ");
   const text = event.paragraphs.length ? `<p class="event-card-excerpt">${escapeHtml(excerpt(event.text, 140))}</p>` : "";
   const extras = [
     event.paragraphs.length && "Racconto",
@@ -286,25 +404,27 @@ function initArchive() {
   const archive = byId("archive");
   if (!archive) return;
 
-  const past = EVENT_LIST.filter(isPastEvent).reverse();
-  if (!past.length) {
-    archive.innerHTML = `<p class="empty-note">Ancora nessun evento in archivio.</p>`;
-    return;
-  }
-
-  const years = new Map();
-  past.forEach((event) => {
-    const year = event.date.slice(0, 4);
-    years.set(year, [...(years.get(year) ?? []), event]);
-  });
-
-  archive.innerHTML = [...years].map(([year, events]) => `
-    <section class="archive-year" aria-labelledby="anno-${year}">
-      <h2 id="anno-${year}" class="archive-year-title">${year}</h2>
-      <div class="event-grid">${events.map(eventCard).join("")}</div>
-    </section>`).join("");
-
   enableImageStates(archive);
+
+  onGroupChange(() => {
+    const past = EVENT_LIST.filter((event) => isPastEvent(event) && inActiveGroup(event)).reverse();
+    if (!past.length) {
+      archive.innerHTML = `<p class="empty-note">Ancora nessun evento in archivio.</p>`;
+      return;
+    }
+
+    const years = new Map();
+    past.forEach((event) => {
+      const year = event.date.slice(0, 4);
+      years.set(year, [...(years.get(year) ?? []), event]);
+    });
+
+    archive.innerHTML = [...years].map(([year, events]) => `
+      <section class="archive-year" aria-labelledby="anno-${year}">
+        <h2 id="anno-${year}" class="archive-year-title">${year}</h2>
+        <div class="event-grid">${events.map(eventCard).join("")}</div>
+      </section>`).join("");
+  });
 }
 
 
@@ -314,16 +434,24 @@ function initPlayers() {
   const container = byId("players");
   if (!container) return;
 
-  container.innerHTML = Object.entries(PLAYERS).map(([section, players]) => `
-    <section class="section-card">
-      <h3>${escapeHtml(section)} <span class="count">${players.length}</span></h3>
-      <ul>
-        ${players.map((p) => `
-          <li>
-            <span class="player-name">${escapeHtml(p.name)}</span>
-          </li>`).join("")}
-      </ul>
-    </section>`).join("");
+  onGroupChange(() => {
+    const sections = Object.entries(PLAYERS[selectedGroup() ?? MAIN_GROUP] ?? {});
+    if (!sections.length) {
+      container.innerHTML = `<p class="empty-note">L’elenco dei componenti verrà pubblicato presto.</p>`;
+      return;
+    }
+
+    container.innerHTML = sections.map(([section, players]) => `
+      <section class="section-card">
+        <h3>${escapeHtml(section)} <span class="count">${players.length}</span></h3>
+        <ul>
+          ${players.map((p) => `
+            <li>
+              <span class="player-name">${escapeHtml(p.name)}</span>
+            </li>`).join("")}
+        </ul>
+      </section>`).join("");
+  });
 }
 
 
@@ -373,7 +501,8 @@ function prepareAlbums() {
 function albumMeta(album) {
   const count = album.photos.length;
   const countText = count === 0 ? "Foto in arrivo" : count === 1 ? "1 foto" : `${count} foto`;
-  return album.date ? `${longDateFormat.format(parseDate(album.date))} · ${countText}` : countText;
+  const date = album.date ? longDateFormat.format(parseDate(album.date)) : "";
+  return [groupLabel(album), date, countText].filter(Boolean).map(escapeHtml).join(" · ");
 }
 
 function albumCard(album) {
@@ -477,12 +606,18 @@ function initGallery() {
       gallery.querySelector(".load-more button").addEventListener("click", showMorePhotos);
       showMorePhotos();
     } else {
-      gallery.innerHTML = `<div class="album-grid">${albums.map(albumCard).join("")}</div>`;
+      const shown = albums.filter(inActiveGroup);
+      gallery.innerHTML = shown.length
+        ? `<div class="album-grid">${shown.map(albumCard).join("")}</div>`
+        : `<p class="empty-note">Ancora nessun album.</p>`;
       document.title = pageTitle;
     }
+
+    // Dentro un album il selettore del gruppo non serve
+    byId("group-switch")?.toggleAttribute("hidden", Boolean(currentAlbum));
   }
 
-  render();
+  onGroupChange(render);
 
   window.addEventListener("hashchange", () => {
     render();
@@ -561,7 +696,8 @@ function eventView(event, album) {
 
     <article class="event${poster.thumbnail ? " has-poster" : ""}">
       <header class="event-header">
-        <p class="eyebrow">${escapeHtml(event.type || (past ? "Evento passato" : "Prossimo concerto"))}</p>
+        <p class="eyebrow">${[groupLabel(event), event.type || (past ? "Evento passato" : "Prossimo concerto")]
+          .filter(Boolean).map(escapeHtml).join(" · ")}</p>
         <h1>${escapeHtml(event.title)}</h1>
         <p class="event-when">${badge}<time datetime="${escapeHtml(event.date)}">${escapeHtml(when)}</time></p>
         <p class="event-place">${escapeHtml(event.place)}</p>
@@ -803,6 +939,16 @@ function initActivities() {
       : PHOTO_PLACEHOLDER;
     const details = (activity.details ?? []).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
 
+    // Attività che è anche un gruppo (es. l'ensemble jazz): link alle sue pagine
+    const group = GROUPS.some((g) => g.id === activity.group) ? activity.group : "";
+    const groupLinks = group ? `
+      <p class="activity-links">${[
+        ["concerti.html", "Concerti"],
+        ["componenti.html", "Componenti"],
+        ["galleria.html", "Foto"],
+        ["storia.html", "Storia"],
+      ].map(([page, label]) => `<a class="text-link" href="${groupPageUrl(page, group)}">${label}</a>`).join("")}</p>` : "";
+
     return `
       <article class="activity">
         <div class="activity-media">${media}</div>
@@ -810,6 +956,7 @@ function initActivities() {
           <h2>${escapeHtml(activity.title)}</h2>
           <p>${escapeHtml(activity.description)}</p>
           ${details ? `<ul class="activity-details">${details}</ul>` : ""}
+          ${groupLinks}
         </div>
       </article>`;
   }).join("");
@@ -987,6 +1134,7 @@ function initMobileMenu() {
 
 initHeader();
 initFooter();
+initGroupSwitch();
 initHero();
 initSiteInfo();
 initConcerts();

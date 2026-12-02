@@ -23,8 +23,17 @@
       <header class="page-header">
         <p class="eyebrow">Chi siamo</p>
         <h1>Componenti</h1>
-        <p class="intro">Le persone che fanno suonare l’orchestra.</p>
+        <p class="intro" data-group="orchestra">Le persone che fanno suonare l’orchestra.</p>
+        <p class="intro" data-group="jazz" hidden>Le persone che fanno suonare l’ensemble jazz.</p>
       </header>
+
+      <!-- Selettore Orchestra / Ensemble jazz: lo costruisce site.js con i
+           GROUPS di data.js. Più sotto, i blocchi con data-group="…"
+           compaiono solo quando è scelto quel gruppo. -->
+      <div id="group-switch"></div>
+
+      <!-- ===== Orchestra ===== -->
+      <div data-group="orchestra">
 
       <section class="conductor" aria-labelledby="conductor-name">
         <!-- Foto: il file va nella cartella photos/ (qui photos/direttore.jpg).
@@ -47,6 +56,24 @@
           <p>Breve biografia del maestro.</p>
         </div>
       </section>
+
+      </div>
+
+      <!-- ===== Ensemble jazz ===== -->
+      <div data-group="jazz" hidden>
+
+      <section class="conductor" aria-labelledby="jazz-leader-name">
+        <!-- Senza foto resta il cerchio con le iniziali. Con la foto:
+             <img class="portrait" src="../../photos/nome-foto.jpg" alt="Nome Cognome"> -->
+        <div class="portrait" aria-hidden="true">NC</div>
+        <div>
+          <p class="role">Responsabile dell’ensemble</p>
+          <h2 id="jazz-leader-name">Nome Cognome</h2>
+          <p>Breve biografia di chi guida l’ensemble jazz.</p>
+        </div>
+      </section>
+
+      </div>
 
 
       <h2>Le sezioni</h2>

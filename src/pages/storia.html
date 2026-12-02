@@ -25,6 +25,14 @@
         <h1>Storia</h1>
       </header>
 
+      <!-- Selettore Orchestra / Ensemble jazz: lo costruisce site.js con i
+           GROUPS di data.js. Più sotto, i blocchi con data-group="…"
+           compaiono solo quando è scelto quel gruppo. -->
+      <div id="group-switch"></div>
+
+      <!-- ===== Orchestra ===== -->
+      <div data-group="orchestra">
+
       <div class="story">
         <p>Racconta qui come è nata l’orchestra: chi l’ha fondata, in quale anno, con quale idea. Due o tre paragrafi bastano.</p>
         <p>Aggiungi i luoghi in cui suonate, il repertorio che vi caratterizza e che cosa vi tiene insieme.</p>
@@ -51,6 +59,32 @@
           </li>
         </ol>
       </section>
+
+      </div>
+
+      <!-- ===== Ensemble jazz ===== -->
+      <div data-group="jazz" hidden>
+
+      <div class="story">
+        <p>Racconta qui come è nato l’ensemble jazz: da chi è partita l’idea, in quale anno, chi ne ha fatto parte.</p>
+        <p>Aggiungi il repertorio, i locali e le rassegne in cui avete suonato.</p>
+      </div>
+
+      <section class="block" aria-labelledby="jazz-timeline-title">
+        <h2 id="jazz-timeline-title">Le tappe</h2>
+        <ol class="timeline">
+          <li>
+            <span class="year">Anno</span>
+            <p>Nascita dell’ensemble.</p>
+          </li>
+          <li>
+            <span class="year">Oggi</span>
+            <p>Quanti siete e che cosa state preparando.</p>
+          </li>
+        </ol>
+      </section>
+
+      </div>
 
     </div>
   </main>
