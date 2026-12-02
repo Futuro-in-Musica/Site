@@ -256,6 +256,23 @@ dalla cartella del sito lancia `node src/tools/genera-pagine-eventi.mjs`.
   `view: "nome"` (o `"tutte"`). Il selettore compare solo se l'album ha
   almeno due anni o due nomi; le foto con un nome diverso finiscono in
   fondo, sotto "Altre foto".
+- **Album creati dai nomi delle foto**: aggiungendo `split: true` a un
+  album in `data.js` (c'è già su "Orchestra", cartella `photos/Galleria/`),
+  le sue foto non formano un unico album ma tanti album, uno per ogni
+  anno, data e posto scritti nel nome del file
+  `Anno_Mese_Giorno_Posto_numero` (mese e giorno facoltativi):
+  `2012_05_27_reggio_emilia_1.jpg` → album "Reggio emilia 2012", con la
+  data 27 maggio 2012; `2015_buzet_3.jpg` → album "Buzet 2015". Gli album
+  nuovi sono ordinati insieme agli altri, dal più recente (per gli album
+  senza `date` vale l'anno scritto nel titolo, es. "Weilburg 2023"); un evento li può
+  indicare in `album` con il loro titolo. Le foto con un nome diverso
+  restano in un album con il titolo scritto in `data.js`. Gli album senza
+  `split` (Trasferte, Festival…) restano come sono. Se uno stesso posto
+  ha foto di giorni diversi nello stesso anno, nascono due album e al
+  titolo si aggiunge la data; per tenerli insieme (es. una trasferta di
+  tre giorni) chiama le foto solo con anno e posto, o con anno, mese e posto.
+  Lo script di pubblicazione elenca gli album creati e avvisa se due album
+  hanno lo stesso titolo.
 - I file che iniziano con `00` (icone, copertine) non compaiono tra le
   foto dell'album; si possono usare come `cover`.
 - Se vuoi scegliere tu quali foto e in che ordine, o mettere le

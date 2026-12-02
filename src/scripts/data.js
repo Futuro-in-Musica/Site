@@ -443,14 +443,26 @@ const ACTIVITIES = [
        { file: "2025_natale_5.jpg", caption: "Il saluto finale" },
      ],
 
-   date:  "AAAA-MM-GG" (facoltativa: gli album con la data vengono
-          ordinati dal più recente, quelli senza data vanno in fondo)
+   date:  "AAAA-MM-GG" (facoltativa: gli album sono ordinati dal più
+          recente secondo la data o, se manca, l'anno scritto nel titolo;
+          quelli senza data né anno vanno in fondo)
    group: il gruppo, ad esempio "jazz" (facoltativo: se manca è
           l'orchestra)
    cover: la foto di copertina (facoltativa: se manca si usa la prima)
    view:  facoltativo: scrivi view: "tutte" per non dividere le foto
           dell'album. Senza, le foto sono divise per anno (dal più
           recente) e dentro ogni anno per nome.
+
+   split: facoltativo: scrivi split: true per non mostrare l'album così
+          com'è, ma creare un album per ogni anno, data e posto letti dal
+          nome delle foto (Anno_Mese_Giorno_Posto_numero, mese e giorno
+          facoltativi):
+            2012_05_27_reggio_emilia_1.jpg → album "Reggio emilia 2012"
+                                             (27 maggio 2012)
+            2015_buzet_3.jpg               → album "Buzet 2015"
+          Titolo e data degli album nuovi vengono dal nome delle foto; le
+          foto con un nome diverso restano in un album con il titolo
+          scritto qui. Gli altri album (senza split) restano come sono.
 
    Anno e nome si leggono dal nome del file: 2012_05_27_concerto_3.jpg
    → anno 2012, nome "27 Maggio Concerto" (il numero finale non conta).
@@ -462,6 +474,7 @@ const GALLERY = [
     description: "",
     folder: "photos/Galleria/",
     cover: "",
+    split: true,   // un album per ogni anno/data/posto letti dal nome delle foto
   },
   {
     title: "Ensemble Jazz",

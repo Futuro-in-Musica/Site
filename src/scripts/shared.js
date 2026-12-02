@@ -26,9 +26,13 @@ function uniqueIds(items, makeId) {
   });
 }
 
-/** Indirizzi degli album della galleria (galleria.html#…), nell'ordine di GALLERY. */
+/** Indirizzi degli album della galleria (galleria.html#…), nell'ordine di GALLERY:
+    titolo + anno (se l'anno non è già nel titolo). */
 function albumIds(gallery) {
-  return uniqueIds(gallery, (album) => slugify(`${album.title} ${album.date?.slice(0, 4) ?? ""}`));
+  return uniqueIds(gallery, (album) => {
+    const year = album.date?.slice(0, 4) ?? "";
+    return slugify(album.title.includes(year) ? album.title : `${album.title} ${year}`);
+  });
 }
 
 /** Nome del file di una foto dell'album (le foto possono avere la didascalia). */
@@ -42,15 +46,165 @@ function albumCoverPath(album) {
 
 const isPdf = (path) => /\.pdf$/i.test(path ?? "");
 
+/* ---------- Anno, data e nome dal nome del file della foto ----------
+   Dal nome del file "2012_concerto_natale_3.jpg" si ricavano l'anno
+   (2012) e il nome ("Concerto natale"). Dopo l'anno possono esserci
+   anche mese e giorno, oppure solo il mese:
+     2012_05_27_concerto_3.jpg → nome "27 Maggio Concerto"
+     2012_05_concerto_3.jpg    → nome "Maggio Concerto"
+     2012_05_27_3.jpg          → nome "27 Maggio"
+   Il numero finale non conta, così tutte le foto con lo stesso nome
+   finiscono insieme. */
+
+const PHOTO_NAME = /^(\d{4})[_-](.+?)(?:[_-]\d+)?\.[a-z0-9]+$/i;
+const PHOTO_MONTHS = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+const PHOTO_DAY_MONTH = /^(\d{2})[_-](\d{1,2})(?:[_-](.*))?$/;   // mese, giorno, resto
+const PHOTO_MONTH = /^(\d{2})[_-](\D.*)$/;                       // mese, resto
+
+const isMonth = (text) => Number(text) >= 1 && Number(text) <= 12;
+const isDay = (text) => Number(text) >= 1 && Number(text) <= 31;
+
+/**
+ * "2012_05_27_concerto_natale_3.jpg"
+ *   → { year: "2012", month: 5, day: 27, place: "Concerto natale",
+ *       name: "27 Maggio Concerto natale", sort: "concerto natale 0527",
+ *       date: "27 Maggio 2012" }
+ * "place" è il nome senza la data (di solito il posto).
+ * "date" compare nella didascalia della foto ingrandita: "27 Maggio 2012",
+ * "Maggio 2012" oppure solo "2012", secondo quello che c'è nel nome del file.
+ * "sort" serve a mettere in ordine le sezioni "Per nome": prima il nome,
+ * poi la data (così "Concerto" del 3 giugno viene dopo quello del 27 maggio).
+ */
+function photoNameParts(file) {
+  const none = { year: "", month: 0, day: 0, place: "", name: "", sort: "", date: "" };
+  const base = String(file).split("/").pop();
+  const match = base.match(/^(\d{4})[_-](.+)\.[a-z0-9]+$/i);
+  if (!match) return none;
+
+  let rest = match[2];
+  let month = 0;
+  let day = 0;
+  const dayMonth = rest.match(PHOTO_DAY_MONTH);
+  const onlyMonth = rest.match(PHOTO_MONTH);
+  if (dayMonth && isMonth(dayMonth[1]) && isDay(dayMonth[2])) {
+    [month, day, rest] = [Number(dayMonth[1]), Number(dayMonth[2]), dayMonth[3] ?? ""];
+  } else if (onlyMonth && isMonth(onlyMonth[1])) {
+    [month, rest] = [Number(onlyMonth[1]), onlyMonth[2]];
+  }
+
+  // Il numero finale (2012_concerto_3) non fa parte del nome
+  const words = (month ? rest.replace(/(^|[_-])\d+$/, "") : base.match(PHOTO_NAME)?.[2] ?? rest)
+    .replace(/[_-]+/g, " ").trim();
+  const title = words.charAt(0).toUpperCase() + words.slice(1);
+  const date = month ? [day || "", PHOTO_MONTHS[month - 1]].filter(Boolean).join(" ") : "";
+  if (!title && !date) return none;
+
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    year: match[1],
+    month,
+    day,
+    place: title,
+    name: [date, title].filter(Boolean).join(" "),
+    sort: `${words.toLowerCase()} ${pad(month)}${pad(day)}`,
+    date: [date, match[1]].filter(Boolean).join(" "),
+  };
+}
+
+
+/* ---------- Album creati dai nomi delle foto ----------
+   Un album di GALLERY con split: true non compare così com'è: le foto
+   della sua cartella diventano tanti album, uno per ogni anno, data e
+   posto scritti nel nome del file (Anno_Mese_Giorno_Posto_numero).
+     2012_05_27_reggio_emilia_1.jpg  → album "Reggio emilia 2012", 27 maggio 2012
+     2012_05_reggio_emilia_1.jpg     → album "Reggio emilia 2012", maggio 2012
+     2012_reggio_emilia_1.jpg        → album "Reggio emilia 2012"
+     2012_05_27_1.jpg                → album "27 Maggio 2012"
+   Le foto con lo stesso anno, la stessa data e lo stesso posto stanno
+   nello stesso album, qualunque sia il numero finale. Se due album
+   avrebbero lo stesso titolo (stesso posto, stesso anno, giorni diversi)
+   si aggiunge la data: "Reggio emilia, 27 Maggio 2012". Le foto il cui
+   nome non segue lo schema restano nell'album con il titolo di
+   GALLERY (che sparisce se non ne resta nessuna). */
+
+/** Le foto di un album con split: true → un album per ogni anno/data/posto. */
+function splitByPhotoName(album) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const albums = new Map();
+  const others = [];
+
+  album.photos.forEach((photo) => {
+    const { year, month, day, place } = photoNameParts(photoFile(photo));
+    const placeName = /^\d*$/.test(place) ? "" : place;   // "2012_3.jpg": nessun posto
+    if (!year || (!placeName && !month)) return others.push(photo);
+
+    const key = `${year}-${pad(month)}-${pad(day)} ${placeName.toLowerCase()}`;
+    if (!albums.has(key)) {
+      const dateText = month ? [day || "", PHOTO_MONTHS[month - 1]].filter(Boolean).join(" ") : "";
+      albums.set(key, {
+        title: `${placeName || dateText} ${year}`,
+        fullTitle: placeName && dateText ? `${placeName}, ${dateText} ${year}` : `${placeName || dateText} ${year}`,
+        description: "",
+        group: album.group,
+        view: album.view,
+        folder: album.folder,
+        cover: "",
+        date: [year, month && pad(month), day && pad(day)].filter(Boolean).join("-"),
+        fromPhotoNames: true,
+        photos: [],
+      });
+    }
+    albums.get(key).photos.push(photo);
+  });
+
+  // Stesso posto e stesso anno ma giorni diversi: si aggiunge la data al titolo
+  const result = [...albums.values()];
+  const sameTitle = (title) => result.filter((a) => a.title === title).length > 1;
+  result.filter((a) => sameTitle(a.title)).forEach((a) => { a.title = a.fullTitle; });
+  result.forEach((a) => delete a.fullTitle);
+  if (others.length) result.push({ ...album, split: false, photos: others });
+  return result;
+}
+
 /**
  * Foto degli album. Se in data.js un album non ha l'elenco "photos",
  * si usano le foto trovate nella sua cartella durante la pubblicazione
  * (le elenca src/tools/genera-pagine-eventi.mjs in src/scripts/elenco-foto.js).
+ * Gli album con split: true diventano un album per ogni anno/data/posto.
  */
 function withFolderPhotos(gallery, folderFiles = {}) {
-  return gallery.map((album) => (album.photos?.length
-    ? album
-    : { ...album, photos: folderFiles[album.folder] ?? [] }));
+  const albums = gallery
+    .map((album) => ({ ...album, photos: album.photos?.length ? album.photos : folderFiles[album.folder] ?? [] }))
+    .flatMap((album) => (album.split ? splitByPhotoName(album) : [album]));
+  return mergeIntoExistingAlbums(albums);
+}
+
+/**
+ * Un album creato dai nomi delle foto con lo stesso titolo di un album già
+ * scritto in GALLERY (es. "Weilburg 2023") non diventa un secondo album:
+ * le sue foto si aggiungono in fondo a quello, tranne quelle che ci sono
+ * già (stesso nome del file).
+ */
+function mergeIntoExistingAlbums(albums) {
+  const key = (album) => album.title.trim().toLowerCase();
+  const existing = new Map(albums.filter((a) => !a.fromPhotoNames).map((a) => [key(a), a]));
+  const baseName = (photo) => photoFile(photo).split("/").pop().toLowerCase();
+
+  return albums.filter((album) => {
+    const target = album.fromPhotoNames && existing.get(key(album));
+    if (!target) return true;
+    // Percorso della foto a partire dalla cartella dell'album che la accoglie
+    const up = "../".repeat(target.folder.split("/").filter(Boolean).length);
+    const present = new Set(target.photos.map(baseName));
+    const added = album.photos
+      .filter((photo) => !present.has(baseName(photo)))
+      .map((photo) => (typeof photo === "string"
+        ? up + album.folder + photo
+        : { ...photo, file: up + album.folder + photo.file }));
+    target.photos = [...target.photos, ...added];   // target è una copia, GALLERY non cambia
+    return false;
+  });
 }
 
 /** Testo dell'articolo → paragrafi. Una riga vuota separa i paragrafi;

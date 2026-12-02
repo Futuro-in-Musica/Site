@@ -652,18 +652,28 @@ function prepareAlbums() {
     };
   });
 
-  // Prima gli album con la data, dal più recente; poi quelli senza data
+  // Dal più recente: vale la data, oppure l'anno scritto nel titolo
+  // ("Weilburg 2023"); gli album senza nessuno dei due vanno in fondo
+  const when = (album) => album.date || album.title.match(/\b(?:19|20)\d{2}\b/)?.[0] || "";
   return albums.sort((a, b) => {
-    if (!a.date || !b.date) return Boolean(b.date) - Boolean(a.date);
-    return b.date.localeCompare(a.date);
+    if (!when(a) || !when(b)) return Boolean(when(b)) - Boolean(when(a));
+    return when(b).localeCompare(when(a));
   });
 }
 
 function albumMeta(album) {
   const count = album.photos.length;
   const countText = count === 0 ? "Foto in arrivo" : count === 1 ? "1 foto" : `${count} foto`;
-  const date = album.date ? longDateFormat.format(parseDate(album.date)) : "";
-  return [groupLabel(album), date, countText].filter(Boolean).map(escapeHtml).join(" · ");
+  return [groupLabel(album), albumDate(album.date), countText].filter(Boolean).map(escapeHtml).join(" · ");
+}
+
+/** Data dell'album: "27 maggio 2012", "maggio 2012" (solo mese) o "2012" (solo anno). */
+function albumDate(date) {
+  if (!date) return "";
+  const [year, month, day] = date.split("-").map(Number);
+  if (day) return longDateFormat.format(parseDate(date));
+  if (month) return `${PHOTO_MONTHS[month - 1].toLowerCase()} ${year}`;
+  return String(year);
 }
 
 function albumCard(album) {
@@ -695,60 +705,7 @@ const PHOTOS_PER_BATCH = 24;
    fondo, sotto "Altre foto". Un album con un solo anno e un solo nome
    non viene diviso. */
 
-const PHOTO_NAME = /^(\d{4})[_-](.+?)(?:[_-]\d+)?\.[a-z0-9]+$/i;
-
-/* Dopo l'anno possono esserci anche mese e giorno, oppure solo il mese:
-     2012_05_27_concerto_3.jpg → nome "27 Maggio Concerto"
-     2012_05_concerto_3.jpg    → nome "Maggio Concerto"
-     2012_05_27_3.jpg          → nome "27 Maggio" */
-const PHOTO_MONTHS = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
-  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
-const PHOTO_DAY_MONTH = /^(\d{2})[_-](\d{1,2})(?:[_-](.*))?$/;   // mese, giorno, resto
-const PHOTO_MONTH = /^(\d{2})[_-](\D.*)$/;                       // mese, resto
-
-/**
- * "2012_05_27_concerto_natale_3.jpg"
- *   → { year: "2012", name: "27 Maggio Concerto natale", sort: "concerto natale 0527",
- *       date: "27 Maggio 2012" }
- * "date" compare nella didascalia della foto ingrandita: "27 Maggio 2012",
- * "Maggio 2012" oppure solo "2012", secondo quello che c'è nel nome del file.
- * "sort" serve a mettere in ordine le sezioni "Per nome": prima il nome,
- * poi la data (così "Concerto" del 3 giugno viene dopo quello del 27 maggio).
- */
-function photoNameParts(file) {
-  const base = String(file).split("/").pop();
-  const match = base.match(/^(\d{4})[_-](.+)\.[a-z0-9]+$/i);
-  if (!match) return { year: "", name: "", sort: "", date: "" };
-
-  let rest = match[2];
-  let month = 0;
-  let day = 0;
-  const dayMonth = rest.match(PHOTO_DAY_MONTH);
-  const onlyMonth = rest.match(PHOTO_MONTH);
-  if (dayMonth && isMonth(dayMonth[1]) && isDay(dayMonth[2])) {
-    [month, day, rest] = [Number(dayMonth[1]), Number(dayMonth[2]), dayMonth[3] ?? ""];
-  } else if (onlyMonth && isMonth(onlyMonth[1])) {
-    [month, rest] = [Number(onlyMonth[1]), onlyMonth[2]];
-  }
-
-  // Il numero finale (2012_concerto_3) non fa parte del nome
-  const words = (month ? rest.replace(/(^|[_-])\d+$/, "") : base.match(PHOTO_NAME)?.[2] ?? rest)
-    .replace(/[_-]+/g, " ").trim();
-  const title = words.charAt(0).toUpperCase() + words.slice(1);
-  const date = month ? [day || "", PHOTO_MONTHS[month - 1]].filter(Boolean).join(" ") : "";
-  if (!title && !date) return { year: "", name: "", sort: "", date: "" };
-
-  const pad = (n) => String(n).padStart(2, "0");
-  return {
-    year: match[1],
-    name: [date, title].filter(Boolean).join(" "),
-    sort: `${words.toLowerCase()} ${pad(month)}${pad(day)}`,
-    date: [date, match[1]].filter(Boolean).join(" "),
-  };
-}
-
-const isMonth = (text) => Number(text) >= 1 && Number(text) <= 12;
-const isDay = (text) => Number(text) >= 1 && Number(text) <= 31;
+/* Anno, data e nome di ogni foto li legge photoNameParts() in shared.js. */
 
 /** Dal più recente al più vecchio. Per l'ordine contrario: a.year.localeCompare(b.year) */
 const byYear = (a, b) => b.year.localeCompare(a.year);

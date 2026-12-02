@@ -96,6 +96,17 @@ writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
 const gallery = withFolderPhotos(GALLERY, folderFiles);
 const events = prepareEvents(EVENTS, gallery);
 
+// Album creati dai nomi delle foto (split: true): due album con lo stesso
+// titolo confondono gli eventi che li indicano in "album".
+const autoAlbums = gallery.filter((album) => album.fromPhotoNames);
+const titleCount = new Map();
+gallery.forEach((album) => {
+  const key = album.title.trim().toLowerCase();
+  titleCount.set(key, (titleCount.get(key) ?? 0) + 1);
+});
+[...titleCount].filter(([, n]) => n > 1).forEach(([title]) =>
+  warn(`ci sono più album con il titolo "${title}": gli eventi con album: "${title}" ne mostrano uno solo.`));
+
 
 /* ---------- Indirizzo del sito ---------- */
 
@@ -277,6 +288,10 @@ events.forEach((event) => console.log(`  ${eventPath(event)}`));
 console.log(`\nAnteprima dei link aggiornata in ${pages.length} pagine.`);
 const photoCount = gallery.reduce((sum, album) => sum + album.photos.length, 0);
 console.log(`Foto negli album: ${photoCount} (elenco in src/scripts/elenco-foto.js).`);
+if (autoAlbums.length) {
+  console.log(`\nAlbum creati dai nomi delle foto (${autoAlbums.length}):`);
+  autoAlbums.forEach((album) => console.log(`  ${album.title} (${album.photos.length} foto)`));
+}
 if (warnings.length) {
   console.log(`\nDa controllare (${warnings.length}):`);
   warnings.forEach((message) => console.log(`  ⚠ ${message}`));
