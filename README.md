@@ -250,6 +250,8 @@ Oltre a data, luogo e volantino, un evento può avere:
   cerca il luogo, Condividi → Copia link, e incollalo in `map`.
 - `text`: il racconto, tra apici inversi `` ` ``. Una riga vuota inizia
   un nuovo paragrafo; un semplice "a capo" vale come uno spazio.
+  Corsivo, titoletti, elenchi, citazioni e il resto: vedi "Come si
+  scrivono i testi".
 - `album`: il titolo di un album della galleria. Le prime 12 foto
   compaiono nell'articolo, con il link a tutto l'album; nell'album
   compare il link "Leggi il racconto". **Di solito non serve**: un
@@ -292,6 +294,54 @@ Oltre a data, luogo e volantino, un evento può avere:
 
 Per un evento passato di cui non c'è niente da raccontare basta non
 scrivere `text`: compare comunque nell'archivio.
+
+## Come si scrivono i testi
+
+Racconti degli eventi (`text`), programmi (`program`), biografie
+(`summary` e `text`), descrizioni di album e attività e ringraziamenti
+dei sostenitori (`thanks`) si scrivono tutti allo stesso modo:
+
+| Per avere…                         | scrivi                                         |
+|------------------------------------|------------------------------------------------|
+| un nuovo paragrafo                 | una riga vuota                                 |
+| un a capo nello stesso paragrafo   | ` /` (spazio e barra) alla fine della riga     |
+| *corsivo*                          | `*parole*`                                     |
+| **grassetto**                      | `**parole**`                                   |
+| un link                            | `[testo](https://www.sito.it)`                 |
+| un titoletto                       | `## Titoletto` su una riga                     |
+| un elenco puntato                  | una voce per riga, che inizia con `- `         |
+| una citazione                      | righe che iniziano con `> `                    |
+
+```js
+text: `
+  Maestri Concertatori: /
+  D. Castellari, A. Vezzani.
+
+  ## Il programma
+  - Mozart, *Eine kleine Nachtmusik*
+  - Bach, *Aria sulla quarta corda*
+
+  > La musica è il modo più bello di stare insieme. /
+  > — *Davide Castellari*
+`,
+```
+
+- Un "a capo" semplice vale come uno spazio: le righe lunghe si possono
+  spezzare senza cambiare il testo. Per andare davvero a capo serve
+  ` /`; la `\` a fine riga non funziona, perché dentro gli apici inversi
+  sparisce insieme all'a capo.
+- Le citazioni compaiono in carattere da macchina da scrivere (Courier
+  Prime, in `fonts/`), con una riga colorata a sinistra.
+- Una riga normale scritta subito sotto una voce dell'elenco o una
+  citazione ne fa ancora parte: per tornare a un paragrafo normale
+  lascia una riga vuota.
+- Nel programma e nei ringraziamenti, che sono già in corsivo, il
+  `*corsivo*` compare dritto, per risaltare.
+- Nelle anteprime dei link e in "Copia il testo" i simboli spariscono:
+  restano il testo, gli a capo e i "•" degli elenchi.
+- Nelle pagine HTML (`storia.html`, `associazione.html`…) si scrive
+  direttamente in HTML: `<em>corsivo</em>`, `<strong>grassetto</strong>`,
+  `<blockquote class="text-quote">citazione</blockquote>`.
 
 ## Condividere un evento
 

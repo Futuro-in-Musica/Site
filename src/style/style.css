@@ -43,6 +43,7 @@
   /* Caratteri */
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans:  "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --typewriter: "Courier Prime", "Courier New", Courier, monospace;   /* citazioni */
 
   /* Misure */
   --radius:    10px;
@@ -1365,6 +1366,101 @@ h3 {
 }
 
 
+/* ---------- Testi di data.js: titoletti, elenchi, citazioni ----------
+   Li costruisce site.js (blocksHtml) da "## titolo", "- voce" e
+   "> citazione" scritti nei testi di data.js. */
+
+.text-heading {
+  margin: 2.25rem 0 .6rem;
+  font-family: var(--serif);
+  font-size: 1.45em;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.text-heading:first-child {
+  margin-top: 0;
+}
+
+.text-list {
+  margin: 0 0 1em;
+  padding-left: 1.3em;
+}
+
+.text-list li + li {
+  margin-top: .3em;
+}
+
+.text-list li::marker {
+  color: var(--accent);
+}
+
+/* Citazione: carattere da macchina da scrivere, con la riga bordeaux a sinistra */
+.text-quote {
+  margin: 1.6em 0;
+  padding: .2em 0 .2em 1.1em;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+  font-family: var(--typewriter);
+  font-style: normal;
+  font-size: .88em;
+  line-height: 1.7;
+}
+
+.text-quote em {
+  font-style: italic;
+}
+
+/* Nei testi già in corsivo (programma, ringraziamenti) il corsivo si
+   evidenzia tornando dritto, come nei libri */
+.concert-program em,
+.supporters-thanks em {
+  font-style: normal;
+}
+
+/* Testi brevi (programma, schede, descrizioni): meno spazio tra i blocchi */
+.concert-program > :last-child,
+.conductor-summary > :last-child,
+.album-description > :last-child,
+.supporters-thanks > :last-child {
+  margin-bottom: 0;
+}
+
+.concert-program p,
+.conductor-summary p,
+.album-header .album-description p {
+  margin: 0 0 .5em;
+}
+
+.concert-program .text-heading,
+.conductor-summary .text-heading,
+.album-description .text-heading,
+.supporters-thanks .text-heading {
+  margin: .9em 0 .3em;
+  font-size: 1.1em;
+}
+
+.concert-program .text-heading:first-child,
+.conductor-summary .text-heading:first-child,
+.album-description .text-heading:first-child,
+.supporters-thanks .text-heading:first-child {
+  margin-top: 0;
+}
+
+.concert-program .text-list,
+.conductor-summary .text-list,
+.album-description .text-list {
+  margin-bottom: .5em;
+}
+
+.conductor-summary,
+.album-description {
+  color: var(--muted);
+}
+
+
 /* ---------- 10. Storia ---------- */
 
 .story {
@@ -1373,6 +1469,12 @@ h3 {
   font-family: var(--serif);
   font-size: 1.25rem;
   line-height: 1.7;
+}
+
+/* Il primo paragrafo contiene tutto il capolettera: se è corto (una riga
+   sola, o con un "a capo"), il paragrafo dopo non gli scorre accanto */
+.story p:first-of-type {
+  display: flow-root;
 }
 
 /* Capolettera sul primo paragrafo (le tappe sono <div>, non contano) */

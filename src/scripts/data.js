@@ -6,6 +6,41 @@
    ===================================================================== */
 
 
+/* ---------- Come si scrivono i testi ----------
+   Racconti degli eventi (text), programmi (program), biografie (summary
+   e text), descrizioni di album e attività, ringraziamenti (thanks):
+   tutti si scrivono allo stesso modo. Per i testi su più righe usa gli
+   apici inversi ` ` (su Mac: Alt+9; su Windows: Alt+96): dentro si può
+   andare a capo e usare liberamente apostrofi e virgolette.
+
+     Paragrafi:   una riga vuota inizia un nuovo paragrafo. Un "a capo"
+                  semplice vale come uno spazio, così le righe lunghe si
+                  possono spezzare senza cambiare il testo
+     A capo:      per andare a capo restando nello stesso paragrafo,
+                  finisci la riga con uno spazio e una barra " /"
+                    Maestri Concertatori: /
+                    D. Castellari, A. Vezzani
+     Corsivo:     *parole in corsivo*
+     Grassetto:   **parole in grassetto**
+     Link:        [testo da cliccare](https://www.sito.it)
+                  (anche pagine del sito: [i concerti](src/pages/concerti.html))
+     Titoletto:   una riga che inizia con "## "
+                    ## Orchestra Risonanze
+     Elenco:      una voce per riga, che inizia con "- "
+                    - Mozart, *Eine kleine Nachtmusik*
+                    - Bach, *Aria sulla quarta corda*
+     Citazione:   righe che iniziano con "> " (compare in carattere da
+                  macchina da scrivere, con una riga colorata a sinistra)
+                    > La musica è il modo più bello di stare insieme. /
+                    > — *Davide Castellari*
+
+   Una riga normale scritta subito sotto una voce dell'elenco o una
+   citazione, senza riga vuota in mezzo, ne fa ancora parte: per
+   ricominciare con un paragrafo normale lascia una riga vuota.
+   Attenzione: per andare a capo NON usare "\" a fine riga (dentro gli
+   apici inversi sparisce insieme all'a capo); usa " /". */
+
+
 /* ---------- Informazioni generali ---------- */
 
 const SITE = {
@@ -66,7 +101,8 @@ const MENU = [
 
    title:   la scritta piccola sopra gli stemmi (lascia "" per toglierla)
    thanks:  il ringraziamento, tra apici inversi ` `. Una riga vuota
-            inizia un nuovo paragrafo (lascia `` per toglierlo)
+            inizia un nuovo paragrafo (lascia `` per toglierlo). Vale tutto
+            quello di "Come si scrivono i testi", in cima al file
    list:    i sostenitori, nell'ordine in cui compaiono:
      name:  il nome (si legge sotto lo stemma, e lo leggono i lettori
             di schermo)
@@ -121,8 +157,12 @@ const GROUPS = [
    time:    "HH:MM" (lascia "" se non serve)
    title:   il titolo
    place:   il luogo
-   program: il programma, in breve (lascia "" se non c'è). Il
-            programma in PDF si trova da solo: vedi "programFile"
+   program: il programma, in breve (lascia "" se non c'è). Si
+            possono usare corsivo, elenchi e il resto (vedi "Come si
+            scrivono i testi", in cima): per più righe, tra apici inversi
+              program: `- Mozart, *Eine kleine Nachtmusik*
+                        - Bach, *Aria sulla quarta corda*`,
+            Il programma in PDF si trova da solo: vedi "programFile"
    poster:  volantino o locandina, ad esempio
             "photos/Volantini/natale-2026.jpg" (va bene anche un PDF).
             Di solito non serve: con "" (o senza poster) l'evento prende
@@ -176,13 +216,10 @@ const GROUPS = [
             album) vuol dire "trovalo da solo", album: "nessuno" vuol
             dire nessun album
    text:    il racconto dell'evento, tra due apici inversi ` `
-            (su Mac: Alt+9; su Windows: Alt+96). Dentro si può andare a
-            capo e usare liberamente apostrofi e virgolette.
-            Una riga vuota fa iniziare un nuovo paragrafo.
-            Link:      [testo da cliccare](https://www.sito.it)
-                       (anche pagine del sito: [i concerti](src/pages/concerti.html))
-            Grassetto: **parole in grassetto**
-            Corsivo:   *parole in corsivo*
+            (su Mac: Alt+9; su Windows: Alt+96). Una riga vuota fa
+            iniziare un nuovo paragrafo. Si possono scrivere corsivo,
+            grassetto, link, titoletti, elenchi, citazioni e "a capo":
+            vedi "Come si scrivono i testi", in cima al file
    id:      l'indirizzo della pagina. Di solito non serve: viene fatto
             da titolo e anno (es. "concerto-di-natale-2026"). Scrivilo
             solo se cambi il titolo di un evento già condiviso, mettendo
@@ -359,7 +396,7 @@ const EVENTS = [
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
-    album: "Festival 2022",
+    album: "",
     text: `Alcuni dei partecipanti a questa edizione:
     
     **I Fiatoni** - *Parma*
@@ -741,7 +778,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   {
     date: "2018-09-02",
     time: "",
-    type: "Trasferta",
+    type: "",
     title: "Weekend a Busana 2018",
     place: "Albergo Il Castagno, Busana (RE)",
     program: "",
@@ -1264,7 +1301,8 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
    summary: due righe per la pagina Componenti
    text:    la biografia completa, tra apici inversi ` ` (come il racconto
             degli eventi: una riga vuota inizia un nuovo paragrafo, e si
-            possono scrivere link, **grassetto** e *corsivo*, vedi EVENTS).
+            possono scrivere corsivo, grassetto, link, titoletti, elenchi
+            e citazioni, vedi "Come si scrivono i testi", in cima al file).
             Facoltativo: senza, la persona non ha una pagina sua
    past:    true per chi non collabora più (facoltativo) */
 
@@ -1503,7 +1541,10 @@ const PLAYERS = {
    Le attività oltre all'orchestra (ensemble, laboratori, …), mostrate
    nella pagina "Attività" nell'ordine in cui sono scritte qui.
    image:   foto facoltativa, ad esempio "photos/attivita/jazz.jpg"
-   details: righe brevi di informazioni pratiche (facoltative)
+   description: il testo dell'attività (vedi "Come si scrivono i testi",
+            in cima al file)
+   details: righe brevi di informazioni pratiche (facoltative); in
+            ognuna si possono usare corsivo, grassetto e link
    group:   facoltativo: se l'attività è uno dei GROUPS (es. "jazz"),
             sotto la descrizione compaiono i link ai suoi concerti,
             componenti, foto e storia */
@@ -1560,6 +1601,8 @@ const ACTIVITIES = [
           eventi). Di solito non serve: l'album prende da solo il tipo dei
           suoi eventi. Scrivilo per gli album che non sono di nessun
           evento; senza, nel selettore della Galleria stanno sotto "Altro"
+   description: il testo sotto il titolo dell'album (facoltativo; vedi
+          "Come si scrivono i testi", in cima al file)
    cover: la foto di copertina (facoltativa: se manca si usa la prima)
    view:  facoltativo: scrivi view: "tutte" per non dividere le foto
           dell'album. Senza, le foto sono divise per anno (dal più
@@ -1652,6 +1695,7 @@ const GALLERY = [
   },
   {
     title: "Busana 2018",
+    type: "Trasferta",
     description: "",
     folder: "photos/Trasferte/2018Busana/",
     cover: "00.jpg",

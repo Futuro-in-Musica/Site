@@ -208,7 +208,7 @@ function pageHead(event) {
   const url = absolute(eventPath(event));
   const date = eventDateText(event, { weekday: true });
   const description = excerpt(event.text, 200)
-    || [`${date.charAt(0).toUpperCase() + date.slice(1)}${event.time ? `, ore ${event.time}` : ""}`, event.place, event.program]
+    || [`${date.charAt(0).toUpperCase() + date.slice(1)}${event.time ? `, ore ${event.time}` : ""}`, event.place, excerpt(event.program, 300)]
         .filter(Boolean).join(" · ");
   const image = event.image ? absolute(event.image) : absolute("photos/orchestra.jpg");
   const title = `${event.title} · ${SITE.name}`;

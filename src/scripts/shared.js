@@ -308,6 +308,81 @@ function textParagraphs(text) {
     .filter(Boolean);
 }
 
+/* ---------- Testi: titoletti, elenchi, citazioni, a capo ----------
+   Nei testi di data.js (racconti, biografie, programmi, descrizioni…):
+     riga vuota                → nuovo paragrafo
+     "a capo" semplice         → uno spazio (le righe lunghe si possono spezzare)
+     riga che finisce con " /" → a capo, restando nello stesso paragrafo
+     ## Titoletto              → titoletto
+     - voce                    → elenco puntato, una voce per riga
+     > citazione               → citazione (in carattere da macchina da scrivere)
+   Una riga normale subito sotto una voce dell'elenco o sotto una
+   citazione (senza riga vuota in mezzo) continua quella voce o quella
+   citazione. Il "/" a fine riga va staccato con uno spazio, così un
+   indirizzo come "www.sito.it/" a fine riga resta com'è. */
+
+const FORCED_BREAK = /\s\/$/;
+
+/** Righe di un blocco → testo: "a capo" semplice = spazio,
+    riga che finisce con " /" = a capo ("\n"). */
+const joinLines = (lines) => lines.map((line, i) => {
+  if (i === lines.length - 1) return line.replace(FORCED_BREAK, "");
+  return FORCED_BREAK.test(line) ? line.replace(FORCED_BREAK, "\n") : `${line} `;
+}).join("");
+
+/**
+ * Testo → blocchi:
+ *   { type: "paragraph" | "heading" | "quote", text }  oppure  { type: "list", items }
+ * Nel testo restano link, grassetto e corsivo; "\n" vuol dire "a capo".
+ */
+function textBlocks(text) {
+  const blocks = [];
+  let open = null;
+  const close = () => {
+    if (open) blocks.push(open);
+    open = null;
+  };
+
+  String(text ?? "").split("\n").forEach((raw) => {
+    const line = raw.trim();
+    let match;
+    if (!line) return close();
+
+    // "## Titolo" (anche con uno o tre #); "#Natale" senza spazio è un hashtag
+    if ((match = line.match(/^#+\s+(.+)$/))) {
+      close();
+      blocks.push({ type: "heading", lines: [match[1]] });
+      return;
+    }
+    if ((match = line.match(/^[-•]\s+(.+)$/))) {
+      if (open?.type !== "list") { close(); open = { type: "list", items: [] }; }
+      open.items.push([match[1]]);
+      return;
+    }
+    if ((match = line.match(/^>\s*(.*)$/))) {
+      if (open?.type !== "quote") { close(); open = { type: "quote", lines: [] }; }
+      if (match[1]) open.lines.push(match[1]);
+      return;
+    }
+    if (!open) open = { type: "paragraph", lines: [] };
+    if (open.type === "list") open.items.at(-1).push(line);
+    else open.lines.push(line);
+  });
+  close();
+
+  return blocks
+    .map((block) => (block.type === "list"
+      ? { type: "list", items: block.items.map(joinLines) }
+      : { type: block.type, text: joinLines(block.lines) }))
+    .filter((block) => block.items?.length || block.text);
+}
+
+/** Un blocco come testo semplice (per i social): elenchi con "•", a capo mantenuti. */
+function blockPlainText(block) {
+  if (block.type === "list") return block.items.map((item) => `• ${plainText(item)}`).join("\n");
+  return plainText(block.text);
+}
+
 /** Nei testi si possono scrivere [link](indirizzo), **grassetto** e *corsivo*. */
 const TEXT_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 
@@ -321,7 +396,11 @@ function plainText(text) {
 
 /** Le prime parole del testo, per anteprime e schede. */
 function excerpt(text, maxLength = 180) {
-  const plain = plainText(textParagraphs(text).join(" ")).replace(/\s+/g, " ");
+  // Titoletto seguito da " – ", voci dell'elenco separate da virgole
+  const flat = textBlocks(text).map((block) => (block.type === "list"
+    ? block.items.join(", ")
+    : block.type === "heading" ? `${block.text} –` : block.text)).join(" ");
+  const plain = plainText(flat).replace(/\s+/g, " ").trim();
   if (plain.length <= maxLength) return plain;
   const cut = plain.slice(0, maxLength);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,.;:–-]+$/, "")}…`;
@@ -586,7 +665,8 @@ function prepareEvents(events, gallery, posterFiles = [], programFiles = []) {
       album,
       missingAlbum: Boolean(namedAlbumKey(event) && !album),
       autoAlbum: Boolean(autoAlbum) && wantsAutoAlbum(event),
-      paragraphs: textParagraphs(event.text),
+      // Il racconto diviso in blocchi: paragrafi, titoletti, elenchi, citazioni
+      paragraphs: textBlocks(event.text),
       // Immagine per schede e anteprime: volantino, altrimenti copertina dell'album
       image: poster || (album ? albumCoverPath(album) : ""),
     };

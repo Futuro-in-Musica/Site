@@ -144,7 +144,7 @@ function initFooter() {
 function supportersHtml() {
   if (typeof SUPPORTERS === "undefined") return "";
   const list = SUPPORTERS.list ?? [];
-  const thanks = textParagraphs(SUPPORTERS.thanks);
+  const thanks = textBlocks(SUPPORTERS.thanks);
   if (!list.length && !thanks.length) return "";
 
   const items = list.map((supporter) => {
@@ -168,7 +168,7 @@ function supportersHtml() {
       <div class="wrap">
         ${title}
         ${items ? `<ul class="supporters-list">${items}</ul>` : ""}
-        ${thanks.length ? `<div class="supporters-thanks">${paragraphsHtml(thanks)}</div>` : ""}
+        ${thanks.length ? `<div class="supporters-thanks">${blocksHtml(thanks, { heading: "h3" })}</div>` : ""}
       </div>
     </section>`;
 }
@@ -547,7 +547,7 @@ function concertCard(concert, { past = false, featured = false } = {}) {
         <p class="concert-meta">${badge}${meta}${type}</p>
         <h3><a href="${eventUrl(concert)}">${escapeHtml(concert.title)}</a></h3>
         <p class="concert-place">${escapeHtml(concert.place)}</p>
-        ${concert.program ? `<p class="concert-program">${escapeHtml(concert.program)}</p>` : ""}
+        ${concert.program ? `<div class="concert-program">${blocksHtml(concert.program, { heading: "h4" })}</div>` : ""}
         ${links ? `<div class="concert-actions">${links}</div>` : ""}
       </div>
       ${poster.thumbnail}
@@ -710,7 +710,7 @@ const CONDUCTOR_LIST = (() => {
     ...person,
     id: ids[i],
     groups: groupsOf(person),
-    paragraphs: textParagraphs(person.text),
+    paragraphs: textBlocks(person.text),
   }));
 })();
 
@@ -756,7 +756,7 @@ function conductorCard(person) {
       <div>
         <p class="role">${[person.role, person.years].filter(Boolean).map(escapeHtml).join(" · ")}</p>
         <h2 id="${headingId}">${link ? `<a href="${link}">${escapeHtml(person.name)}</a>` : escapeHtml(person.name)}</h2>
-        ${person.summary ? `<p>${richTextHtml(person.summary)}</p>` : ""}
+        ${person.summary ? `<div class="conductor-summary">${blocksHtml(person.summary, { heading: "h3" })}</div>` : ""}
         ${link ? `<a class="text-link conductor-more" href="${link}">Leggi la biografia →</a>` : ""}
       </div>
     </section>`;
@@ -815,7 +815,7 @@ function initPersonPage() {
   }
 
   const eyebrow = [groupLabel(person), person.past ? "Collaboratore passato" : ""].filter(Boolean);
-  const paragraphs = person.paragraphs.length ? person.paragraphs : textParagraphs(person.summary);
+  const paragraphs = person.paragraphs.length ? person.paragraphs : textBlocks(person.summary);
 
   container.innerHTML = `
     <a class="text-link back-link" href="${back}">← Componenti</a>
@@ -831,7 +831,7 @@ function initPersonPage() {
         </div>
       </header>
 
-      ${paragraphs.length ? `<div class="story">${paragraphsHtml(paragraphs)}</div>` : ""}
+      ${paragraphs.length ? `<div class="story">${blocksHtml(paragraphs)}</div>` : ""}
     </article>`;
 
   enablePortraitFallback(container);
@@ -995,7 +995,7 @@ function albumView(album) {
     <header class="album-header">
       <h2>${escapeHtml(album.title)}</h2>
       <p class="album-meta">${albumMeta(album)}</p>
-      ${album.description ? `<p>${escapeHtml(album.description)}</p>` : ""}
+      ${album.description ? `<div class="album-description">${blocksHtml(album.description, { heading: "h3" })}</div>` : ""}
       ${album.events.map((event) => `
         <p class="album-event"><a class="text-link" href="${eventUrl(event)}">${
           event.paragraphs.length ? "Leggi il racconto" : "Vai all’evento"}: ${escapeHtml(event.title)} →</a></p>`).join("")}
@@ -1171,7 +1171,23 @@ function richTextHtml(text) {
   return html + emphasisHtml(String(text ?? "").slice(last));
 }
 
-const paragraphsHtml = (paragraphs) => paragraphs.map((p) => `<p>${richTextHtml(p)}</p>`).join("");
+/** Testo con link, grassetto e corsivo, e gli "a capo" (riga che finisce con " /"). */
+const inlineTextHtml = (text) => richTextHtml(text).replace(/\n/g, "<br>");
+
+/**
+ * Testo di data.js (o i suoi blocchi, vedi textBlocks in shared.js) → HTML:
+ * paragrafi, titoletti, elenchi puntati e citazioni. heading: il tag dei
+ * titoletti, più piccolo nelle schede (h3, h4) che nelle pagine (h2).
+ */
+function blocksHtml(text, { heading = "h2" } = {}) {
+  const blocks = Array.isArray(text) ? text : textBlocks(text);
+  return blocks.map((block) => {
+    if (block.type === "heading") return `<${heading} class="text-heading">${inlineTextHtml(block.text)}</${heading}>`;
+    if (block.type === "list") return `<ul class="text-list">${block.items.map((item) => `<li>${inlineTextHtml(item)}</li>`).join("")}</ul>`;
+    if (block.type === "quote") return `<blockquote class="text-quote">${inlineTextHtml(block.text)}</blockquote>`;
+    return `<p>${inlineTextHtml(block.text)}</p>`;
+  }).join("");
+}
 
 function eventView(event, album) {
   const past = isPastEvent(event);
@@ -1207,7 +1223,7 @@ function eventView(event, album) {
         <h1>${escapeHtml(event.title)}</h1>
         <p class="event-when">${badge}<time datetime="${escapeHtml(event.date)}">${escapeHtml(when)}</time></p>
         <p class="event-place">${escapeHtml(event.place)}</p>
-        ${event.program ? `<p class="concert-program">${escapeHtml(event.program)}</p>` : ""}
+        ${event.program ? `<div class="concert-program">${blocksHtml(event.program, { heading: "h3" })}</div>` : ""}
         ${map || event.programFile ? `<div class="concert-actions">${map}${programLink(event)}</div>` : ""}
       </header>
 
@@ -1216,7 +1232,7 @@ function eventView(event, album) {
 
       ${event.paragraphs.length ? `
         <div class="event-story">
-          <div class="event-text story" id="event-text">${paragraphsHtml(event.paragraphs)}</div>
+          <div class="event-text story" id="event-text">${blocksHtml(event.paragraphs)}</div>
         </div>` : ""}
     </article>
 
@@ -1310,11 +1326,11 @@ function socialText(event) {
 
   // Il racconto intero se non è troppo lungo, altrimenti i primi paragrafi
   let story = "";
-  for (const paragraph of event.paragraphs.map(plainText)) {
+  for (const paragraph of event.paragraphs.map(blockPlainText)) {
     if (story && story.length + paragraph.length > SOCIAL_TEXT_LENGTH) break;
     story += (story ? "\n\n" : "") + paragraph;
   }
-  if (!story && event.program) story = event.program;
+  if (!story && event.program) story = textBlocks(event.program).map(blockPlainText).join("\n");
 
   const lines = [
     event.title,
@@ -1661,7 +1677,7 @@ function initActivities() {
     const media = activity.image
       ? `<img src="${escapeHtml(siteUrl(activity.image))}" alt="" loading="lazy">`
       : PHOTO_PLACEHOLDER;
-    const details = (activity.details ?? []).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+    const details = (activity.details ?? []).map((line) => `<li>${inlineTextHtml(line)}</li>`).join("");
 
     // Attività che è anche un gruppo (es. l'ensemble jazz): link alle sue pagine
     const group = GROUPS.some((g) => g.id === activity.group) ? activity.group : "";
@@ -1678,7 +1694,7 @@ function initActivities() {
         <div class="activity-media">${media}</div>
         <div class="activity-body">
           <h2>${escapeHtml(activity.title)}</h2>
-          <p>${escapeHtml(activity.description)}</p>
+          ${activity.description ? `<div class="activity-description">${blocksHtml(activity.description, { heading: "h3" })}</div>` : ""}
           ${details ? `<ul class="activity-details">${details}</ul>` : ""}
           ${groupLinks}
         </div>
