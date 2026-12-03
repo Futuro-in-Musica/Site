@@ -286,8 +286,7 @@ const CONDUCTORS = [
       `,
   },
 
-  // Esempio di collaboratore passato: togli "//" all'inizio delle righe
-  // e scrivi i dati veri.
+  // Collaboratori Passati
   {
     name:    "Saverio Settembrino",
     role:    "Direttore",
@@ -670,6 +669,17 @@ const GALLERY = [
             il vecchio indirizzo, così i link già inviati funzionano ancora. */
 
 const EVENTS = [
+    {
+    date: "2026-12-18",
+    time: "21:00",
+    title: "Concerto di Natale",
+    place: "Chiesa di Quattro Castella, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Tradizionale concerto natalizio, vi aspettiamo numerosi!
+      `,
+  },
   {
     date: "2026-12-08",
     time: "17:30",
@@ -682,20 +692,6 @@ const EVENTS = [
       D. Castellari, A. Vezzani.
     `,
   },
-  {
-    date: "2026-12-18",
-    time: "21:00",
-    title: "Concerto di Natale",
-    place: "Chiesa di Quattro Castella, Quattro Castella (RE)",
-    program: "",
-    poster: "",
-    text: `
-      Tradizionale concerto natalizio, vi aspettiamo numerosi!
-      `,
-  },
-
-  // ESEMPI di eventi passati: data, luogo e testo sono da sistemare
-
   {
     date: "2025-06-07",
     time: "",
