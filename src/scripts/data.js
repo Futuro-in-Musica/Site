@@ -1623,5 +1623,6 @@ const GALLERY = [
     description: "",
     folder: "photos/Archivio Stampa/",
     cover: "00.PNG",
+    split: true
   },
 ];
