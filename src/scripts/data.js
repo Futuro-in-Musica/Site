@@ -210,10 +210,10 @@ const EVENTS = [
     Una perla da tenere con cura nel cuore!`
   },
   {
-    date: "2022-06-03",
+    date: "2023-06-03",
     time: "19:30",
     type: "Festival",
-    title: "Festival delle Orchestre Giovanili 2022",
+    title: "Festival delle Orchestre Giovanili 2023",
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
@@ -788,7 +788,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   {
     date: "2017-12-10",
     time: "",
-    title: "Concerto di Natale Quattro Castella 2016",
+    title: "Concerto di Natale Quattro Castella 2017",
     type: "",
     place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
     program: "",
@@ -923,7 +923,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   {
     date: "2016-12-11",
     time: "",
-    title: "",
+    title: "Concerto di Natale Salvarano 2016",
     place: "Chiesa di S. Michele Arcangelo, Salvarano (RE)",
     program: "",
     poster: "",
@@ -1069,7 +1069,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   {
     date:    "2015-05-22",
     time:    "21:00",
-    title:   "Concerto di Natale Quattro Castella 2014",
+    title:   "Concerto Metropolis 2015",
     place:   "Teatro Metropolis, Bibbiano (RE)",
     program: "",
     poster: "",

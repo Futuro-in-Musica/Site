@@ -2,3 +2,5 @@
 
 # Elenco delle foto: lo crea lo script di pubblicazione
 src/scripts/elenco-foto.js
+# Gli eventi generati si possono non caricare
+eventi/
