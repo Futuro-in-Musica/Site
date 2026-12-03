@@ -996,7 +996,10 @@ function eventView(event, album) {
       ${poster.thumbnail || poster.link ? `
         <aside class="event-poster">${poster.thumbnail}${poster.link}</aside>` : ""}
 
-      ${event.paragraphs.length ? `<div class="event-text story">${paragraphsHtml(event.paragraphs)}</div>` : ""}
+      ${event.paragraphs.length ? `
+        <div class="event-story">
+          <div class="event-text story" id="event-text">${paragraphsHtml(event.paragraphs)}</div>
+        </div>` : ""}
     </article>
 
     ${photosSection}
@@ -1007,6 +1010,42 @@ function eventView(event, album) {
       ${older ? `<a href="${eventUrl(older)}"><span>← Evento precedente</span>${escapeHtml(older.title)}</a>` : "<span></span>"}
       ${newer ? `<a class="is-next" href="${eventUrl(newer)}"><span>Evento successivo →</span>${escapeHtml(newer.title)}</a>` : ""}
     </nav>`;
+}
+
+/* ----- Racconti lunghi: "Leggi di più" -----
+   Se il racconto di un evento è più lungo di STORY_PREVIEW_LINES righe,
+   si vedono solo le prime (l'ultima sfuma) e sotto compare il pulsante
+   "Leggi di più", che mostra tutto il testo ("Mostra meno" lo richiude).
+   Le righe si contano come appaiono sullo schermo: sul telefono, con le
+   righe più corte, il taglio arriva prima nel testo. */
+const STORY_PREVIEW_LINES = 12;
+
+function enableReadMore(container) {
+  const text = container.querySelector(".event-text");
+  if (!text) return;
+  const lineHeight = parseFloat(getComputedStyle(text).lineHeight) || 30;
+  const limit = STORY_PREVIEW_LINES * lineHeight;
+  // Se il taglio nasconderebbe solo poche righe, il testo resta intero
+  if (text.scrollHeight < limit + 4 * lineHeight) return;
+
+  text.style.setProperty("--preview-height", `${limit}px`);
+  text.classList.add("is-collapsed");
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline read-more";
+  button.setAttribute("aria-controls", text.id);
+  button.setAttribute("aria-expanded", "false");
+  button.textContent = "Leggi di più";
+  text.after(button);
+
+  button.addEventListener("click", () => {
+    const collapsed = text.classList.toggle("is-collapsed");
+    button.setAttribute("aria-expanded", String(!collapsed));
+    button.textContent = collapsed ? "Leggi di più" : "Mostra meno";
+    // Richiudendo, se l'inizio del testo è fuori dallo schermo si torna lì
+    if (collapsed && text.getBoundingClientRect().top < 0) text.scrollIntoView({ block: "start" });
+  });
 }
 
 function initEventPage() {
@@ -1030,6 +1069,7 @@ function initEventPage() {
   enablePosters(container);
   enableImageStates(container);
   enableShareBox(container, event);
+  enableReadMore(container);
 
   container.addEventListener("click", (e) => {
     const button = e.target.closest(".zoom");
@@ -1088,7 +1128,7 @@ function shareBox(event) {
         </div>
       </div>
       <div class="share-group">
-        <p>Per Instagram e per i post: testo già pronto${poster ? " e locandina da scaricare" : ""}.</p>
+        <p>Per Instagram e per i post: ${poster ? " e locandina da scaricare" : ""}</p>
         <textarea class="share-text" rows="7" readonly aria-label="Testo per i social">${escapeHtml(socialText(event))}</textarea>
         <div class="share-buttons">
           <button class="btn btn-outline" type="button" data-copy="text">Copia il testo</button>

@@ -168,6 +168,29 @@ const EVENTS = [
   },
 
   // ESEMPI di eventi passati: data, luogo e testo sono da sistemare
+
+  {
+    date: "2025-06-07",
+    time: "",
+    type: "Festival",
+    title: "Festival delle Orchestre Giovanili",
+    place: "Piazza Dante, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: ``,
+  },
+  {
+    date: "2025-05-24",
+    time: "18:30",
+    type: "",
+    title: "Tortelli in Concerto",
+    place: "Istituto Maria Ausiliatrice, Via Suor Enrichetta Monti 3, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `Evento organizzato da Avis Bibbiano.`,
+  }, 
   {
     date: "2023-07-15",
     time: "",
@@ -186,6 +209,35 @@ const EVENTS = [
     `,
   },
   {
+    date: "2023-11-24",
+    time: "",
+    type: "Trasferta",
+    title: "Scambio Comunità di Lesignola",
+    place: "Laboratorio Lesignola Società Cooperativa Sociale, Canossa (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `Venerdì 24 novembre 2023 l'orchestra ha partecipato ad una visita di scambio presso la [Comunità di Lesignola](https://www.lesignola.org/), in vista del concerto benefico del 16 dicembre al cinema teatro Metropolis di Bibbiano.
+    La comunità di Lesignola promuove la partecipazione dei minori e in particolare di adolescenti una cultura di cura, empatia e congruenza ispirata a una conoscenza della relazione con gli animali (ad esempio, la Pet Therapy) 
+    e la natura con il fine di sviluppare un più alto grado di consapevolezza sociale e emozionale, il tutto immersi nelle colline matildiche a Canossa.
+    Gli orchestrali hanno mostrato i propri strumenti agli ospiti di Lesignola e si sono esibiti per loro. In cambio, i ragazzi hanno partecipato alle attività laboratoriali della comunità, dagli animali alla cucina.
+    È stata un'esperienza speciale per i nostri ragazzi, carica di valori ed emozioni.
+    Musica, domande, curiosità e tante emozioni, sia quando i ragazzi hanno suonato, che quando hanno cucinato, dissodato il terreno, accarezzato gli animali, vissuto momenti di bella condivisione con i membri della comunità di Lesignola.
+    
+    Una perla da tenere con cura nel cuore!`
+  },
+  {
+    date: "2023-05-21",
+    time: "20:30",
+    type: "",
+    title: "Concerto Metropolis 2023",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `Concerto di primavera.`
+  },
+  {
     date: "2021-09-18",
     time: "20:30",
     type: "Festival",
@@ -194,9 +246,10 @@ const EVENTS = [
     program: "",
     poster: "",
     album: "Festival 2021",
-    text: `
-    Coro CavriCanto
-    Cavriago (Reggio Emilia)
+    text: `Alcuni dettagli sui partecipanti di questa edizione:
+
+     **Coro CavriCanto** – *Cavriago (Reggio Emilia)*
+
     Il coro CavriCanto nasce nel 2018 per il semplice desiderio di dar continuità all’ormai storico progetto corale 
     dell’Istituto Comprensivo “Don Dossetti” di Cavriago, con l’intento di promuovere e sviluppare l’educazione corale 
     dei ragazzi in un percorso più approfondito e che potesse esser destinato anche a chi non fosse allievo dell’Istituto 
@@ -208,9 +261,9 @@ const EVENTS = [
     della fascia oro al Concorso corale “Città di Riccione 2019” per la categoria cori associativi, del premio come “miglior 
     presenza scenica” e premio AERCO al “miglior coro dell’Emilia Romagna”.
 
-    Filarmonica "Città del Tricolore"
-    Reggio Emilia
-    La Filarmonica Città del Tricolore (sito internet) è dal 2006 l’orchestra di fiati di rappresentanza della città di Reggio Emilia, 
+      [Filarmonica "Città del Tricolore"](https://www.filarmonicacittadeltricolore.com/)   -   Reggio Emilia 
+
+    La Filarmonica Città del Tricolore è dal 2006 l’orchestra di fiati di rappresentanza della città di Reggio Emilia, 
     presente nelle cerimonie istituzionali e attiva sul territorio con qualificate proposte culturali.
     Dalla sua fondazione, oltre ai numerosi concerti tenuti nei teatri cittadini, ed in rassegne estive ha partecipato: a 2 concorsi 
     internazionali ottenendo un ottimo punteggio, ad una tournée in Polonia a Lodz e Varsavia e a numerosi festival in diverse regioni 
@@ -221,9 +274,9 @@ const EVENTS = [
     scuola di musica corsi musicali aperti a tutti ed è convenzionata inoltre con l’Istituto Superiore di Studi Musicali di Reggio Emilia 
     “A. Peri”. Dalla sua fondazione ne è direttore il M° Stefano Tincani. Ne è la presidente dal 2019 la Prof.ssa Elena Biasi.
 
-    Iskola Thury György
-    Várpalota (Ungheria)
-    La scuola musicale, da 10 anni facente parte del Liceo Thury György (sito internet), è stata fondata nel 1965, inizialmente con corsi 
+      [Iskola Thury György](https://kerikanizsa.hu/)   -  Várpalota (Ungheria) 
+
+    La scuola musicale, da 10 anni facente parte del Liceo Thury György , è stata fondata nel 1965, inizialmente con corsi 
     di solo 4 strumumenti. Oggi viene data la possibilità di studiare ben 15 strumenti diversi, sotto la guida di docenti professionisti, 
     e gli alunni frequentanti sono quasi trecento. Le  attività della scuola coinvolgono anche i comuni vicini e le scuole elementari, con 
     progetti di preparazione musicale rivolti ai più piccoli. All’interno della scuola si trovano diverse formazioni orchestrali ed ensemble, 
@@ -231,35 +284,182 @@ const EVENTS = [
     triennale la scuola organizza il noto Concorso Internazionale di Violoncello Poppoer Dávid, dove partecipano musicisti provenienti da 
     tutto il mondo, dalla Cina all’Australia.
     
-    Rainbow Children Ensemble
-    Bucarest (Romania)
-    Il progetto del Rainbow Children Ensemble è iniziato nella primavera del 2018, quando un gruppo di studenti amanti della musica, provenienti dalla scuola media di Arti n.5 di Bucarest e che suonavano in piccole formazioni da camera, hanno pensato che sarebbe stata per loro una buona opportunità riunirsi e formare un gruppo più ampio, permettendo loro di affrontare un repertorio ben più ricco e di avere la possibilità di lavore insieme come una squadra. Nel loro percorso di formazione musicale, i ragazzi sono guidati da tre insegnati entusiaste: Viviana Ionescu, Lorena Topcsov e Mircea Ionescu, che cercano di sviluppare il più possibile il potenziale dei ragazzi e di portare a galla le loro più significative qualità musicali, suonando fianco a fianco con loro e incoraggiandoli a diventare musicisti migliori.
+      **Rainbow Children Ensemble**   -  *Bucarest (Romania)* 
 
-I componenti di questa orchestra giovanile da camera sono studenti dotati, dai 13 ai 17 anni d'età, molto apprezzati come strumentisti e premiati come solisti in concorsi musicali nazionali e internazionali, anche se non tutti loro intendono portare avanti una carriera musicale come professionisti. Si sono uniti all'ensemble sotto la guida del loro amore per la musica e hanno grande interesse a esplorare differenti generi, come le colonne sonore per i film, i musical, il jazz, il pop sinfonico, un'opportunità non scontata quando studi musica classica da principiante. Suonare assieme permette anche di conoscere se stessi e gli altri meglio, rendendoti più empatico nei confronti dei tuoi simili ed aiutandoti a creare legami e relazioni d'amicizia altrimenti impossibili quando provi ogni giorno, da solo, il tuo strumento musicale. Con la loro mente aperta e dinamica, i musicisti del Rainbow Children Ensemble sono assai creativi ed efficaci quando si esprimono attraverso la musica, riempendo di colori la loro performance e condividendo con il pubblico la loro fondata fiducia in se stessi.
-
- 
-
-Kreismusikschule
-Weilburg (Germania) 
-
-La Kreismusikschule (sito internet) di Weilburg, nata nel 1982, vanta una lunga tradizione musicale che coinvolge bambini e ragazzi di varie fasce d'età. La scuola, sotto la direzione del m.stro Martin Krähe, ha dato vita a ben 8 tra ensembles e orchestre, nonché a svariati gruppi di esecuzione cameristica, per un totale di 27 diversi strumenti musicali. Ogni anno gli studenti si esibiscono in circa 80 concerti di differente entità.
-
- 
-
-Tadeusz Szeligowski 1st Level Music School
-Poznań (Polonia)
-
-L’offerta formativa della scuola è incentrata sull’insegnamento della musica, e viene frequentata da bambini dai 7 ai 15 anni. Il compito primario è insegnare musica classica, ma si cerca anche di avvicinare i bambini al mondo della musica improvvisata. La jazz band è stata fondata su iniziativa dell’insegnante e il clarinettista Marcin Piekut. Da settembre 2019 c’è un nuovo team composto da studenti dagli 8 ai 14 anni. Il gruppo esegue brani del repertorio di smooth jazz, funky, blues e musica d’autore del fondatore della formazione. La band comprende un clarinetto, 2 trombe, 2 violini, un flauto traverso, 3 pianisti (incluso sintetizzatore), basso elettrico, 2 batteristi (strumenti a percussione e una batteria).
-
- 
-
-Conservatorio Profesional de Música "Francisco Guerrero"
-Siviglia (Spagna)
-
-Sono passati più di 30 anni dalla nascita del Conservatorio Elementare di Musica di Nervión, che oggi è diventato il centro di riferimento della provincia di Siviglia, chiamato Conservatorio Professionale di Musica “Francisco Guerrero” (sito internet). Negli anni ’80 a Siviglia esisteva solo il Conservatorio Superiore, sovraffollato dalla crescente domanda di educazione e formazione musicale di qualità. Per questo motivo, nel settembre 1988 il Ministero della Pubblica Istruzione ha creato i primi quattro Conservatori di musica elementare a Siviglia: “La Palmera”, “Macarena”, “Triana” e “Nervión”. Le previsioni iniziali di 150 studenti sono state immediatamente superate dalla realtà, poiché le 300 iscrizioni sono state presto superate. In ogni corso è stato aumentato il numero delle specialità: “Violino”, “Pianoforte”, “Chitarra”, “Clarinetto”, “Percussioni”, “Sassofono” e “Violoncello”. Nascono così l’orchestra e il coro del conservatorio, grazie alla collaborazione e al lavoro extra di diversi docenti: dal 1992, anno dell’Esposizione Universale, gli studenti sono già più di 800. Nel 1996 è stata inserita la specialità di “Viola”, e due anni dopo “Oboe” e “Corno”. Nel 1999 sono state incorporate “Fagotto” e “Contrabasso”, seguite dalla “Tromba” nel 2001 e dal “Trombone”, fino al 2018, anno in cui è stata introdotta la specialità “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare il prestigioso riconoscimento che è stato assegnato al conservatorio nel 2002: Primo Premio Nazionale per le Migliori Pratiche Educative nella modalità di Istruzione Secondaria. Il conservatorio è stato il primo ad ottenere questo riconoscimento.
+    Il progetto del Rainbow Children Ensemble è iniziato nella primavera del 2018, quando un gruppo di studenti amanti della musica, 
+    provenienti dalla scuola media di Arti n.5 di Bucarest e che suonavano in piccole formazioni da camera, hanno pensato che sarebbe 
+    stata per loro una buona opportunità riunirsi e formare un gruppo più ampio, permettendo loro di affrontare un repertorio ben più 
+    ricco e di avere la possibilità di lavore insieme come una squadra. Nel loro percorso di formazione musicale, i ragazzi sono guidati 
+    da tre insegnati entusiaste: Viviana Ionescu, Lorena Topcsov e Mircea Ionescu, che cercano di sviluppare il più possibile il potenziale 
+    dei ragazzi e di portare a galla le loro più significative qualità musicali, suonando fianco a fianco con loro e incoraggiandoli a diventare
+    musicisti migliori. I componenti di questa orchestra giovanile da camera sono studenti dotati, dai 13 ai 17 anni d'età, molto apprezzati come strumentisti e premiati 
+    come solisti in concorsi musicali nazionali e internazionali, anche se non tutti loro intendono portare avanti una carriera musicale come professionisti. 
+    Si sono uniti all'ensemble sotto la guida del loro amore per la musica e hanno grande interesse a esplorare differenti generi, come le colonne sonore per 
+    i film, i musical, il jazz, il pop sinfonico, un'opportunità non scontata quando studi musica classica da principiante. Suonare assieme permette anche di 
+    conoscere se stessi e gli altri meglio, rendendoti più empatico nei confronti dei tuoi simili ed aiutandoti a creare legami e relazioni d'amicizia altrimenti 
+    impossibili quando provi ogni giorno, da solo, il tuo strumento musicale. Con la loro mente aperta e dinamica, i musicisti del Rainbow Children Ensemble sono 
+    assai creativi ed efficaci quando si esprimono attraverso la musica, riempendo di colori la loro performance e condividendo con il pubblico la loro fondata 
+    fiducia in se stessi.
+    
+      [Kreismusikschule](https://kreismusikschule-oberlahn.de/)   -  Weilburg (Germania)  
+    
+    La Kreismusikschule di Weilburg, nata nel 1982, vanta una lunga tradizione musicale che coinvolge bambini e ragazzi di varie fasce d'età.
+    La scuola, sotto la direzione del m.stro Martin Krähe, ha dato vita a ben 8 tra ensembles e orchestre, nonché a svariati gruppi di esecuzione cameristica, 
+    per un totale di 27 diversi strumenti musicali. Ogni anno gli studenti si esibiscono in circa 80 concerti di differente entità.
+    
+    **Tadeusz Szeligowski 1st Level Music School** - *Poznań (Polonia)*
+    
+    L’offerta formativa della scuola è incentrata sull’insegnamento della musica, e viene frequentata da bambini dai 7 ai 15 anni. Il compito primario è insegnare 
+    musica classica, ma si cerca anche di avvicinare i bambini al mondo della musica improvvisata. La jazz band è stata fondata su iniziativa dell’insegnante e il 
+    clarinettista Marcin Piekut. Da settembre 2019 c’è un nuovo team composto da studenti dagli 8 ai 14 anni. Il gruppo esegue brani del repertorio di smooth jazz, 
+    funky, blues e musica d’autore del fondatore della formazione. La band comprende un clarinetto, 2 trombe, 2 violini, un flauto traverso, 3 pianisti (incluso sintetizzatore), 
+    basso elettrico, 2 batteristi (strumenti a percussione e una batteria).
+    
+      [Conservatorio Profesional de Música "Francisco Guerrero"](https://conservatoriofranciscoguerrero.es/) -  Siviglia (Spagna) 
+    
+    Sono passati più di 30 anni dalla nascita del Conservatorio Elementare di Musica di Nervión, che oggi è diventato il centro di riferimento della provincia di Siviglia, 
+    chiamato Conservatorio Professionale di Musica “Francisco Guerrero”. Negli anni ’80 a Siviglia esisteva solo il Conservatorio Superiore, sovraffollato 
+    dalla crescente domanda di educazione e formazione musicale di qualità. Per questo motivo, nel settembre 1988 il Ministero della Pubblica Istruzione ha creato i primi 
+    quattro Conservatori di musica elementare a Siviglia: “La Palmera”, “Macarena”, “Triana” e “Nervión”. Le previsioni iniziali di 150 studenti sono state immediatamente 
+    superate dalla realtà, poiché le 300 iscrizioni sono state presto superate. In ogni corso è stato aumentato il numero delle specialità: “Violino”, “Pianoforte”, “Chitarra”, 
+    “Clarinetto”, “Percussioni”, “Sassofono” e “Violoncello”. Nascono così l’orchestra e il coro del conservatorio, grazie alla collaborazione e al lavoro extra di diversi docenti: 
+    dal 1992, anno dell’Esposizione Universale, gli studenti sono già più di 800. Nel 1996 è stata inserita la specialità di “Viola”, e due anni dopo “Oboe” e “Corno”. 
+    Nel 1999 sono state incorporate “Fagotto” e “Contrabasso”, seguite dalla “Tromba” nel 2001 e dal “Trombone”, fino al 2018, anno in cui è stata introdotta la specialità 
+    “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare il prestigioso riconoscimento che è stato assegnato al conservatorio nel 2002: Primo Premio Nazionale 
+    per le Migliori Pratiche Educative nella modalità di Istruzione Secondaria. Il conservatorio è stato il primo ad ottenere questo riconoscimento.
     `
   },
 
+
+  {
+    date:    "2015-09-06",
+    time:    "",
+    title:   "Momento Musicale",
+    place:   "Chiesa di Sant'Antonino Martire, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Momento musicale a cura dell'Orchestra Giovanile di Quattro Castella in occasione della sagra di Sant'Antonino. `
+  },
+  {
+    date:    "2015-06-05",
+    time:    "",
+    title:   "Concerto: La Tregua di Natale",
+    place:   "Chiesa dell'Annunciazione, Montecavolo (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto dell'Orchestra Giovanile e del Coro dell'Orchestra di Quattro Castella: "La Tregua di Natale", in occasione della commemorazione dei caduti della Prima Guerra Mondiale. 
+
+  M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani
+
+  M.stro concertatore Coro: Lavinia Guillari`
+  },
+  {
+    date:    "2015-05-22",
+    time:    "21:00",
+    title:   "Concerto di Natale Quattro Castella 2014",
+    place:   "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    text: `  Concerto dell'Orchestra Giovanile e del Coro dell'Orchestra di Quattro Castella.
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani;
+    
+    M.stro concertatore Coro: Lavinia Guillari`
+  },
+  {
+    date:    "2015-04-25",
+    time:    "",
+    title:   "Concerto Liberi... di Esprimersi ...",
+    place:   "Chiesa di Sant'Antonino - Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `  Concerto dell'Orchestra Giovanile e del Coro del'Orchestra di Quattro Castella: "Liberi... di esprimersi..." 
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani; 
+    
+    M.stro concertatore Coro: Lavinia Guillari`
+  },
+  {
+    date:    "2014-12-21",
+    time:    "",
+    title:   "Concerto di Natale Quattro Castella 2014",
+    place:   "Chiesa di Sant'Antonino - Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `  Esibizione dell'Orchestra e del Coro dell'Orchestra Giovanile di Quattro Castella nel "Concerto di Natale": "Melodie tra il jazz d'autore e i canti gospel tradizionali" 
+    
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani;
+    
+    M.stro concertatore Coro: Lavinia Guillari`
+  },
+  {
+    date:    "2014-12-20",
+    time:    "",
+    title:   "Concerto di Natale 2014",
+    place:   "Chiesa di Santa Maria Assunta - Puianello (RE)",
+    program: "",
+    poster: "",
+    text: `  Esibizione dell'Orchestra e del Coro dell'Orchestra Giovanile di Quattro Castella nel "Concerto di Natale": "Melodie tra il jazz d'autore e i canti gospel tradizionali" 
+    
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani;
+    
+    M.stro concertatore Coro: Lavinia Guillari`
+  },
+    {
+    date:    "2014-06-14",
+    time:    "",
+    title:   "Concerto d'Estate 2014",
+    place:   "Parrocchia dell'annunciazione, Montecavolo (RE)",
+    program: "",
+    poster: "",
+    text: `Esibizione dell'Orchestra nel "Concerto d'Estate" diretta dai M.ti concertatori Lavinia Guillari e Anna Vezzani.`
+  },
+  {
+    date:    "2014-05",
+    time:    "",
+    title:   "Spettacolo: Decameron",
+    place:   "Teatro della Rocca, Novellara (RE)",
+    program: "",
+    poster: "",
+    text: `Partecipazione allo spettacolo teatrale della "Bottega delle Note", il "Decameron". Regia di Domenico Ammendola, direzione orchestrale del maestro Luigi Pagliarini.`
+  },
+  {
+    date:    "2014-04",
+    time:    "",
+    title:   "Decennale Centro Famiglie",
+    place:   "Boschi di Puianello (RE)",
+    program: "",
+    poster: "",
+    text: `Partecipazione alla festa per il decennale del "Centro per le Famiglie".`
+  },
+  {
+    date:    "2014-03-29",
+    time:    "",
+    title:   "Concerto di Primavera 2014",
+    place:   "Chiesa di S. Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Esibizione dell'Orchestra nel "Concerto di Primavera" diretta dai M.ti concertatori Lavinia Guillari e Anna Vezzani.`
+  },
+  {
+    date:    "2013-05",
+    time:    "",
+    title:   "Spettacolo: Sister Act",
+    place:   "Teatro della Rocca, Novellara (RE)",
+    program: "",
+    poster: "",
+    text: `Partecipazione allo spettacolo teatrale "Sister Act", regia di Domenico Ammendola, arrangiamenti e direzione d'orchestra del maestro Luigi Pagliarini.`
+  },
+  {
+    date:    "2013-05-11",
+    time:    "",
+    title:   "Spettacolo: Peer Gynt",
+    place:   "Teatro Ariosto, Reggio Emilia (RE)",
+    program: "",
+    poster: "",
+    text: `Partecipazione allo spettacolo teatrale "Peer Gynt", regia di Stefano Cenci, in collaborazione con: l'OSMIM (Orchestra delle Scuole Medie ad Indirizzo Musicale), 
+    allievi di strumento ad arco della scuola di musica di Fiesole e il coro del liceo "Moro" e della scuola media "Da Vinci". Arrangiamenti e direzione d'orchestra del maestro Luigi Pagliarini.`
+  },
   {
     date: "2012-12",
     time: "",
@@ -269,7 +469,21 @@ Sono passati più di 30 anni dalla nascita del Conservatorio Elementare di Music
     program: "",
     poster: "",
     album: "",
+    text: `Partecipazione al concerto di Natale con il coro "Estense" di Montecchio Emilia e il coro "Amici di Reggio Children" diretti dal maestro Luigi Pagliarini.
+    Si è svolto anche presso: Chiesa Nuova di Montecchio Emilia e Chiesa di S. Anselmo di Reggio Emilia.`,
   },
+  {
+    date: "2012-10",
+    time: "",
+    type: "",
+    title: "Spettacolo: Del Bene, Del Male",
+    place: "Teatro Storchi, Modena (MO)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `L'Orchestra, diretta dal maestro Luigi Pagliarini, ha partecipato allo spettacolo teatrale "Del Bene, Del Male", regia di Stefano Cenci.
+    L'esibizione è stata realizzata con l'intervento della componente strumentale e corale.`
+  }
 ];
 
 
@@ -416,12 +630,29 @@ const CONDUCTORS = [
     name:    "Saverio Settembrino",
     role:    "Direttore",
     photo:   "",
-    years:   "2012–2022",
+    years:   "2014–2022",
     summary: "Due righe su che cosa ha fatto con l’orchestra.",
     text:    `Saverio Settembrino nasce a Squillace (Cz) nel 1979. Si diploma al Conservatorio di Musica “A. Boito”, sotto la guida della 
     Prof.ssa Maria Luisa Franco, con il massimo dei voti. Successivamente si abilita all’insegnamento frequentando il biennio di didattica 
     musicale a Modena e il biennio di didattica musicale a Parma. Ha partecipato a diversi corsi di perfezionamento, tra cui quelli tenuti 
     dal M° R. Cappello (pianoforte), dal M° M. Matarrese (pianoforte), dal M° M. Werba (musica da film) e dal M° L. Wilsor (musica vocale americana). `,
+    past:    true,
+  },
+  {
+    name:    "Lavinia Guillari",
+    role:    "Maestro",
+    photo:   "",
+    summary: "Breve biografia del maestro.",
+    text: ``,
+    past : true,
+  },
+  {
+    name:    "Luigi Pagliarini",
+    role:    "Direttore",
+    photo:   "",
+    years:   "2012–2014",
+    summary: "Due righe su che cosa ha fatto con l’orchestra.",
+    text:    ``,
     past:    true,
   },
 ];

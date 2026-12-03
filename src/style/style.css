@@ -924,9 +924,24 @@ h3 {
   color: var(--muted);
 }
 
-.event .event-text {
+.event .event-story {
   grid-column: 1;
+}
+
+.event .event-text {
   margin-bottom: 0;
+}
+
+/* Racconto lungo, tagliato: l'ultima riga sfuma (vedi "Leggi di più" in site.js) */
+.event-text.is-collapsed {
+  max-height: var(--preview-height, 25rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+}
+
+.read-more {
+  margin-top: 1.5rem;
 }
 
 .event-text p:last-child {
