@@ -192,23 +192,6 @@ const EVENTS = [
     text: `Evento organizzato da Avis Bibbiano.`,
   }, 
   {
-    date: "2023-07-15",
-    time: "",
-    type: "Trasferta",
-    title: "Trasferta a Weilburg",
-    place: "Weilburg, Germania",
-    program: "",
-    poster: "",
-    album: "Weilburg 2023",
-    text: `
-      ESEMPIO – qui va il racconto della trasferta: il viaggio, i
-      concerti, le persone incontrate.
-
-      Le foto qui sotto arrivano dall'album "Weilburg 2023" della
-      galleria: non serve elencarle di nuovo.
-    `,
-  },
-  {
     date: "2023-11-24",
     time: "",
     type: "Trasferta",
@@ -227,6 +210,78 @@ const EVENTS = [
     Una perla da tenere con cura nel cuore!`
   },
   {
+    date: "2022-06-03",
+    time: "19:30",
+    type: "Festival",
+    title: "Festival delle Orchestre Giovanili 2022",
+    place: "Piazza Dante, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `I partecipanti a questa edizione:
+    
+    [Orchestra Risonanze](https://scuolamusicarisonanze.it/) - Albinea, Reggio Emilia
+
+    La Scuola di Musica Risonanze è gestita dall’omonima cooperativa sociale, appositamente nata nel 2019 per iniziativa del Centro didattico Musicale 
+    e Teatrale S. Marco di Villa Canali e della scuola di musica Luca Lotti di Albinea. In tal modo si è inteso dare stabilità e forma giuridica alle 
+    attività in precedenza già svolte (rispettivamente da 25 e da 15 anni) dalle due scuole di musica presenti nei territori confinanti. Le due realtà 
+    sono accomunate dallo stesso progetto: portare ai bambini e ai ragazzi la musica, fare del progetto musicale una parte importante della socialità.
+    Il target di riferimento si allarga anche agli adulti e alla fascia prescolare perché, dopo poco, tutti vogliono essere coinvolti in questo percorso. 
+    La scuola si caratterizza per una proposta didattica fondata sul lavoro d’insieme sia vocale che strumentale.  Lo stesso insegnamento individuale 
+    asseconda questo principio educativo all’ascolto, alla relazione, alla collaborazione, rendendo a tutti accessibile e praticabile il linguaggio musicale. 
+    Attualmente gli allievi frequentanti sono residenti a Canali, Reggio Emilia, Albinea, e da altri comuni della provincia. Scuola di Musica Risonanze 
+    si avvale di 11 collaboratori. 
+    
+    [Philippinum Orchestra](https://www.philippinum-weilburg.de/ags/das-philippinum-orchester) - Weilburg (Germania) 
+
+    Dalla sua fondazione nel 2004, la Philippinum Orchestra è diventata un ensemble numeroso che può essere ascoltato in molte esibizioni. 
+    L'orchestra organizza eventi scolastici insieme a cori e agli ensemble vocali, ma può essere ascoltato anche al di fuori dell'ambiente scolastico, 
+    ad esempio all'Central Hessian Cultural Summer 2007, durante la partecipazione alla fase preliminare del 1° Hessian School Orchestra Competition 2011 
+    a Francoforte o alle cerimonie d'onore per i meritevoli concittadini con il Primo Ministro nel 2012. Probabilmente il più grande successo della 
+    Philippinum Orchestra è stato un secondo premio nella finale del 2° concorso per orchestra della scuola dell'Assia nel maggio 2013.
+    Mentre la direzione generale della Philippinum Orchestra spetta a Martin Weinbrenner, la musicista d'orchestra Friederike Kremers, 
+    come insegnante presso la Weilburg Music School, è responsabile del lavoro con gli archi. Questa collaborazione tra la scuola e 
+    la scuola di musica, iniziata con la fondazione dell'orchestra, si è rivelata straordinariamente efficace, consentendo lo svolgimento 
+    di prove settimanali per fiati e archi. Invece l'intera formazione di solito prova il progetto in determinati sabati.
+    
+    Quando si selezionano i brani, si mira a una miscela di opere efficaci e accattivanti (spesso musica da film, ad esempio Pirati dei Caraibi o 
+    Star Trek) e classici della letteratura orchestrale europea (movimenti sinfonici di Mendelssohn, Brahms, Dvorak, ecc.).
+
+    **Lepido Youth Orchestra** - *Reggio Emilia*
+
+    A partire dall’anno scolastico 2003-2004 l’Istituto Comprensivo “M.E.Lepido” ha attivato i percorsi  ad indirizzo musicale e rimane a tutt’oggi 
+    l’unica scuola ad offrire questo ampliamento del curricolo scolastico nell’intero Comune di Reggio Emilia.
+    Si tratta di uno strumento didattico importantissimo che permette all’alunno di vivere l’esperienza pratica di suonare uno strumento musicale e 
+    di condividere con i compagni l’attività della musica d’insieme, due momenti di straordinaria crescita emotiva e culturale.
+    Grazie ad un lungo percorso di crescita, sono state gradualmente attivate sempre più proficue relazioni con enti, associazioni e scuole presenti 
+    sul territorio. Si è passati quindi dalla programmazione al nostro interno di semplici saggi di classe e concerti, alla realizzazione e alla 
+    partecipazione ad eventi prestigiosi. Tra questi ne vogliamo ricordare alcuni:
+    
+    Concorso Nazionale “Scuole in Musica” Verona 2017 – Primo posto assoluto della Lepido Youth Orchestra OSMIM Opera, orchestra nata nel 2012 e 
+    costituita dagli allievi delle quattro scuole media con percorsi ad indirizzo musicale della provincia di Reggio Emilia che, grazie al sostegno 
+    della Fondazione di I TEATRI, ha realizzato 8 opere che sono andate in scena presso i teatri VALLI ed ARIOSTO.
+    Giovani Promesse per il MIRE, A scuola di prevenzione: eventi realizzati in collaborazione con l’arcispedale Santa Maria Nuova e l’Ass. CuraRE onlus di Reggio Emilia.
+
+`
+  },
+  {
+    date: "2023-05-01",
+    time: "",
+    type: "Trasferta",
+    title: "Weilburg 2023",
+    place: "Weilburg, Germania",
+    program: "",
+    poster: "",
+    album: "Weilburg 2023",
+    text: `
+      L’Orchestra di Quattro Castella, accompagnata dai Maestri Davide Castellari e Anna Vezzani, hanno partecipato ad un progetto di scambio musicale con la [Kreismusikschule](http://kreismusikschule-oberlahn.de/) di Weilburg, Germania.
+      Oltre alla splendida visita del castello di Weilburg e dei suoi giardini, le attività per i ragazzi italiani e tedeschi prevedevano una giornata all'insegna della musica: i giovani musicisti hanno provato insieme per la prima 
+      volta due brani, eseguiti in concerto dalle due orchestre davanti alle famiglie il giorno stesso. In seguito l'esibizione dell'Orchestra Giovanile ha incantato il pubblico tedesco, con un programma di colonne sonore, brani jazz e pop. 
+      In questi giorni i ragazzi hanno goduto dell'ospitalità delle famiglie dei musicisti tedeschi, i quali a loro volta verranno accolti in Italia in occasione del Festival Europeo 2023.
+      L'Associazione coglie l'occasione per ringraziare Fabiano  Metraglia, Guido Buratti e i Maestri Fabio Casamatti, Donatella Romei e Augusto Trolli per aver accompagnato e sostenuto i ragazzi dell'orchestra in questo viaggio.
+      `,
+  },
+  {
     date: "2023-05-21",
     time: "20:30",
     type: "",
@@ -237,6 +292,92 @@ const EVENTS = [
     album: "",
     text: `Concerto di primavera.`
   },
+
+    {
+    date: "2022-09-25",
+    time: "",
+    type: "",
+    title: "Evento: Cartoline da...Rivalta 2022",
+    place: "Parco Le Ginestre, Rivalta, Reggio Emilia",
+    program: "",
+    poster: "",
+    album: "",
+    text: `Partecipazione dell'Orchestra Giovanile di Quattro Castella, diretta dal M.stro Davide Castellari, 
+    e dell'Ensemble Jazz 49, diretto dal M.stro Andrea Corradi, all'evento Cartoline da... Rivalta organizzato dall'[Associazione PICNIC!](http://picnicfestival.blogspot.com/p/associazione-picnic.html).`
+  },
+   {
+    date: "2022-06-04",
+    time: "20:30",
+    type: "Festival",
+    title: "Festival Europeo delle Orchestre Giovanili 2022",
+    place: "Piazza Dante, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `Alcuni dei partecipanti a questa edizione:
+    
+    **I Fiatoni** - *Parma*
+
+  Nel 2016 la scuola di musica Arti & Suoni di Parma, su impulso del proprio direttore Roberto Ughetti, aderisce ad un bando della Regione 
+  Emilia Romagna finalizzato alla creazione ed al sostegno di orchestre giovanili. Da questo progetto, germogliato in forma di laboratorio di 
+  musica di insieme, nascono “I Fiatoni”, orchestra giovanile per strumenti a fiato.
+  Con un organico ormai consolidato di oltre 40 giovani strumentisti di età compresa tra gli otto ed i quindici anni, la formazione è diretta 
+  fin dai suoi esordi dal maestro Michele Grassani, coadiuvato per la didattica individuale dai maestri Giuseppe Errico, Riccardo Gatti e Sara Musini.
+  Impegnati da sempre in numerosi eventi a livello cittadino e provinciale, i Fiatoni hanno avviato una proficua collaborazione con il corpo bandistico 
+  cittadino “Giuseppe Verdi”, del quale sono a buon titolo ritenuti il vivaio ufficiale. Dal 2017 aprono i concerti che la banda Verdi offre tradizionalmente 
+  alla città in occasione del Primo Maggio e delle Festività Natalizie. Nel 2018, a Udine, partecipano al concorso internazionale per bande giovanili “MusiCup”. 
+  Il secondo posto assoluto nella categoria di riferimento, il premio come formazione più giovane, e il riconoscimento a Michele Grassani come migliore 
+  direttore della rassegna coronano l’alta qualità del percorso musicale intrapreso soltanto due anni prima.
+  Nel 2019 suonano a “Giovani in concorso”, rassegna per bande giovanili organizzata dal comune di Costavolpino, nel bergamasco. 
+  Nel settembre dello stesso anno arricchiscono la loro esperienza musicale sotto la guida dei maestri Lorenzo Pusceddu e Andrea Saba, 
+  ospiti dello stage settimanale che la scuola di musica organizza tutti gli anni in diverse località dell’appennino parmense.
+  Il loro motto è SEMPRE FESTOSI, un modo di essere e di proporsi al pubblico per vivere la musica emozionandosi e divertendosi.
+
+  [Kreismusikschule](https://kreismusikschule-oberlahn.de/) - Weilburg (Germania) 
+  
+  La Kreismusikschule  di Weilburg, nata nel 1982, vanta una lunga tradizione musicale che coinvolge bambini e ragazzi di varie fasce d'età. 
+  La scuola, sotto la direzione del m.stro Martin Krähe, ha dato vita a ben 8 tra ensembles e orchestre, nonché a svariati gruppi di esecuzione cameristica, 
+  per un totale di 27 diversi strumenti musicali. Ogni anno gli studenti si esibiscono in circa 80 concerti di differente entità.
+
+  [Conservatorio Profesional de Música "Francisco Guerrero"](https://conservatoriofranciscoguerrero.es/) - Siviglia (Spagna)
+
+  Sono passati più di 30 anni dalla nascita del Conservatorio Elementare di Musica di Nervión, che oggi è diventato il centro di riferimento della provincia di Siviglia, 
+  chiamato Conservatorio Professionale di Musica “Francisco Guerrero” (sito internet). Negli anni ’80 a Siviglia esisteva solo il Conservatorio Superiore, 
+  sovraffollato dalla crescente domanda di educazione e formazione musicale di qualità. Per questo motivo, nel settembre 1988 il Ministero della Pubblica 
+  Istruzione ha creato i primi quattro Conservatori di musica elementare a Siviglia: “La Palmera”, “Macarena”, “Triana” e “Nervión”. Le previsioni iniziali 
+  di 150 studenti sono state immediatamente superate dalla realtà, poiché le 300 iscrizioni sono state presto superate. In ogni corso è stato aumentato il 
+  numero delle specialità: “Violino”, “Pianoforte”, “Chitarra”, “Clarinetto”, “Percussioni”, “Sassofono” e “Violoncello”. Nascono così l’orchestra e il coro 
+  del conservatorio, grazie alla collaborazione e al lavoro extra di diversi docenti: dal 1992, anno dell’Esposizione Universale, gli studenti sono già più di 800. 
+  Nel 1996 è stata inserita la specialità di “Viola”, e due anni dopo “Oboe” e “Corno”. Nel 1999 sono state incorporate “Fagotto” e “Contrabasso”, seguite dalla 
+  “Tromba” nel 2001 e dal “Trombone”, fino al 2018, anno in cui è stata introdotta la specialità “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare 
+  il prestigioso riconoscimento che è stato assegnato al conservatorio nel 2002: Primo Premio Nazionale per le Migliori Pratiche Educative nella modalità di Istruzione 
+  Secondaria. Il conservatorio è stato il primo ad ottenere questo riconoscimento.
+
+`
+  },
+{
+    date: "2022-05-14",
+    time: "",
+    type: "",
+    title: "Concerto di Primavera Cavriago 2022",
+    place: "Cinema-Teatro Novecento, Cavriago (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `Concerto dell'Orchestra Giovanile di Quattro Castella, diretta dal M.stro Davide Castellari, e dell'Ensemble Jazz 49, diretto dal M.stro Andrea Corradi.`
+  },
+  {
+    date: "2022-04-30",
+    time: "",
+    type: "",
+    title: "Concerto di Primavera Quattro Castella 2022",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    album: "",
+    text: `Concerto dell'Orchestra Giovanile di Quattro Castella, diretta dal M.stro Davide Castellari, e dell'Ensemble Jazz 49, diretto dal M.stro Andrea Corradi.`
+  },
+
   {
     date: "2021-09-18",
     time: "20:30",
@@ -328,7 +469,239 @@ const EVENTS = [
     “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare il prestigioso riconoscimento che è stato assegnato al conservatorio nel 2002: Primo Premio Nazionale 
     per le Migliori Pratiche Educative nella modalità di Istruzione Secondaria. Il conservatorio è stato il primo ad ottenere questo riconoscimento.
     `
-  },  
+  },
+ {
+    date: "2021-06-25",
+    time: "",
+    title: "Concerto: Ripartiamo da qui 2021",
+    type: "",
+    place: "Cinema-Teatro Novecento, Cavriago (RE)",
+    program: "",
+    poster: "",
+    text: `Primo concerto dell'Orchestra Giovanile di Quattro Castella dopo la sospensione delle attività dovuta alla pandemia di Covid-19.`
+  },
+    {
+  date: "2019-12-22",
+  time: "",
+  title: "Concerto GRADE Onlus Natale 2019",
+  place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+  text: `Concerto di Natale dell'Orchestra Giovanile di Quattro Castella, a favore di GRADE Onlus`
+},
+    {
+    date: "2019-12-14",
+    time: "",
+    title: "Concerto di Natale 2019",
+    type: "",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto di Natale dell'Orchestra Giovanile di Quattro Castella.`
+  },
+    {
+  date: "2019-06-07",
+  time: "",
+  title: "Concerto Vasca di Corbelli 2019",
+  place: "Centro Sociale Vasca di Corbelli (Reggio Emilia)",
+    program: "",
+    poster: "",
+  text: `Concerto degli Ensemble Jazz e di Saxofoni, diretti dal M.o Andrea Corradi.`
+},
+  {
+    date: "2019-06-01",
+    time: "",
+    type: "Festival",
+    title: "Festival Europeo delle Orchestre Giovanili 2019",
+    place: "Piazza Dante, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    album: "Festival 2019",
+    text: `A Quattro Castella arriva l’estate… con più di 100 ragazzi provenienti da tutta Europa a dare colore, energia e carica con la loro musica.
+    Animeranno Quattro Castella con suoni e allegria, e saranno un bellissimo esempio di come mondi e culture e pensieri diversi possano condividere la passione per la musica.
+    Saranno giorni pieni di emozioni, dove i ragazzi condivideranno momenti di gioco e di studio, esploreranno insieme il nostro territorio, scambieranno visioni del mondo e modelli di vita in lingue diverse.
+    L’ambizioso obiettivo di “Futuro in Musica”, nome dell’associazione promotrice del Festival che quest’anno arriva alla terza edizione, si concretizza con l’esperienza di vissuti, opportunità, creatività e scambi.
+    La musica è uno strumento, la musica comunica arrivando dritto al cuore e alle emozioni e con il Festival è a disposizione di tutti coloro che vorranno vivere Quattro Castella nello splendore di questi giorni indimenticabili.
+    Ragazzi dai 13 ai 20 anni dalla Germania, dall’Ungheria, dalla Romania, dall’Irlanda e anche dall'Italia si esibiranno al Festival Europeo 2019. L’Orchestra Giovanile di Quattro Castella e la Mikrokosmos Orchestra di Casalgrande ospiteranno gli amici europei, che saranno i nostri compagni di avventura per la terza edizione del Festival.
+
+    “La musica non si vende, si condivide” (Leonard Bernstein)
+    
+    I Gruppi ospiti a questa edizione:
+
+    **Philippinum Orchester** - *Weilburg (Germania)*
+
+    La Philippinum Orchestra è stata fondata nel 2004 come orchestra sinfonica del Gymnasium Philippinum, a Weilburg; insieme ai Cori e agli Ensemble Vocali della 
+    scuola è protagonista del programma musicale di questo ginnasio, il secondo più antico dell’Assia (1543). Nel 2013 si è aggiudicata il 2° premio al Concorso 
+    Nazionale delle Orchestre Scolastiche, promosso dalla Radio dell’Orchestra Sinfonica di Francoforte. L’Orchestra è diretta da Martin Weinbrenner, docente di 
+    musica del Gymnasium Philippinum, coadiuvato nel lavoro d’orchestra da Friederike Kremers (direttrice degli archi presso la Kreismusikschule Oberlahn), 
+    responsabile della sezione d’archi della Philippinum Orchestra, a dimostrazione di una proficua collaborazione tra la scuola pubblica e la scuola di musica. 
+    Il repertorio d’orchestra è vario e comprende celebri colonne sonore, grandi classici della storia della musica, ma anche brani del repertorio sinfonico del 
+    diciannovesimo secolo (Mendelssoh, Brahms, Dvorak...).
+
+    **Rainbow Children Ensemble** - *Bucarest (Romania)*
+
+    Il progetto del Rainbow Children Ensemble è iniziato nella primavera del 2018, quando un gruppo di studenti amanti della musica, provenienti dalla 
+    scuola media di Arti n.5 di Bucarest e che suonavano in piccole formazioni da camera, hanno pensato che sarebbe stata per loro una buona opportunità 
+    riunirsi e formare un gruppo più ampio, permettendo loro di affrontare un repertorio ben più ricco e di avere la possibilità di lavore insieme come 
+    una squadra. Nel loro percorso di formazione musicale, i ragazzi sono guidati da tre insegnati entusiaste: Viviana Ionescu, Lorena Topcsov e Mircea 
+    Ionescu, che cercano di sviluppare il più possibile il potenziale dei ragazzi e di portare a galla le loro più significative qualità musicali, suonando 
+    fianco a fianco con loro e incoraggiandoli a diventare musicisti migliori.
+
+    I componenti di questa orchestra giovanile da camera sono studenti dotati, dai 13 ai 17 anni d'età, molto apprezzati come strumentisti e premiati 
+    come solisti in concorsi musicali nazionali e internazionali, anche se non tutti loro intendono portare avanti una carriera musicale come professionisti.
+     Si sono uniti all'ensemble sotto la guida del loro amore per la musica e hanno grande interesse a esplorare differenti generi, come le colonne sonore per i 
+     film, i musical, il jazz, il pop sinfonico, un'opportunità non scontata quando studi musica classica da principiante. Suonare assieme permette anche di 
+     conoscere se stessi e gli altri meglio, rendendoti più empatico nei confronti dei tuoi simili ed aiutandoti a creare legami e relazioni d'amicizia altrimenti 
+     impossibili quando provi ogni giorno, da solo, il tuo strumento musicale. Con la loro mente aperta e dinamica, i musicisti del Rainbow Children Ensemble 
+     sono assai creativi ed efficaci quando si esprimono attraverso la musica, riempendo di colori la loro performance e condividendo con il pubblico la loro 
+     fondata fiducia in se stessi.
+     
+     **Armagh Pipers Club** - *Armagh (Irlanda del Nord)*
+
+    Il gruppo proviene dalla prestigiosa scuola di musica tradizionale di Armagh, nell’Ulster, all’interno di quella importante istituzione che è l’Armagh 
+    Pipers Club, fondata dal piper John Brian Vallely e dalla violinista Eithne Vallely. Dal 1966, esso promuove lo studio, lo sviluppo e la ricerca della 
+    ricchissima tradizione musicale della terra irlandese, oltre che organizzare il prestigioso William Kennedy Piping Festival, quest'anno alla ventiseiesima 
+    edizione, che, come di consueto, si terrà alla metà del prossimo novembre.
+
+    L’Armagh Pipers Club è un importante centro di cultura e promuove la musica popolare attraverso corsi e seminari che principalmente riguardano le uilleann pipes,
+     il tin whistle, il ballo tradizionale, il canto ed il violino, e che coinvolgono alunni anche giovanissimi, successivamente spesso assunti presso gruppi professionisti. 
+     Questa di Quattro Castella è un’occasione unica, per chi non può trascorrere un weekend lungo ad Armagh per il Festival, di ascoltare musica irlandese e di confrontare 
+     le diverse esperienze delle orchestre improntate sul repertorio classico con questa che invece si dedica a quella tradizionale.
+     
+     **Iskola Thury György** - *Várpalota (Ungheria)*
+
+    La scuola musicale, da 10 anni facente parte del Liceo Thury György, è stata fondata nel 1965, inizialmente con corsi di solo 4 strumumenti. 
+    Oggi vengono insegnati 15 strumenti diversi, con 15 professori e 272 alunni frequentanti. Le sue attività coinvolgono anche i comuni vicini e le scuole elementari, 
+    con progetti di preparazione musicali rivolti ai più piccoli. All'interno della scuola si trovano diverse formazioni orchestrali ed ensemble, prevalentemente costituite da archi, 
+    fiati e chitarre. Ogni anno vengono organizzati diversi incontri musicali a Várpalota, e a cadenza triennale la scuola tiene il Concorso Internazionale di Violoncello Poppoer Dávid, 
+    dove partecipano musicisti da tutto il mondo, dalla Cina all'Australia.
+    
+    **Mikrokosmos Orchestra** - *Casalgrande (Italia)*
+    
+    La Mikrokosmos Orchestra nasce nell’anno scolastico 2011/12 da un progetto dell’Istituto Comprensivo di Casalgrande, in collaborazione con l’Amministrazione comunale, 
+    finalizzato al coinvolgimento di bambini e ragazzi in orario curricolare ed extracurricolare. Dal giugno 2013 entra a far parte del Sistema Orchestre e Cori Giovanili e 
+    Infantili in Italia. Nel settembre 2015 un gruppo di genitori ha dato vita all’Associazione Mikrokosmos, che, in sinergia con l’Istituto Comprensivo e l’Amministrazione 
+    comunale di Casalgrande, gestisce le attività. La Mikrokosmos Orchestra dal 2013 ha presentato diversi spettacoli e concerti tra cui Flauto magico di Mozart, le suite Musica 
+    sull’acqua e Musica per i reali fuochi d’artificio di Händel, le Quattro Stagioni di Vivaldi; nel 2014 ha preso parte a un serata dedicata a Fabrizio De Andrè, 
+    proponendo alcuni brani del cantautore italiano; il 24 aprile 2015 la sezione fiati/percussioni ha eseguito un repertorio di brani tratti dal canzoniere della Resistenza 
+    per il 70° anniversario. Nel gennaio 2017 e 2018 ha partecipato, sempre al De André, alle iniziative per la Giornata della Memoria.
+    Nel 2014 e nel 2015 ha preso parte alla rassegna Orchestrando presso il Teatro Ariosto e il Teatro Valli di Reggio Emilia. Il 7 maggio 2016 ha partecipato 
+    alla manifestazione ‘W il Sistema’ presso il Teatro Comunale di Modena.Nel dicembre 2018 ha eseguito il Concerto di Natale presso il C.O.R.E. di Reggio Emilia 
+    per la rassegna “Donatori di musica”.
+    Negli ultimi anni è si è formata una seconda orchestra composta da ragazzi di età compresa tra gli 11 e i 14 anni, oggi integrata nel gruppo originario.
+    
+    `
+  },
+    {
+    date: "2019-05-13",
+    time: "",
+    title: "Concerto ADMO Bibbiano 2019",
+    type: "",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto a favore dell'Associazione Donatori Midollo Osseo`
+  },
+  {
+    date: "2019-05-19",
+    time: "",
+    title: "Concerto ADMO Sant'Ilario 2019",
+    type: "",
+    place: "Piccolo Teatro, Sant'Ilario (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto a favore dell'Associazione Donatori Midollo Osseo`
+  },
+    {
+  date: "2019-04-14",
+  time: "",
+  title: "Concerto Croce Rossa 2019",
+  place: "Chiesa dell'Annunciazione, Montecavolo (RE)",
+    program: "",
+    poster: "",
+  text: `Concerto dell'Orchestra Giovanile di Quattro Castella, a favore di Croce Rossa Italiana e SAP.`
+},
+  {
+  date: "2019-04-13",
+  time: "",
+  title: "Concerto GRADE Onlus 2019",
+  place: "Chiesa di San Domenico, Reggio Emilia",
+    program: "",
+    poster: "",
+  text: `Concerto dell'Orchestra Giovanile di Quattro Castella, in collaborazione con Mikrokosmos Orchestra di Casalgrande e Società Italiana di Danza, a favore di GRADE Onlus`
+},
+{
+  date: "2019-03-24",
+  time: "",
+  title: "Concerto a Viadana 2019",
+  place: "Scuola Giacomo Mora, Viadana (MN)",
+    program: "",
+    poster: "",
+  text: `Concerto degli Ensemble di Quattro Castella presso la scuola di musica Giacomo Moro di Viadana, nell'ambito della rassegna Incontri in musica.`
+},
+  {
+    date: "2019-01-26",
+    time: "",
+    title: "Concerto Ensemble Binario 49",
+    type: "",
+    place: "Binario 49, Reggio Emilia",
+    program: "",
+    poster: "",
+    text: `Concerto degli Ensemble di Quattro Castella al caffè letterario Binario 49 di Reggio Emilia.`,
+  },
+  {
+    date: "2018-12-15",
+    time: "",
+    title: "Concerto di Natale 2018",
+    type: "",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto di Natale dell'Orchestra Giovanile di Quattro Castella.`
+  },
+  {
+date: "2018-11-18",
+time: "",
+title: "In Memoria dei Caduti 2018",
+type: "",
+place: "Chesa di S. Antonino, Quattro Castella (RE)",
+program: "",
+poster: "",
+text: `Partecipazione dell'Orchestra Giovanile di Quattro Castella all'evento in memoria dei caduti castellesi della Prima guerra mondiale, in collaborazione
+con i lettori volontari della Biblioteca Comunale e della scuola media A. Balletti di Quattro Castella.`,
+
+  },
+  {
+    date: "2018-11-04",
+    time: "",
+    title: "Weilburg 2018",
+    type: "Trasferta",
+    place: "Weilburg, Germania",
+    program: "",
+    poster: "",
+    album: "Weilburg 2018",
+    text:`L’Orchestra di Quattro Castella partecipa ad un progetto di scambio musicale con la [Kreismusikschule](http://kreismusikschule-oberlahn.de/) di Weilburg, esibendosi in concerto assieme ai ragazzi della scuola di musica tedesca.`,
+  },
+   {
+    date: "2018-09-05",
+    time: "",
+    type: "",
+    title: "Concerto Mercatino 2018",
+    place: "Roncolo di Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto dell'Orchestra Giovanile di Quattro Castella in occasione della festa di chiusura del mercatino dell'antiquariato di Roncolo.`,
+  },
+  {
+    date: "2018-09-02",
+    time: "",
+    type: "",
+    title: "Weekend a Busana 2018",
+    place: "Albergo Il Castagno, Busana (RE)",
+    program: "",
+    poster: "",
+    text: `I ragazzi dell’Orchestra Giovanile hanno trascorso un weekend sull’Appennino reggiano per una sessione di prove orchestrali.`,
+  },
   {    
     date: "2018-06-02",
     time: "",
@@ -354,9 +727,9 @@ const EVENTS = [
 
 },
   {
-    date: "2017-05-13",
+    date: "2018-05-13",
     time: "",
-    title: "Concerto ADMO Bibbiano",
+    title: "Concerto ADMO Bibbiano 2018",
     type: "",
     place: "Teatro Metropolis, Bibbiano (RE)",
     program: "",
@@ -364,9 +737,9 @@ const EVENTS = [
     text: `Concerto a favore dell'Associazione Donatori Midollo Osseo`
   },
   {
-    date: "2017-05-05",
+    date: "2018-05-05",
     time: "",
-    title: "Concerto ADMO Rubiera",
+    title: "Concerto ADMO Rubiera 2018",
     type: "",
     place: "Teatro Herberia, Rubiera (RE)",
     program: "",
