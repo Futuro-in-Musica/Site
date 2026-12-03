@@ -329,8 +329,235 @@ const EVENTS = [
     per le Migliori Pratiche Educative nella modalità di Istruzione Secondaria. Il conservatorio è stato il primo ad ottenere questo riconoscimento.
     `
   },
+{    
+    date: "2017-06-02",
+    time: "",
+    type: "Festival",
+    title: "Festival Europeo delle Orchestre Giovanili 2017",
+    place: "Piazza Dante, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    album: "Festival 2017",
+    text: `Musica e non solo. Più di 100 ragazze e ragazzi dai 10 ai 20 anni, provenienti da differenti “angoli” d’Europa, non solo daranno vita 
+    con i loro strumenti musicali agli “angoli” della nostra cittadina, Quattro Castella, non solo riempiranno la piazza di suoni (e allegria)... 
+    ma anche e soprattutto condivideranno momenti di gioco e di studio, esploreranno insieme il nostro territorio, scambieranno visioni del mondo 
+    e modelli di vita in lingue diverse...
 
+    Per pensare a un “Futuro in Musica”, nome dell’associazione che sulla spinta del maestro Saverio Settembrino promuove questo primo European 
+    Festival of Young Musicians, occorre vivere il presente, arricchirlo di possibilità, spunti creativi, scambi artistici.
 
+    Ed è questo che, attraverso la musica, grazie alla musica, con le infinite potenzialità comunicative ed evocative della musica, 
+    desideriamo offrire ai giovani e a tutti quelli che con loro verranno in contatto durante questi 3 giorni.
+
+    Perché, come diceva Leonard Bernstein, “La musica non si vende, si condivide”.
+    `
+
+},
+  {
+    date: "2017-04-29",
+    time: "21:00",
+    title: "Concerto Madonna dell'Uliveto 2017",
+    type: "",
+    place: "Chiesa S. Maria Oliveto, Montericco (Albinea)",
+    program: "",
+    poster: "",
+    text: `Concerto di beneficenza dell'Ensemble Classico e dell'Ensemble di Sassofoni, diretti dal M.stro Andrea Corradi, a favore dell'Hospice "Casa Madonna dell'Uliveto".`
+  },
+  {
+    date: "2017-04-21",
+    time: "",
+    title: "Concerto: W la Liberazione 2017",
+    type: "",
+    place: "Scuola Primaria G. Mameli, Montecavolo (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto dell'Orchestra Giovanile in occasione della festa della Liberazione, in collaborazione con CEPAM.
+
+  M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani`
+  },
+  {
+    date: "2017-04-11",
+    time: "",
+    title: "Serata: Tu vuo' fa' l'americano 2017",
+    type: "",
+    place: "Sala Consiliare, Piazza Dante, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Partecipazione dell'Ensemble Jazz, diretto dal M° A. Corradi, alla serata "Tu vuo' fa' l'americano" della rassegna "Leggere tra le note" organizzata dalla biblioteca "C. Levi" di Quattro Castella.`
+  },
+{
+    date: "2017-03-25",
+    time: "",
+    title: "Concerto di Primavera 2017",
+    type: "",
+    place: "Teatro Matilde di Canossa, Canossa (RE)",
+    program: "",
+    poster: "",
+    text: `"Concerto di Primavera" dell'Orchestra Giovanile, in collaborazione con "Coro & Schola Cantorum Canossa",  nell'ambito della rassegna Cantando la Primavera.
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani.`
+},  
+{
+    date: "2017-03-14",
+    time: "",
+    title: "Serata: Patriottismo e Tortelli 2017",
+    type: "",
+    place: "Biblioteca C. Levi, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `"Partecipazione dell'Ensemble Classico, diretto dal M° A. Corradi, alla serata "Patriottismo e Tortelli" della rassegna "Leggere tra le note".`
+},  
+{
+    date: "2016-12-22",
+    time: "",
+    title: "Concerto di Natale Quattro Castella 2016",
+    type: "",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto di Natale dell'Orchestra e degli ensamble di Quattro Castella organizzati dall'associazione Futuro in Musica, in collaborazione con l'Istituto Comprensivo di Quattro Castella - Vezzano sul Crostolo.
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
+
+    M.stro concertatore Coro: Lavinia Guillari.`
+},{
+    date: "2016-12-18",
+    time: "",
+    title: "Concerto di Natale 2016",
+    type: "",
+    place: "Scuola primaria G. Mameli, Montecavolo (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto di Natale dell'Orchestra e degli ensamble di Quattro Castella organizzati dall'associazione Futuro in Musica, in collaborazione con l'Istituto Comprensivo di Quattro Castella - Vezzano sul Crostolo..
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
+
+    M.stro concertatore Coro: Lavinia Guillari.`
+},
+  {
+    date: "2016-12-11",
+    time: "",
+    title: "",
+    place: "Chiesa di S. Michele Arcangelo, Salvarano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto dell'Ensemble Classico e dell'Ensable di Saxofoni dell'Orchestra Giovanile di Quattro Castella, diretti dal M.stro Andrea Corradi.`
+  },
+{
+  date: "2016-09-12",
+  time: "",
+  title: "Weilburg 2016",
+  type: "Trasferta",
+  place: "Weilburg, Germania",
+  program: "",
+  poster: "",
+  text: `I concerti dell’Orchestra di Quattro Castella si inseriscono in un ampio progetto di gemellaggio con la cittadina tedesca.
+  
+  Una folta delegazione di musicisti e sportivi del Comune matildico è stata ospite nei giorni scorsi di Weilburg, la città tedesca 
+  da anni gemellata con Quattro Castella. La visita del gruppo di sessanta persone – tra accompagnatori, calciatori, tennisti e musicisti 
+  dell’Orchestra giovanile di Quattro Castella – ha coinciso con l’inaugurazione di un complesso sportivo di Weilburg al servizio delle 
+  scuole e associazioni sportive. E non a caso tra i partecipanti della delegazione figurava una squadra giovanile di calcio della 
+  Polisportiva Terre Matildiche, un team tennistico giovanile e i componenti dell’Orchestra giovanile.
+  
+  Lo scopo delle due giornate a Weilburg è stata quella di ampliare ulteriormente le reciproche collaborazioni nei campi sportivo e musicale. 
+  Due settori in cui sia Quattro Castella che Weilburg vantano positive esperienze. Per molti giovani calciatori castellesi è stata un’esperienza 
+  particolarmente interessante, non solo per aver vinto entrambi gli incontri con i pari età di Weilbug, ma per aver avuto la possibilità di 
+  allenarsi per un intero pomeriggio con una “vecchia gloria” locale che in carriera ha militato a lungo in Bundesliga. Non è stata da meno 
+  la prestazione dei giovani tennisti castellesi, che hanno battuto i rappresentanti della scuola tennis di Weilburg. La visita si è poi 
+  conclusa con il concerto che l’Orchestra giovanile, che ha proposto un repertorio basato su colonne sonore di grandi film, di fronte 
+  ad un pubblico attento e preparato in quanto Weilburg vanta una profonda tradizione musicale, ottenendo lusinghieri apprezzamenti. 
+  Ogni anno nel Comune gemellato si svolgono numerosi concerti e da tempo è nata una scuola musicale che coinvolge un migliaio di giovani. 
+  Per questo musica e sport sono le basi su cui si svilupperà la collaborazione tra le due cittadine, a cominciare dall’arrivo, il prossimo 
+  anno, di una delegazione proveniente da Weilburg. 
+
+  Gazzetta di Reggio, giovedì 16 settembre 2016`,
+},
+  {
+    date: "2016-08-04",
+    time: "",
+    title: "Accompagnamento Musicale Bianello 2016",
+    place: "Castello di Bianello, Quattro Castella (RE)",
+    program: "",
+    poster:"",
+    text: `Accompagnamento musicale alle visite guidate serali del Castello, in collaborazione con "Idea Natura".`
+  },
+    {date: "2016-06-04",
+    time: "",
+    title: "Concerto Metropolis 2016",
+    type: "",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto a favore di Grade Onlus. In collaborazione con Gamma Meccanica.
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
+
+    M.stro concertatore Coro: Lavinia Guillari.`},
+  {date: "2016-05-08",
+    time: "",
+    title: "Concerto di Maggio 2016",
+    type: "",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto di Maggio dell'Orchestra Giovanile e del Coro dell'Orchestra di Quattro Castella.
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
+
+    M.stro concertatore Coro: Lavinia Guillari.`},
+{
+    date: "2015-12-22",
+    time: "",
+    title: "Concerto di Natale Quattro Castella 2015",
+    type: "",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto natalizio dell'Orchestra Giovanile e del Coro dell'Orchestra di Quattro Castella.
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
+
+    M.stro concertatore Coro: Lavinia Guillari.`
+},{
+    date: "2015-12-19",
+    time: "",
+    title: "Concerto di Natale Montecavolo 2015",
+    type: "",
+    place: "Chiesa dell'Annunciazione, Montecavolo (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto natalizio dell'Orchestra Giovanile e del Coro dell'Orchestra di Quattro Castella.
+
+    M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
+
+    M.stro concertatore Coro: Lavinia Guillari.`
+},
+  {
+    date: "2015-09-11",
+    time: "",
+    title: "Buzet 2015",
+    type: "Trasferta",
+    place: "Buzet, Croazia",
+    program: "",
+    poster: "",
+    text: `Concerto del Coro e dell’Orchestra Giovanile in occasione del tradizionale evento “Subotina".
+    
+    Bella esperienza per i ragazzi dell’Orchestra Giovanile a Buzet, cittadina istriana gemellata con Quattro Castella, all’annuale Fiera Subotina,
+     tradizionale appuntamento settembrino dedicato alla musica. Nello scorso weekend i giovani musicisti castellesi hanno suonato e cantato in occasione 
+     della fiera, una sorta di rievocazione storica in chiave ottocentesca, in due giornate: sabato concerti, bancarelle e frittata gigante con 2015 uova 
+     e 10 chili di tartufi; domenica la rievocazione storica in costume con bancarelle di prodotti locali e banda. Il gruppo dell’Orchestra Giovanile era 
+     formato da una ventina di allievi ed ex allievi della scuola media Balletti [...] Per i ragazzi era la prima esibizione fuori dai confini nazionali. 
+     Ad accompagnarli, il vicesindaco Tommaso Bertolini, il consigliere comunale Luca Spagni, il presidente e il vicepresidente dell’Associazione Amici d’Europa, 
+     Emilio Bertolini e Giovanni Davalli. Tanti applausi per l’Orchestra Giovanile, che si è esibita in una piazza di Buzet. Presenti anche il sindaco locale 
+     Sinisa Zulic e il governatore dell’Istria, Valter Flego. La “tre giorni” della Subotina è stata anche l’occasione per fare il punto sulle attività di 
+     gemellaggio, che vedranno sempre di più la musica acquisire un ruolo di primo piano. A Buzet la Giovanile ha aperto con una parte di solo coro che 
+     ha portato una ventata di italianità, esordendo con “Quel mazzolin di fiori”, fino a una versione per coro di “Nel blu dipinto di blu”. Altri brani: 
+     Oh happy day, The Lion sleeps tonight, Pata pata e un brano dal musical “Sister Act”. Seconda parte orchestrale con programma molto vario, da Dvřák 
+     ai Pirati dei Caraibi, passando per il Jazz. In luce i due cantanti solisti Timothy Eze e Katherine Danquah, appena licenziati alle medie Balletti, 
+     che hanno intrattenuto il pubblico con brani quali Feeling Good, I feel Good. Le voci straordinarie hanno meritato gli applausi di un pubblico attento e vario.
+
+    Gazzetta di Reggio, giovedì 17 settembre 2015`,
+  },
   {
     date:    "2015-09-06",
     time:    "",
@@ -855,6 +1082,12 @@ const GALLERY = [
     title: "Festival 2019",
     description: "",
     folder: "photos/Festival/festival2019/",
+    cover: "",
+  },
+  {
+    title: "Festival 2017",
+    description: "",
+    folder: "photos/Festival/festival2017/",
     cover: "",
   },
   {
