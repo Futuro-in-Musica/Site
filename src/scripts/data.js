@@ -328,6 +328,119 @@ const EVENTS = [
     “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare il prestigioso riconoscimento che è stato assegnato al conservatorio nel 2002: Primo Premio Nazionale 
     per le Migliori Pratiche Educative nella modalità di Istruzione Secondaria. Il conservatorio è stato il primo ad ottenere questo riconoscimento.
     `
+  },  
+  {    
+    date: "2018-06-02",
+    time: "",
+    type: "Festival",
+    title: "Festival Europeo delle Orchestre Giovanili 2018",
+    place: "Piazza Dante, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    album: "Festival 2018",
+    text: `Musica e non solo. Più di 100 ragazze e ragazzi dai 10 ai 20 anni, provenienti da differenti “angoli” d’Europa, non solo daranno vita 
+    con i loro strumenti musicali agli “angoli” della nostra cittadina, Quattro Castella, non solo riempiranno la piazza di suoni (e allegria)... 
+    ma anche e soprattutto condivideranno momenti di gioco e di studio, esploreranno insieme il nostro territorio, scambieranno visioni del mondo 
+    e modelli di vita in lingue diverse...
+    
+    Per pensare a un “Futuro in Musica”, nome dell’associazione che sulla spinta del maestro Saverio Settembrino promuove questo secondo European 
+    Festival of Young Musicians, occorre vivere il presente, arricchirlo di possibilità, spunti creativi, scambi artistici.
+    
+    Ed è questo che, attraverso la musica, grazie alla musica, con le infinite potenzialità comunicative ed evocative della musica, desideriamo 
+    offrire ai giovani e a tutti quelli che con loro verranno in contatto durante questi 2 giorni.
+    
+    Perché, come diceva Leonard Bernstein, “La musica non si vende, si condivide”.
+    `
+
+},
+  {
+    date: "2017-05-13",
+    time: "",
+    title: "Concerto ADMO Bibbiano",
+    type: "",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto a favore dell'Associazione Donatori Midollo Osseo`
+  },
+  {
+    date: "2017-05-05",
+    time: "",
+    title: "Concerto ADMO Rubiera",
+    type: "",
+    place: "Teatro Herberia, Rubiera (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto a favore dell'Associazione Donatori Midollo Osseo`
+  },
+  {
+  date: "2018-04-22",
+  time: "",
+  title: "Varpalota 2018",
+  type: "Trasferta",
+  place: "Varpalota, Ungheria",
+  program: "",
+  poster: "",
+  text: `I concerti dell’Orchestra di Quattro Castella e degli Ensemble si inseriscono in un ampio progetto di gemellaggio con la cittadina ungherese di Várpalota.
+  
+  È stata un successo la trasferta dell’orchestra giovanile di Quattro Castella a Várpalota, in Ungheria, tra il 19 e il 22 aprile scorso, in occasione dell'annuale 
+  festival “Giorni italiani”, organizzato dalla stessa cittadina ungherese situata a un centinaio di chilometri da Budapest. I giovani musicisti, infatti, sono stati 
+  impegnati nell’arco del fine settimana in due concerti, per i quali sono stati calorosamente applauditi e ringraziati dalle autorità locali.
+
+  [...]
+
+  A Várpalota, in Ungheria, l’orchestra è andata su iniziativa dell’associazione “Futuro in Musica”. La delegazione, che comprendeva i trenta ragazzi dell’orchestra
+   giovanile, ma anche alcuni accompagnatori e volontari dell’associazione gemellaggi “Amici d’Europa”, era composta da 55 persone. A queste si sono aggiunti anche 
+   il sindaco di Quattro Castella, Andrea Tagliavini, l’assessore ai gemellaggi Elena Colli e la dirigente dei servizi culturali del Comune, Federica Cirlini.
+
+  L’orchestra castellese, diretta per l’occasione dai maestri Saverio Settembrino e Anna Vezzani, è stata protagonista di due esibizioni: la prima nel pomeriggio 
+  assieme a un coro e gruppo folk locale; la seconda, per il concerto vero e proprio, davanti a un pubblico entusiasta e accorso a Várpalota per una ricorrenza 
+  molto sentita. Durante il loro soggiorno, i ragazzi e le ragazze di Quattro Castella sono stati ospitati dalle famiglie e dagli ostelli della cittadina.
+
+  «Siamo rimasti colpiti dall’entusiasmo unito alla compostezza del pubblico - spiegano alcuni ragazzi - e siamo contenti di aver animato la festa. Inoltre,
+  abbiamo apprezzato i ringraziamenti del sindaco di Várpalota e vogliamo tornare anche l’anno prossimo. Certo è mancato il cibo italiano», aggiungono sorridendo.
+  
+  Gazzetta di Reggio, venerdì 04 maggio 2018`,
+},
+  {
+    date: "2017-12-17",
+    time: "",
+    title: "Concerto Ensemble Salvarano 2017",
+    type: "",
+    place: "Chiesa di S. Michele Arcangelo, Salvarano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto dell'Ensemble Classico e dell'Ensable di Saxofoni dell'Orchestra Giovanile di Quattro Castella, diretti dal M.stro Andrea Corradi.`
+  },
+  {
+    date: "2017-12-10",
+    time: "",
+    title: "Concerto di Natale Quattro Castella 2016",
+    type: "",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto dell'Orchestra Giovanile di Quattro Castella, diretta da Saverio Settembrino e Anna Vezzani, in collaborazione con ReGospelCoro, diretto da Navid Mirzadeh.`
+  },
+    {
+    date: "2017-07-12",
+    time: "",
+    title: "Mercoledì Rosa 2017",
+    type: "",
+    place: "Piazza Casotti (Reggio Emilia)",
+    program: "",
+    poster: "",
+    text: `Partecipazione degli Ensemble Classico e Jazz, diretti dal M.stro Andrea Corradi, al Mercoledì Rosa di Reggio Emilia.`
+  },
+  {
+    date: "2017-06-06",
+    time: "",
+    type: "",
+    title: "Accompagnamento Musicale Bianello 2017",
+    place: "Castello di Bianello, Quattro Castella (RE)",
+     program: "",
+    poster: "",
+    text:`Esibizione degli Ensemble Classico e di Saxofoni durante le visite guidate serali del Castello, in collaborazione con "Idea Natura".`
   },
 {    
     date: "2017-06-02",
@@ -1082,6 +1195,12 @@ const GALLERY = [
     title: "Festival 2019",
     description: "",
     folder: "photos/Festival/festival2019/",
+    cover: "",
+  },
+  {
+    title: "Festival 2018",
+    description: "",
+    folder: "photos/Festival/festival2018/",
     cover: "",
   },
   {
