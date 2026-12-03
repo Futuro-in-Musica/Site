@@ -46,8 +46,38 @@ const context = vm.createContext({ console, Intl, URL });
 for (const file of ["src/scripts/data.js", "src/scripts/shared.js"]) {
   vm.runInContext(readFileSync(join(ROOT, file), "utf8"), context, { filename: file });
 }
-const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder, programFolder } =
-  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, formatFullDate, eventPath, isPdf, posterFolder, programFolder })", context);
+const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList } =
+  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList })", context);
+
+// Gruppi scritti in "group" che non sono in GROUPS (es. "jaz" invece di "jazz"):
+// l'evento o l'album non comparirebbe sotto il gruppo giusto
+const { GROUPS, CONDUCTORS } = vm.runInContext(
+  "({ GROUPS, CONDUCTORS: typeof CONDUCTORS === 'undefined' ? [] : CONDUCTORS })", context);
+const groupIds = new Set(GROUPS.map((group) => group.id));
+[["evento", EVENTS, "title"], ["album", GALLERY, "title"], ["persona", CONDUCTORS, "name"]]
+  .forEach(([what, items, nameField]) => items.forEach((item) => {
+    groupList(item.group).filter((id) => !groupIds.has(id)).forEach((id) =>
+      warn(`${what} "${item[nameField]}": il gruppo "${id}" non è in GROUPS (gruppi validi: ${[...groupIds].join(", ")}).`));
+  }));
+
+// Date scritte male: l'evento si vede, ma su un giorno solo
+EVENTS.forEach((event) => {
+  if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(String(event.date ?? "").trim())) {
+    warn(`"${event.title}": la data "${event.date}" non è scritta come "AAAA-MM-GG", "AAAA-MM" o "AAAA".`);
+  }
+  const end = String(event.endDate ?? "").trim();
+  if (end && eventEnd(event) !== end) {
+    warn(`"${event.title}": endDate "${end}" non vale (deve essere "AAAA-MM-GG", dopo date, e date deve avere il giorno): l'evento è su un giorno solo.`);
+  }
+});
+
+// Sostenitori del piè di pagina: controlla che gli stemmi ci siano
+const SUPPORTERS = vm.runInContext("typeof SUPPORTERS === 'undefined' ? null : SUPPORTERS", context);
+(SUPPORTERS?.list ?? []).forEach((supporter) => {
+  if (supporter.logo && !existsSync(join(ROOT, supporter.logo))) {
+    warn(`sostenitore "${supporter.name}": manca lo stemma ${supporter.logo} (compare solo il nome).`);
+  }
+});
 
 
 /* ---------- Foto degli album, lette dalle cartelle ---------- */
@@ -176,7 +206,7 @@ function rebasePaths(html, outDir) {
 
 function pageHead(event) {
   const url = absolute(eventPath(event));
-  const date = formatFullDate(event.date);
+  const date = eventDateText(event, { weekday: true });
   const description = excerpt(event.text, 200)
     || [`${date.charAt(0).toUpperCase() + date.slice(1)}${event.time ? `, ore ${event.time}` : ""}`, event.place, event.program]
         .filter(Boolean).join(" · ");
@@ -188,7 +218,8 @@ function pageHead(event) {
     "@context": "https://schema.org",
     "@type": "MusicEvent",
     name: event.title,
-    startDate: event.time ? `${event.date}T${event.time}` : event.date,
+    startDate: event.time && event.date.length === 10 ? `${event.date}T${event.time}` : event.date,
+    endDate: isMultiDay(event) ? eventEnd(event) : undefined,
     eventStatus: "https://schema.org/EventScheduled",
     location: { "@type": "Place", name: event.place, address: event.place },
     organizer: { "@type": "Organization", name: SITE.name, url: siteUrl || undefined },

@@ -49,6 +49,30 @@ function countdownLabel(iso) {
   return `Tra ${days} giorni`;
 }
 
+/** Etichetta di un evento in programma: "Tra N giorni", "In corso" (evento
+    su più giorni già iniziato), "Questo mese" (evento con solo il mese).
+    "" se non serve. */
+function eventBadgeText(event) {
+  const today = todayISO();
+  if (event.date.length < 10) {
+    if (event.date !== today.slice(0, event.date.length)) return "";
+    return event.date.length === 7 ? "Questo mese" : "Quest’anno";
+  }
+  if (event.date < today && today <= eventEnd(event)) return "In corso";
+  return countdownLabel(event.date);
+}
+
+const eventBadge = (event) => {
+  const text = eventBadgeText(event);
+  return text ? `<span class="badge">${text}</span>` : "";
+};
+
+/** La data dell'evento con la maiuscola: "Martedì 8 dicembre 2026", "Maggio 2014". */
+function eventWhenText(event, separator) {
+  const date = eventDateText(event, { weekday: true });
+  return [date.charAt(0).toUpperCase() + date.slice(1), timeText(event)].filter(Boolean).join(separator);
+}
+
 
 /* ---------- Intestazione con menu e piè di pagina ----------
    Sono uguali in tutte le pagine: vengono costruiti qui a partire da
@@ -161,8 +185,17 @@ const MAIN_GROUP = GROUPS[0]?.id ?? "";
 const ALL = "tutti";
 const GROUP_PARAM = "gruppo";
 
-/** Gruppo di un evento o di un album: se non è indicato, il principale. */
-const groupOf = (item) => item.group || MAIN_GROUP;
+/** Gruppi di un evento, di un album o di una persona, nell'ordine di
+    GROUPS: se non sono indicati, il principale. */
+function groupsOf(item) {
+  const ids = groupList(item.group);
+  if (!ids.length) return [MAIN_GROUP];
+  const order = (id) => { const i = GROUPS.findIndex((group) => group.id === id); return i < 0 ? GROUPS.length : i; };
+  return ids.sort((a, b) => order(a) - order(b));
+}
+
+/** Il primo gruppo (per i link "← Componenti" e simili). */
+const groupOf = (item) => groupsOf(item)[0];
 const groupName = (id) => GROUPS.find((group) => group.id === id)?.name ?? id;
 
 /** Gruppo scelto nel selettore. null: la pagina non ha il selettore e mostra tutto. */
@@ -172,12 +205,23 @@ const groupRenderers = [];
 /** Il gruppo scelto, oppure null se si vedono tutti. */
 const selectedGroup = () => (activeGroup === ALL ? null : activeGroup);
 
-const inActiveGroup = (item) => !selectedGroup() || groupOf(item) === selectedGroup();
+/** L'elemento compare se il gruppo scelto è uno dei suoi (un concerto
+    di orchestra ed ensemble jazz compare per entrambi). */
+const inActiveGroup = (item) => !selectedGroup() || groupsOf(item).includes(selectedGroup());
 
-/** Etichetta col nome del gruppo, solo per i gruppi diversi dal principale. */
+/** Nomi dei gruppi per le etichette: nessuno se è solo il principale.
+    ["orchestra", "jazz"] → ["Orchestra", "Ensemble jazz"] */
+function groupLabels(item) {
+  const ids = groupsOf(item);
+  return ids.length === 1 && ids[0] === MAIN_GROUP ? [] : ids.map(groupName);
+}
+
+/** "Ensemble jazz", "Orchestra ed Ensemble jazz", "Orchestra, Coro e Ensemble jazz" */
 function groupLabel(item) {
-  const id = groupOf(item);
-  return id === MAIN_GROUP ? "" : groupName(id);
+  const names = groupLabels(item);
+  if (names.length < 2) return names[0] ?? "";
+  const last = names.at(-1);
+  return `${names.slice(0, -1).join(", ")} ${/^e/i.test(last) ? "ed" : "e"} ${last}`;
 }
 
 /** Pagina di un gruppo, es. groupPageUrl("concerti.html", "jazz"). */
@@ -261,6 +305,107 @@ function initGroupSwitch() {
 }
 
 
+/* ---------- Tipi: concerti, festival, trasferte, … ----------
+   Nelle pagine con <div id="type-switch"> (Archivio e Galleria) compare,
+   sotto quello dei gruppi, un selettore con i tipi scritti in "type"
+   negli eventi: "Concerti" (gli eventi senza "type"), "Festival",
+   "Trasferte"… Compaiono solo i tipi che ci sono davvero nel gruppo
+   scelto. Gli album prendono il tipo dei loro eventi (più quello scritto
+   nel loro "type"); gli album senza eventi né "type" sono "Altro".
+   La scelta si vede nell'indirizzo (es. archivio.html?tipo=festival). */
+
+const TYPE_PARAM = "tipo";
+const CONCERT_TYPE = "concerto";
+const OTHER_TYPE = "altro";
+
+/** "Festival" → "festival"; nessun tipo (o "Concerto") → "concerto". */
+function typeKey(type) {
+  const key = slugify(type);
+  return !key || key === "concerti" ? CONCERT_TYPE : key;
+}
+
+/** Tipi di un evento o di un album (gli album hanno "types", vedi prepareAlbums). */
+const typesOf = (item) => item.types ?? [typeKey(item.type)];
+
+/** Il tipo come è scritto in data.js (la prima volta che compare). */
+const TYPE_TEXT = new Map();
+[...EVENTS, ...GALLERY].forEach((item) => {
+  const text = String(item.type ?? "").trim();
+  if (text && !TYPE_TEXT.has(typeKey(text))) TYPE_TEXT.set(typeKey(text), text);
+});
+
+/** Plurale per i pulsanti: "Trasferta" → "Trasferte", "Laboratorio" →
+    "Laboratori", "Festival" resta "Festival". I tipi di più parole
+    restano come sono scritti. */
+function pluralType(text) {
+  if (/\s/.test(text)) return text;
+  const endings = { io: "i", ca: "che", ga: "ghe", a: "e", o: "i", e: "i" };
+  return text.replace(/(io|ca|ga|a|o|e)$/i, (end) => endings[end.toLowerCase()]);
+}
+
+function typeButtonName(key) {
+  if (key === CONCERT_TYPE) return "Concerti";
+  if (key === OTHER_TYPE) return "Altro";
+  return pluralType(TYPE_TEXT.get(key) ?? key);
+}
+
+/** Etichette dei tipi di un elemento ("Festival"), senza concerti e "altro". */
+const typeLabels = (item) => typesOf(item)
+  .filter((key) => key !== CONCERT_TYPE && key !== OTHER_TYPE)
+  .map((key) => TYPE_TEXT.get(key) ?? key);
+
+/**
+ * Selettore del tipo nel <div id="type-switch">. rerender viene chiamata
+ * quando si sceglie un tipo. filter(items) disegna i pulsanti per i tipi
+ * presenti in items e restituisce solo quelli del tipo scelto.
+ */
+function typeSwitch(rerender) {
+  const box = byId("type-switch");
+  let active = new URLSearchParams(location.search).get(TYPE_PARAM) || ALL;
+  if (!box) return { filter: (items) => items };
+
+  const allLabel = box.dataset.allLabel || "Tutti";
+  box.className = "group-switch type-switch";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Scegli il tipo");
+
+  const setActive = (key) => {
+    active = key;
+    const url = new URL(location.href);
+    if (key === ALL) url.searchParams.delete(TYPE_PARAM);
+    else url.searchParams.set(TYPE_PARAM, key);
+    history.replaceState(history.state, "", url);
+  };
+
+  box.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || button.dataset.typeId === active) return;
+    setActive(button.dataset.typeId);
+    rerender();
+  });
+
+  return {
+    filter(items) {
+      // Concerti per primi, "Altro" in fondo, gli altri in ordine alfabetico
+      const rank = (key) => (key === CONCERT_TYPE ? 0 : key === OTHER_TYPE ? 2 : 1);
+      const keys = [...new Set(items.flatMap(typesOf))].sort((a, b) =>
+        rank(a) - rank(b) || typeButtonName(a).localeCompare(typeButtonName(b), "it"));
+
+      // Tipo che nel gruppo scelto non c'è (o un solo tipo): si vede tutto
+      if (active !== ALL && (!keys.includes(active) || keys.length < 2)) setActive(ALL);
+
+      box.hidden = keys.length < 2;
+      box.innerHTML = [[ALL, allLabel], ...keys.map((key) => [key, typeButtonName(key)])]
+        .map(([key, name]) => `
+          <button type="button" data-type-id="${escapeHtml(key)}" aria-pressed="${key === active}">${escapeHtml(name)}</button>`)
+        .join("");
+
+      return active === ALL ? items : items.filter((item) => typesOf(item).includes(active));
+    },
+  };
+}
+
+
 /* ---------- Eventi: dati e indirizzi ---------- */
 
 /** Gli album di data.js, con le foto trovate nelle cartelle (vedi shared.js).
@@ -278,7 +423,12 @@ const EVENT_LIST = prepareEvents(EVENTS, ALBUM_LIST,
 EVENT_LIST.filter((e) => e.missingAlbum).forEach((e) =>
   console.warn(`Evento "${e.title}": l'album "${e.album}" non esiste in GALLERY`));
 
-const isPastEvent = (event) => event.date < todayISO();
+/** Evento finito: dopo l'ultimo giorno (per gli eventi con solo il mese,
+    dopo la fine del mese). */
+const isPastEvent = (event) => {
+  const end = eventEnd(event);
+  return end < todayISO().slice(0, end.length);
+};
 
 /** Pagina di un evento. Aprendo il sito direttamente dal computer (file://)
     le pagine in eventi/ non esistono, quindi si usa src/pages/evento.html. */
@@ -342,8 +492,33 @@ function programLink(concert) {
     : "";
 }
 
+/** Il riquadro con la data a sinistra della scheda: giorno, mese, anno.
+    Su più giorni "14–16"; con solo il mese, niente giorno. */
+function dateBlock(event) {
+  const [year, month, day] = event.date.split("-").map(Number);
+  const [endYear, endMonth, endDay] = eventEnd(event).split("-").map(Number);
+  const multi = isMultiDay(event);
+  const days = day ? (multi ? `${day}–${endDay}` : String(day)) : "";
+  const months = month ? (multi && endMonth !== month ? `${MONTHS[month - 1]}–${MONTHS[endMonth - 1]}` : MONTHS[month - 1]) : "";
+  const years = multi && endYear !== year ? `${year}–${String(endYear).slice(2)}` : String(year);
+  const classes = ["concert-date", !day && "no-day", !month && "no-month", days.length > 3 && "is-range"]
+    .filter(Boolean).join(" ");
+  return `
+      <time class="${classes}" datetime="${escapeHtml(event.date)}" aria-label="${escapeHtml(eventDateText(event))}">
+        ${days ? `<span class="day">${days}</span>` : ""}
+        ${months ? `<span class="month">${months}</span>` : ""}
+        <span class="year">${years}</span>
+      </time>`;
+}
+
+/** Il giorno della settimana sopra il titolo: "sabato", "da venerdì a domenica". */
+function weekdayText(event) {
+  if (event.date.length < 10) return "";
+  const start = weekdayFormat.format(parseDate(event.date));
+  return isMultiDay(event) ? `da ${start} a ${weekdayFormat.format(parseDate(eventEnd(event)))}` : start;
+}
+
 function concertCard(concert, { past = false, featured = false } = {}) {
-  const date = parseDate(concert.date);
   const poster = concertPoster(concert);
   const classes = [
     "concert",
@@ -352,7 +527,7 @@ function concertCard(concert, { past = false, featured = false } = {}) {
     poster.thumbnail && "has-poster",
   ].filter(Boolean).join(" ");
 
-  const badge = featured ? `<span class="badge">${countdownLabel(concert.date)}</span>` : "";
+  const badge = featured ? eventBadge(concert) : "";
   const mapButton = past ? "" : mapLink(concert, "btn btn-outline");
   const readLink = concert.paragraphs.length
     ? `<a class="text-link" href="${eventUrl(concert)}">${past ? "Leggi il racconto" : "Leggi di più"} →</a>`
@@ -361,17 +536,13 @@ function concertCard(concert, { past = false, featured = false } = {}) {
     ? `<a class="text-link" href="${albumUrl(concert.album)}">Foto (${concert.album.photos.length})</a>`
     : "";
   const links = [mapButton, readLink, photosLink, programLink(concert), poster.link].join("");
-  const meta = [weekdayFormat.format(date), timeText(concert)].filter(Boolean).join(" · ");
-  const type = [groupLabel(concert), concert.type].filter(Boolean)
+  const meta = [weekdayText(concert), timeText(concert)].filter(Boolean).join(" · ");
+  const type = [...groupLabels(concert), concert.type].filter(Boolean)
     .map((label) => `<span class="tag">${escapeHtml(label)}</span>`).join("");
 
   return `
     <article class="${classes}">
-      <time class="concert-date" datetime="${escapeHtml(concert.date)}">
-        <span class="day">${date.getDate()}</span>
-        <span class="month">${MONTHS[date.getMonth()]}</span>
-        <span class="year">${date.getFullYear()}</span>
-      </time>
+      ${dateBlock(concert)}
       <div class="concert-body">
         <p class="concert-meta">${badge}${meta}${type}</p>
         <h3><a href="${eventUrl(concert)}">${escapeHtml(concert.title)}</a></h3>
@@ -447,7 +618,7 @@ function eventCard(event) {
   const cover = event.image
     ? `<img src="${escapeHtml(siteUrl(event.image))}" alt="" loading="lazy">`
     : NOTE_ICON;
-  const meta = [longDateFormat.format(parseDate(event.date)), groupLabel(event), event.type]
+  const meta = [eventDateText(event), groupLabel(event), event.type]
     .filter(Boolean).map(escapeHtml).join(" · ");
   const text = event.paragraphs.length ? `<p class="event-card-excerpt">${escapeHtml(excerpt(event.text, 140))}</p>` : "";
   const extras = [
@@ -474,8 +645,10 @@ function initArchive() {
 
   enableImageStates(archive);
 
-  onGroupChange(() => {
-    const past = EVENT_LIST.filter((event) => isPastEvent(event) && inActiveGroup(event)).reverse();
+  const types = typeSwitch(render);
+
+  function render() {
+    const past = types.filter(EVENT_LIST.filter((event) => isPastEvent(event) && inActiveGroup(event)).reverse());
     if (!past.length) {
       archive.innerHTML = `<p class="empty-note">Ancora nessun evento in archivio.</p>`;
       return;
@@ -492,7 +665,9 @@ function initArchive() {
         <h2 id="anno-${year}" class="archive-year-title">${year}</h2>
         <div class="event-grid">${events.map(eventCard).join("")}</div>
       </section>`).join("");
-  });
+  }
+
+  onGroupChange(render);
 }
 
 
@@ -534,7 +709,7 @@ const CONDUCTOR_LIST = (() => {
   return list.map((person, i) => ({
     ...person,
     id: ids[i],
-    group: groupOf(person),
+    groups: groupsOf(person),
     paragraphs: textParagraphs(person.text),
   }));
 })();
@@ -609,7 +784,7 @@ function initConductors() {
 
   onGroupChange(() => {
     const group = selectedGroup() ?? MAIN_GROUP;
-    const people = CONDUCTOR_LIST.filter((person) => person.group === group);
+    const people = CONDUCTOR_LIST.filter((person) => person.groups.includes(group));
 
     if (current) current.innerHTML = people.filter((p) => !p.past).map(conductorCard).join("");
 
@@ -630,7 +805,7 @@ function initPersonPage() {
 
   const id = new URLSearchParams(location.search).get("p");
   const person = CONDUCTOR_LIST.find((p) => p.id === id);
-  const back = groupPageUrl("componenti.html", person?.group ?? MAIN_GROUP);
+  const back = groupPageUrl("componenti.html", person ? groupOf(person) : MAIN_GROUP);
 
   if (!person) {
     container.innerHTML = `
@@ -676,7 +851,6 @@ const NOTE_ICON = `
 
 const PHOTO_PLACEHOLDER = `<div class="photo-placeholder">${NOTE_ICON}<span>Foto da aggiungere</span></div>`;
 
-const longDateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
 
 /** Prepara gli album di data.js: percorsi completi, copertina, ordine. */
 function prepareAlbums() {
@@ -689,14 +863,25 @@ function prepareAlbums() {
       return { src: siteUrl(album.folder + file), caption, ...photoNameParts(file) };
     });
     const cover = albumCoverPath(album);
+    // Eventi che usano questo album (per il link "Leggi il racconto")
+    const events = EVENT_LIST.filter((event) => event.album?.id === ids[i]);
 
     return {
       ...album,
       id: ids[i],
       photos,
       cover: cover ? siteUrl(cover) : "",
-      // Eventi che usano questo album (per il link "Leggi il racconto")
-      events: EVENT_LIST.filter((event) => event.album?.id === ids[i]),
+      events,
+      // L'album è dei gruppi dei suoi eventi (un concerto di orchestra ed
+      // ensemble jazz: l'album compare per entrambi), più quelli scritti
+      // nel suo "group". Senza eventi né "group": il gruppo principale.
+      group: [...groupList(album.group), ...events.flatMap(groupsOf)],
+      // Allo stesso modo il tipo (Festival, Trasferta…): quello dei suoi
+      // eventi più quello scritto nel suo "type"; senza nessuno dei due, "Altro"
+      types: (() => {
+        const keys = new Set([...(album.type ? [typeKey(album.type)] : []), ...events.map((event) => typeKey(event.type))]);
+        return keys.size ? [...keys] : [OTHER_TYPE];
+      })(),
     };
   });
 
@@ -712,16 +897,10 @@ function prepareAlbums() {
 function albumMeta(album) {
   const count = album.photos.length;
   const countText = count === 0 ? "Foto in arrivo" : count === 1 ? "1 foto" : `${count} foto`;
-  return [groupLabel(album), albumDate(album.date), countText].filter(Boolean).map(escapeHtml).join(" · ");
-}
-
-/** Data dell'album: "27 maggio 2012", "maggio 2012" (solo mese) o "2012" (solo anno). */
-function albumDate(date) {
-  if (!date) return "";
-  const [year, month, day] = date.split("-").map(Number);
-  if (day) return longDateFormat.format(parseDate(date));
-  if (month) return `${PHOTO_MONTHS[month - 1].toLowerCase()} ${year}`;
-  return String(year);
+  // Data dell'album: "27 maggio 2012", "14–16 luglio 2023" (album di un
+  // evento su più giorni), "maggio 2012" (solo mese) o "2012" (solo anno)
+  const date = album.date ? eventDateText(album) : "";
+  return [groupLabel(album), ...typeLabels(album), date, countText].filter(Boolean).map(escapeHtml).join(" · ");
 }
 
 function albumCard(album) {
@@ -906,17 +1085,19 @@ function initGallery() {
       gallery.querySelector(".load-more button").addEventListener("click", showMorePhotos);
       showMorePhotos();
     } else {
-      const shown = albums.filter(inActiveGroup);
+      const shown = types.filter(albums.filter(inActiveGroup));
       gallery.innerHTML = shown.length
         ? `<div class="album-grid">${shown.map(albumCard).join("")}</div>`
         : `<p class="empty-note">Ancora nessun album.</p>`;
       document.title = pageTitle;
     }
 
-    // Dentro un album il selettore del gruppo non serve
+    // Dentro un album i selettori del gruppo e del tipo non servono
     byId("group-switch")?.toggleAttribute("hidden", Boolean(currentAlbum));
+    if (currentAlbum) byId("type-switch")?.setAttribute("hidden", "");
   }
 
+  const types = typeSwitch(render);
   onGroupChange(render);
 
   window.addEventListener("hashchange", () => {
@@ -994,9 +1175,8 @@ const paragraphsHtml = (paragraphs) => paragraphs.map((p) => `<p>${richTextHtml(
 
 function eventView(event, album) {
   const past = isPastEvent(event);
-  const date = formatFullDate(event.date);
-  const when = [date.charAt(0).toUpperCase() + date.slice(1), timeText(event)].filter(Boolean).join(" · ");
-  const badge = past ? "" : `<span class="badge">${countdownLabel(event.date)}</span>`;
+  const when = eventWhenText(event, " · ");
+  const badge = past ? "" : eventBadge(event);
   const poster = concertPoster(event);
   const map = past ? "" : mapLink(event, "btn");
 
@@ -1126,8 +1306,7 @@ const SOCIAL_TEXT_LENGTH = 1500;
 
 /** Testo pronto da incollare in un post. */
 function socialText(event) {
-  const date = formatFullDate(event.date);
-  const when = [date.charAt(0).toUpperCase() + date.slice(1), timeText(event)].filter(Boolean).join(", ");
+  const when = eventWhenText(event, ", ");
 
   // Il racconto intero se non è troppo lungo, altrimenti i primi paragrafi
   let story = "";

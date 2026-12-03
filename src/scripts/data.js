@@ -97,7 +97,13 @@ const SUPPORTERS = {
 
    Il primo è il gruppo "principale": eventi e album senza "group"
    appartengono a lui, e non ricevono nessuna etichetta.
-   Con un solo gruppo il selettore non compare. */
+   Con un solo gruppo il selettore non compare.
+
+   Quando più gruppi suonano insieme, scrivili tutti tra parentesi quadre:
+     group: ["orchestra", "jazz"],
+   L'evento compare sotto ciascuno dei gruppi, con l'etichetta
+   "Orchestra ed Ensemble jazz", e il suo album di foto lo segue da solo.
+   Vale anche per album e persone (CONDUCTORS). */
 
 const GROUPS = [
   { id: "orchestra", name: "Orchestra" },
@@ -110,7 +116,8 @@ const GROUPS = [
    I prossimi compaiono in "Concerti", quelli già passati finiscono da
    soli nell'"Archivio". L'ordine in cui li scrivi qui non conta.
 
-   date:    "AAAA-MM-GG"
+   date:    "AAAA-MM-GG". Se il giorno non si sa, solo "AAAA-MM" (o
+            "AAAA"): sul sito compare "maggio 2014", senza giorno
    time:    "HH:MM" (lascia "" se non serve)
    title:   il titolo
    place:   il luogo
@@ -126,6 +133,12 @@ const GROUPS = [
             nessun volantino
 
    Facoltativi (si possono anche non scrivere):
+   endDate: l'ultimo giorno di un evento su più giorni (una trasferta,
+            un festival), "AAAA-MM-GG". Con date: "2023-07-14" e
+            endDate: "2023-07-16" compare "14–16 luglio 2023"; l'evento
+            è "In corso" mentre si svolge e va nell'archivio solo dopo
+            l'ultimo giorno. Foto e volantini di uno qualunque dei giorni
+            si collegano da soli all'evento
    map:     il link della mappa, solo se il nome in "place" non basta a
             Google Maps per trovare il posto giusto (in Google Maps:
             Condividi → Copia link). Senza "map", il pulsante
@@ -140,9 +153,16 @@ const GROUPS = [
             "photos/program/programma-natale.pdf"; programFile: "nessuno"
             vuol dire nessun PDF. Si può anche scrivere il percorso del
             PDF direttamente in "program": allora c'è il PDF ma nessun testo
-   type:    etichetta, ad esempio "Trasferta", "Festival", "Rassegna"
+   type:    etichetta, ad esempio "Trasferta", "Festival", "Rassegna".
+            In Archivio e Galleria c'è un selettore per vedere un tipo
+            solo: "Concerti" (gli eventi senza type), "Festival",
+            "Trasferte"… Scrivi sempre lo stesso tipo nello stesso modo
+            (maiuscole e minuscole non contano)
    group:   il gruppo che suona, ad esempio "jazz" (vedi GROUPS più su);
-            se manca è l'orchestra
+            se manca è l'orchestra. Se suonano più gruppi insieme:
+            group: ["orchestra", "jazz"] (l'evento compare sotto entrambi).
+            L'album delle foto collegato all'evento prende da solo gli
+            stessi gruppi: non serve scriverli anche nell'album
    album:   il titolo di un album della GALLERIA (più in basso), ad
             esempio "Weilburg 2023": le sue foto compaiono nell'articolo.
             Di solito non serve: senza "album" l'evento si collega da
@@ -339,7 +359,7 @@ const EVENTS = [
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
-    album: "",
+    album: "Festival 2022",
     text: `Alcuni dei partecipanti a questa edizione:
     
     **I Fiatoni** - *Parma*
@@ -721,7 +741,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   {
     date: "2018-09-02",
     time: "",
-    type: "",
+    type: "Trasferta",
     title: "Weekend a Busana 2018",
     place: "Albergo Il Castagno, Busana (RE)",
     program: "",
@@ -1236,7 +1256,8 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
    name:    nome e cognome
    role:    il ruolo, ad esempio "Direttore", "Maestro"
    group:   il gruppo, ad esempio "jazz" (vedi GROUPS più su);
-            se manca è l'orchestra
+            se manca è l'orchestra. Per chi segue più gruppi:
+            group: ["orchestra", "jazz"]
    photo:   la foto, ad esempio "photos/direttore.jpg"; lascia "" per
             avere il cerchio con le iniziali
    years:   gli anni, ad esempio "dal 2012" o "2014–2019" (facoltativo)
@@ -1528,8 +1549,17 @@ const ACTIVITIES = [
    date:  "AAAA-MM-GG" (facoltativa: gli album sono ordinati dal più
           recente secondo la data o, se manca, l'anno scritto nel titolo;
           quelli senza data né anno vanno in fondo)
-   group: il gruppo, ad esempio "jazz" (facoltativo: se manca è
-          l'orchestra)
+   group: il gruppo, ad esempio "jazz", o più gruppi:
+          ["orchestra", "jazz"] (facoltativo). Di solito non serve:
+          l'album prende da solo i gruppi degli eventi a cui è collegato
+          (un concerto di orchestra ed ensemble jazz → l'album compare
+          sotto entrambi). Se manca e l'album non è di nessun evento, è
+          dell'orchestra. Quelli scritti qui si aggiungono a quelli degli
+          eventi
+   type:  facoltativo, ad esempio "Festival" o "Trasferta" (come negli
+          eventi). Di solito non serve: l'album prende da solo il tipo dei
+          suoi eventi. Scrivilo per gli album che non sono di nessun
+          evento; senza, nel selettore della Galleria stanno sotto "Altro"
    cover: la foto di copertina (facoltativa: se manca si usa la prima)
    view:  facoltativo: scrivi view: "tutte" per non dividere le foto
           dell'album. Senza, le foto sono divise per anno (dal più

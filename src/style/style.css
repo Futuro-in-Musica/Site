@@ -567,6 +567,30 @@ h3 {
   color: var(--accent-ink);
 }
 
+/* Selettore del tipo (Archivio, Galleria): sotto quello dei gruppi,
+   più leggero, con la voce scelta contornata invece che piena */
+.group-switch + .type-switch {
+  margin-top: -2.25rem;
+}
+
+.group-switch[hidden] + .type-switch {
+  margin-top: -1.25rem;
+}
+
+.type-switch button {
+  min-height: 40px;
+  padding-block: .35rem;
+  font-weight: 500;
+  font-size: .9rem;
+}
+
+.type-switch button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
 /* Sul telefono i pulsanti si stringono, per stare su una riga */
 @media (max-width: 30rem) {
   .group-switch {
@@ -696,6 +720,31 @@ h3 {
 
 .concert.is-past .concert-date .day {
   font-size: 1.8rem;
+}
+
+/* Eventi su più giorni ("14–16"): il giorno più piccolo, per starci */
+.concert-date.is-range .day,
+.concert.is-past .concert-date.is-range .day {
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+
+.concert-date.is-range .month {
+  letter-spacing: .06em;
+}
+
+/* Eventi con solo il mese (o solo l'anno): niente giorno, il mese più grande */
+.concert-date.no-day .month {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.concert-date.no-month .year {
+  margin-top: 0;
+  color: inherit;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 600;
 }
 
 .concert.is-past h3 {
@@ -2481,6 +2530,11 @@ textarea {
 
   .concert-date .day {
     font-size: 2rem;
+  }
+
+  .concert-date.is-range .day,
+  .concert.is-past .concert-date.is-range .day {
+    font-size: 1.2rem;
   }
 
   .concert h3 {

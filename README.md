@@ -60,9 +60,22 @@ elencati in `GROUPS` (in `data.js`); il primo è l'orchestra.
   dell'ensemble. Senza `group` sono dell'orchestra. Qui il selettore ha
   anche la voce "Tutti" (la scelta iniziale), e le voci degli altri
   gruppi hanno l'etichetta "Ensemble jazz".
+- **Più gruppi insieme**: quando suonano insieme, scrivi tutti i gruppi
+  tra parentesi quadre, `group: ["orchestra", "jazz"]`. L'evento compare
+  sotto ciascun gruppo (e una volta sola in "Tutti"), con l'etichetta
+  "Orchestra ed Ensemble jazz".
+- **Gli album seguono i loro eventi**: un album collegato a un evento
+  (da solo o con `album: "…"`) prende i gruppi dell'evento, senza
+  scriverli anche nell'album. Le foto di un concerto di orchestra ed
+  ensemble jazz compaiono quindi in Galleria sotto entrambi; quelle di un
+  concerto del solo ensemble jazz solo sotto l'ensemble, anche se stanno
+  nella cartella dell'orchestra. Il `group` scritto in un album si
+  aggiunge a quelli dei suoi eventi; un album senza eventi né `group` è
+  dell'orchestra.
 - **Componenti**: in `PLAYERS` c'è un elenco per gruppo
   (`orchestra: { … }`, `jazz: { … }`); in `CONDUCTORS` ogni persona ha
-  il suo `group` (senza, è dell'orchestra).
+  il suo `group` (senza, è dell'orchestra; chi segue più gruppi:
+  `group: ["orchestra", "jazz"]`, e compare sotto ciascuno).
 - **Testi scritti nelle pagine** (racconto in `storia.html`): i blocchi con `data-group="jazz"`
   compaiono solo quando è scelto l'ensemble jazz, quelli con
   `data-group="orchestra"` solo per l'orchestra.
@@ -75,9 +88,33 @@ il link che apre direttamente la parte dell'ensemble. La pagina iniziale
 non ha il selettore: il "Prossimo concerto" è il primo in calendario,
 di qualunque gruppo.
 
+Se in `group` c'è un gruppo che non esiste in `GROUPS` (es. `"jaz"`),
+lo script di pubblicazione lo segnala tra i "Da controllare".
+
 Per aggiungere un gruppo: una riga in `GROUPS`
 (es. `{ id: "coro", name: "Coro" }`), un elenco in `PLAYERS` e i
 blocchi `data-group="coro"` in `storia.html`.
+
+## Filtrare per tipo (concerti, festival, trasferte…)
+
+In Archivio e Galleria, sotto il selettore dei gruppi, ce n'è un
+secondo per vedere un tipo solo: **Tutti gli eventi** (o **Tutti gli
+album**) · **Concerti** · **Festival** · **Trasferte**…
+
+- Le voci vengono dal campo `type` degli eventi (`type: "Festival"`):
+  gli eventi senza `type` sono i **Concerti**. Un tipo nuovo (es.
+  `type: "Rassegna"`) diventa da solo una voce nuova, al plurale
+  ("Rassegne"); i tipi di più parole restano come sono scritti.
+  Scrivi sempre lo stesso tipo nello stesso modo (maiuscole e
+  minuscole non contano).
+- Compaiono solo i tipi che ci sono nel gruppo scelto; se ce n'è uno
+  solo, il selettore non compare.
+- **Gli album prendono il tipo dei loro eventi**, come per i gruppi:
+  l'album collegato al Festival 2019 sta sotto "Festival". A un album
+  che non è di nessun evento si può dare il tipo in `GALLERY`
+  (`type: "Trasferta"`, come "Busana 2018"); senza, sta sotto **Altro**.
+- La scelta si vede nell'indirizzo (es. `archivio.html?tipo=festival`):
+  il link si può condividere.
 
 ## Sostenitori nel piè di pagina
 
@@ -231,6 +268,23 @@ Oltre a data, luogo e volantino, un evento può avere:
   `album: ""` vuol dire "trovalo da solo"). Gli album creati dai nomi delle foto
   (vedi Galleria) che corrispondono a un evento prendono il titolo
   dell'evento.
+- `endDate`: l'ultimo giorno di un evento **su più giorni** (una
+  trasferta, un festival), scritto come `date`:
+  ```js
+  date:    "2023-07-14",
+  endDate: "2023-07-16",
+  ```
+  Sul sito compare "14–16 luglio 2023" (o "30 giugno – 2 luglio 2023"
+  se cambia il mese). Mentre si svolge l'evento ha l'etichetta "In
+  corso", e passa nell'Archivio solo dopo l'ultimo giorno. Foto,
+  volantini e programmi con la data di uno qualunque dei giorni si
+  collegano da soli all'evento. Se `endDate` è scritto male (prima di
+  `date`, o `date` senza il giorno) l'evento resta su un giorno solo e
+  lo script di pubblicazione lo segnala.
+- **Eventi senza giorno**: se non si sa il giorno, scrivi solo anno e
+  mese, `date: "2014-05"` (o solo l'anno, `"2014"`). Sul sito compare
+  "maggio 2014", senza giorno né giorno della settimana; un evento del
+  mese in corso resta tra i Concerti fino alla fine del mese.
 - `type`: un'etichetta come "Trasferta" o "Festival".
 - `id`: solo se cambi il titolo di un evento già condiviso: scrivi qui il
   vecchio indirizzo (es. `"concerto-di-natale-2026"`) e i link già

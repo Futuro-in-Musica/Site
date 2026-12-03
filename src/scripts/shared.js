@@ -46,6 +46,14 @@ function albumCoverPath(album) {
 
 const isPdf = (path) => /\.pdf$/i.test(path ?? "");
 
+/** Il campo "group" come elenco: "jazz" → ["jazz"]. Più gruppi che
+    suonano insieme si scrivono come elenco, group: ["orchestra", "jazz"]
+    (va bene anche "orchestra, jazz"). Senza "group": [] */
+const groupList = (value) => [...new Set((Array.isArray(value) ? value : [value])
+  .flatMap((id) => String(id ?? "").split(/[\s,]+/))
+  .map((id) => id.trim().toLowerCase())
+  .filter(Boolean))];
+
 /* ---------- Anno, data e nome dal nome del file della foto ----------
    Dal nome del file "2012_concerto_natale_3.jpg" si ricavano l'anno
    (2012) e il nome ("Concerto natale"). Dopo l'anno possono esserci
@@ -283,6 +291,7 @@ function mergeIntoEvents(albums, events) {
     if (named) return;
     target.title = event.title;
     target.date = event.date;
+    if (isMultiDay(event)) target.endDate = eventEnd(event);
     target.forEvent = event;   // prepareEvents lo collega a questo evento
   });
   return albums.filter((album) => !removed.has(album));
@@ -327,6 +336,74 @@ function formatFullDate(iso) {
   return fullDateFormat.format(new Date(`${iso}T00:00:00`));
 }
 
+/* ---------- Date degli eventi ----------
+   date:    "AAAA-MM-GG" (un giorno), "AAAA-MM" (solo il mese) o
+            "AAAA" (solo l'anno)
+   endDate: facoltativo, "AAAA-MM-GG": l'ultimo giorno di un evento su
+            più giorni (una trasferta, un festival). Vale solo se anche
+            date ha il giorno e se viene dopo date. */
+
+/** "27 maggio 2012" */
+const longDateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
+const weekdayName = new Intl.DateTimeFormat("it-IT", { weekday: "long" });
+
+const isFullDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "").trim());
+const dateParts = (iso) => iso.split("-").map(Number);
+const asDate = (iso) => new Date(`${iso}T00:00:00`);
+
+/** Ultimo giorno dell'evento: endDate, se c'è ed è giusto; altrimenti date. */
+function eventEnd(event) {
+  const end = String(event.endDate ?? "").trim();
+  return isFullDate(event.date) && isFullDate(end) && end > event.date ? end : event.date;
+}
+
+const isMultiDay = (event) => eventEnd(event) !== event.date;
+
+/** L'evento cade in "AAAA-MM-GG", "AAAA-MM" o "AAAA"? Per un evento su più
+    giorni vale qualunque giorno (o mese) tra il primo e l'ultimo. */
+function eventCovers(event, when) {
+  const n = when.length;
+  if (event.date.length < n) return false;
+  return event.date.slice(0, n) <= when && when <= eventEnd(event).slice(0, n);
+}
+
+/**
+ * La data dell'evento da leggere:
+ *   "8 dicembre 2026", "14–16 luglio 2023", "30 giugno – 2 luglio 2023",
+ *   "maggio 2014" (solo mese), "2014" (solo anno).
+ * Con weekday: "martedì 8 dicembre 2026", "da venerdì 14 a domenica 16
+ * luglio 2023". Per gli eventi con solo mese o anno il giorno non c'è.
+ */
+function eventDateText(event, { weekday = false } = {}) {
+  const start = String(event.date ?? "").trim();
+  const [year, month] = dateParts(start);
+  if (!month) return String(year || "");
+  if (!isFullDate(start)) return `${PHOTO_MONTHS[month - 1].toLowerCase()} ${year}`;
+
+  const single = weekday ? fullDateFormat : longDateFormat;
+  if (!isMultiDay(event)) return single.format(asDate(start));
+
+  const end = eventEnd(event);
+  const [endYear, endMonth, endDay] = dateParts(end);
+  const day = dateParts(start)[2];
+  const wd = (iso) => (weekday ? `${weekdayName.format(asDate(iso))} ` : "");
+  const monthName = (m) => PHOTO_MONTHS[m - 1].toLowerCase();
+
+  if (year !== endYear) {
+    return weekday
+      ? `da ${single.format(asDate(start))} a ${single.format(asDate(end))}`
+      : `${single.format(asDate(start))} – ${single.format(asDate(end))}`;
+  }
+  if (month !== endMonth) {
+    return weekday
+      ? `da ${wd(start)}${day} ${monthName(month)} a ${wd(end)}${endDay} ${monthName(endMonth)} ${year}`
+      : `${day} ${monthName(month)} – ${endDay} ${monthName(endMonth)} ${year}`;
+  }
+  return weekday
+    ? `da ${wd(start)}${day} a ${wd(end)}${endDay} ${monthName(month)} ${year}`
+    : `${day}–${endDay} ${monthName(month)} ${year}`;
+}
+
 /** Indirizzo della pagina di un evento, a partire dalla cartella principale. */
 const eventPath = (event) => `eventi/${event.id}/`;
 
@@ -340,6 +417,8 @@ const eventPath = (event) => `eventi/${event.id}/`;
      una parola del luogo o del titolo dell'evento è anche nel titolo
      dell'album: evento "Trasferta a Weilburg" del 2023-07-15, luogo
      "Weilburg, Germania" → album "Weilburg 2023".
+   Per un evento su più giorni (endDate) vale qualunque giorno tra il
+   primo e l'ultimo.
    Se più album vanno bene vince quello con più parole in comune.
    Con album: "nessuno" l'evento non viene collegato a nessun album. */
 
@@ -359,7 +438,7 @@ const albumWhen = (album) => album.date || album.title.match(/\b(?:19|20)\d{2}\b
  * posto scritto nel nome del volantino.
  */
 function matchScore(event, when, text) {
-  if (!when || !event.date.startsWith(when)) return 0;
+  if (!when || !eventCovers(event, when)) return 0;
   const eventWords = significantWords(`${event.title} ${event.place}`);
   const common = [...significantWords(text)].filter((word) => eventWords.has(word)).length;
   const sameDay = when.length === 10;
@@ -465,8 +544,10 @@ function prepareEvents(events, gallery, posterFiles = [], programFiles = []) {
   const albumsByTitle = new Map(
     gallery.map((album, i) => [album.title.trim().toLowerCase(), { ...album, id: ids[i] }]));
 
-  const sorted = [...events].sort((a, b) =>
-    `${a.date} ${a.time ?? ""}`.localeCompare(`${b.date} ${b.time ?? ""}`));
+  // Gli eventi con solo il mese (o l'anno) vanno dopo quelli con il giorno
+  // dello stesso mese: "~" viene dopo le cifre
+  const sortKey = (event) => `${event.date.length < 10 ? `${event.date}~` : event.date} ${event.time ?? ""}`;
+  const sorted = [...events].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 
   // Indirizzo: titolo + anno (se l'anno non è già nel titolo)
   const eventIds = uniqueIds(sorted, (event) => {
