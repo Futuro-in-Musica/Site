@@ -101,6 +101,7 @@ function initFooter() {
   const email = escapeHtml(SITE.email);
 
   footer.innerHTML = `
+    ${supportersHtml()}
     <div class="wrap">
       <a class="brand" href="${homeUrl.href}">${name}</a>
       <p><a href="mailto:${email}">${email}</a></p>
@@ -109,6 +110,43 @@ function initFooter() {
         · <a href="${privacyUrl.href}">Informativa privacy</a>
       </p>
     </div>`;
+
+  // Stemma non trovato: resta solo il nome, senza l'icona rotta
+  footer.querySelectorAll(".supporter img").forEach((img) =>
+    img.addEventListener("error", () => img.remove(), { once: true }));
+}
+
+/** Sostenitori (SUPPORTERS in data.js): stemmi e ringraziamenti. */
+function supportersHtml() {
+  if (typeof SUPPORTERS === "undefined") return "";
+  const list = SUPPORTERS.list ?? [];
+  const thanks = textParagraphs(SUPPORTERS.thanks);
+  if (!list.length && !thanks.length) return "";
+
+  const items = list.map((supporter) => {
+    const name = escapeHtml(supporter.name);
+    const logo = supporter.logo
+      ? `<img src="${escapeHtml(siteUrl(supporter.logo))}" alt="" loading="lazy" decoding="async">`
+      : "";
+    const content = `${logo}<span>${name}</span>`;
+    const inner = supporter.url
+      ? `<a href="${escapeHtml(supporter.url)}" target="_blank" rel="noopener">${content}</a>`
+      : content;
+    return `<li class="supporter">${inner}</li>`;
+  }).join("");
+
+  const title = SUPPORTERS.title
+    ? `<h2 class="supporters-title">${escapeHtml(SUPPORTERS.title)}</h2>`
+    : "";
+
+  return `
+    <section class="supporters" aria-label="${escapeHtml(SUPPORTERS.title || "Sostenitori")}">
+      <div class="wrap">
+        ${title}
+        ${items ? `<ul class="supporters-list">${items}</ul>` : ""}
+        ${thanks.length ? `<div class="supporters-thanks">${paragraphsHtml(thanks)}</div>` : ""}
+      </div>
+    </section>`;
 }
 
 

@@ -60,6 +60,32 @@ const MENU = [
 ];
 
 
+/* ---------- Sostenitori ----------
+   Compaiono in fondo a ogni pagina, nel piè di pagina: gli stemmi (o i
+   loghi) uno accanto all'altro e, sotto, le righe di ringraziamento.
+
+   title:   la scritta piccola sopra gli stemmi (lascia "" per toglierla)
+   thanks:  il ringraziamento, tra apici inversi ` `. Una riga vuota
+            inizia un nuovo paragrafo (lascia `` per toglierlo)
+   list:    i sostenitori, nell'ordine in cui compaiono:
+     name:  il nome (si legge sotto lo stemma, e lo leggono i lettori
+            di schermo)
+     logo:  lo stemma, a partire dalla cartella principale, ad esempio
+            "photos/Sostenitori/comune.png". Meglio un PNG o SVG con lo
+            sfondo trasparente. Senza logo compare solo il nome
+     url:   il sito del sostenitore (lascia "" se non serve il link)
+
+   Con list vuota e thanks vuoto la sezione non compare. */
+
+const SUPPORTERS = {
+  title: "Con il sostegno di",
+  thanks: `Un particolare ringraziamento va al Grande Ufficiale Narciso Cilloni e alla moglie Imelde.`,
+  list: [
+    { name: "Comune di Quattro Castella", logo: "photos/Sostenitori/Quattro_Castella-Stemma.svg", url: "" },
+  ],
+};
+
+
 /* ---------- Gruppi ----------
    L'orchestra e gli altri gruppi dell'associazione. Nelle pagine
    Concerti, Archivio, Componenti, Galleria e Storia compare un

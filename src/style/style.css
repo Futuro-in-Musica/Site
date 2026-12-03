@@ -2213,6 +2213,86 @@ textarea {
   color: var(--ink);
 }
 
+/* Sostenitori: stemmi e ringraziamenti, sopra la riga con nome ed email */
+.supporters {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-footer .supporters .wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.supporters-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.supporters-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.25rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.supporter,
+.supporter a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  max-width: 9rem;
+}
+
+.supporter a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.supporter a:hover span {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.supporter img {
+  display: block;
+  height: 4.5rem;
+  width: auto;
+  max-width: 9rem;
+  object-fit: contain;
+}
+
+.supporter span {
+  font-size: .8rem;
+  line-height: 1.3;
+}
+
+.supporters-thanks {
+  max-width: 36rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.site-footer .supporters-thanks p + p {
+  margin-top: .5rem;
+}
+
 
 /* ---------- 14. Animazioni ---------- */
 

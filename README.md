@@ -32,6 +32,7 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 | codice fiscale (5 per mille)          | `src/scripts/data.js` → `SITE`              |
 | link a Facebook e Instagram           | `src/scripts/data.js` → `SITE` (lascia `""` per nascondere il pulsante) |
 | voci del menu                         | `src/scripts/data.js` → `MENU`              |
+| sostenitori e ringraziamenti (piè di pagina) | `src/scripts/data.js` → `SUPPORTERS`, stemmi in `photos/Sostenitori/` |
 | concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
 | volantini dei concerti                | `photos/Volantini/`, con la data nel nome (si collegano da soli) |
 | programmi dei concerti in PDF         | `photos/program/`, con la data nel nome (si collegano da soli) |
@@ -77,6 +78,31 @@ di qualunque gruppo.
 Per aggiungere un gruppo: una riga in `GROUPS`
 (es. `{ id: "coro", name: "Coro" }`), un elenco in `PLAYERS` e i
 blocchi `data-group="coro"` in `storia.html`.
+
+## Sostenitori nel piè di pagina
+
+In fondo a ogni pagina, sopra nome ed email, compaiono gli stemmi (o i
+loghi) dei sostenitori e qualche riga di ringraziamento. Si scrivono in
+`SUPPORTERS`, in `data.js`:
+
+```js
+const SUPPORTERS = {
+  title: "Con il sostegno di",
+  thanks: `Un grazie di cuore a…`,
+  list: [
+    { name: "Comune di …", logo: "photos/Sostenitori/comune.png", url: "https://…" },
+  ],
+};
+```
+
+- Metti gli stemmi in `photos/Sostenitori/`, meglio PNG o SVG con lo
+  sfondo trasparente: sono alti circa 70 pixel, quindi bastano immagini
+  piccole (300 pixel di altezza è già abbondante).
+- `url` è facoltativo: con il link, cliccando lo stemma si apre il sito
+  del sostenitore.
+- Se uno stemma non si trova compare solo il nome; lo script di
+  pubblicazione lo segnala tra i "Da controllare".
+- Con `list: []` e `` thanks: `` `` la sezione sparisce.
 
 ## Direttori, maestri e collaboratori passati
 
