@@ -14,8 +14,30 @@
    così funzionano sia dalla pagina iniziale sia dalle pagine in src/pages/. */
 const SITE_ROOT = new URL("../../", document.currentScript.src);
 
+/* Indirizzi corti: lo script di pubblicazione copia ogni pagina di
+   src/pages/ in una cartella con il suo nome (concerti/index.html) e le
+   elenca in PAGINE_CORTE (in elenco-foto.js). Allora i link portano a
+   sito.it/concerti/ invece di sito.it/src/pages/concerti.html, e il nome
+   del sito a sito.it/ invece di sito.it/index.html.
+   Aprendo il sito dal computer (file://) restano gli indirizzi lunghi. */
+const SHORT_PAGES = location.protocol !== "file:" && typeof PAGINE_CORTE !== "undefined"
+  ? new Set(PAGINE_CORTE)
+  : new Set();
+const PAGES_PATH = new URL("src/pages/", SITE_ROOT).pathname;
+
+/** Indirizzo di una pagina del sito → il suo indirizzo corto, se c'è
+    (con gli eventuali ?… e #… di prima). Gli altri indirizzi restano uguali. */
+function shortUrl(href) {
+  const url = new URL(href, SITE_ROOT);
+  if (url.origin !== SITE_ROOT.origin || !SHORT_PAGES.size) return url.href;
+  const page = url.pathname.startsWith(PAGES_PATH) && url.pathname.slice(PAGES_PATH.length).match(/^([^/]+)\.html$/);
+  if (page && SHORT_PAGES.has(page[1])) url.pathname = `${SITE_ROOT.pathname}${page[1]}/`;
+  else if (url.pathname === `${SITE_ROOT.pathname}index.html`) url.pathname = SITE_ROOT.pathname;
+  return url.href;
+}
+
 /** Percorso di data.js (es. "photos/Galleria/001.jpg") → indirizzo completo. */
-const siteUrl = (path) => new URL(path, SITE_ROOT).href;
+const siteUrl = (path) => shortUrl(new URL(path, SITE_ROOT).href);
 
 /** Indirizzo di una pagina del sito (es. "contatti.html"). */
 const pageUrl = (name) => siteUrl(`src/pages/${name}`);
@@ -84,18 +106,29 @@ const NOTE_PATH = "M9 17.5a3 3 0 1 1-2-2.83V5l12-2v11.5a3 3 0 1 1-2-2.83V6.36L9 
 /** Toglie "index.html" finale, così "/" e "/index.html" coincidono. */
 const normalizePath = (path) => path.replace(/index\.html$/, "");
 
+/** Vale anche se la pagina è aperta con il vecchio indirizzo lungo. */
 function isCurrentPage(url) {
-  return normalizePath(url.pathname) === normalizePath(location.pathname);
+  const path = (href) => normalizePath(new URL(shortUrl(href)).pathname);
+  return path(url.href) === path(location.href);
+}
+
+/** Link scritti direttamente nelle pagine HTML → indirizzi corti. */
+function initShortLinks() {
+  if (!SHORT_PAGES.size) return;
+  for (const link of document.querySelectorAll("a[href]")) {
+    const short = shortUrl(link.href);
+    if (short !== link.href) link.href = short;
+  }
 }
 
 function initHeader() {
   const header = document.querySelector(".site-header");
   if (!header) return;
 
-  const homeUrl = new URL("index.html", SITE_ROOT);
+  const homeUrl = new URL(siteUrl("index.html"));
 
   const items = MENU.map((item) => {
-    const url = new URL(item.href, SITE_ROOT);
+    const url = new URL(siteUrl(item.href));
     const current = isCurrentPage(url) ? ' aria-current="page"' : "";
     return `<li><a href="${url.href}"${current}>${escapeHtml(item.label)}</a></li>`;
   }).join("");
@@ -119,7 +152,7 @@ function initFooter() {
   const footer = document.querySelector(".site-footer");
   if (!footer) return;
 
-  const homeUrl = new URL("index.html", SITE_ROOT);
+  const homeUrl = new URL(siteUrl("index.html"));
   const privacyUrl = new URL(pageUrl("privacy.html"));
   const name = escapeHtml(SITE.name);
   const email = escapeHtml(SITE.email);
@@ -1874,6 +1907,7 @@ function initMobileMenu() {
 
 initHeader();
 initFooter();
+initShortLinks();
 initGroupSwitch();
 initHero();
 initSiteInfo();

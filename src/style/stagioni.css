@@ -62,6 +62,10 @@
 .tema-lucine .c2 { background: #4fa36b; }
 .tema-lucine .c3 { background: #4d8fd6; }
 
+/* Con il menu aperto sul telefono le voci scorrono: le lucine finirebbero
+   in mezzo al menu, quindi si nascondono finché il menu non si chiude */
+.site-header.is-open .tema-lucine { display: none; }
+
 /* Sul telefono metà lucine, più distanziate */
 @media (max-width: 700px) {
   .tema-lucine i:nth-child(even) { display: none; }

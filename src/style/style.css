@@ -2499,6 +2499,16 @@ textarea {
     display: block;
   }
 
+    /* L'intestazione resta ferma in cima: aperto, il menu può essere più
+     alto dello schermo (telefono in orizzontale). Allora non supera
+     l'altezza dello schermo e le voci scorrono al suo interno. */
+  .site-header.is-open {
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .main-nav ul {
     flex-direction: column;
     gap: 0;

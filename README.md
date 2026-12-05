@@ -22,6 +22,8 @@ src/
 eventi/               pagine degli eventi: le crea Cloudflare a ogni
                       pubblicazione, NON vanno su GitHub e non si modificano
                       (lo stesso vale per src/scripts/elenco-foto.js)
+concerti/ galleria/…  copie delle pagine per gli indirizzi corti: le crea
+                      lo script di pubblicazione, come eventi/
 .htaccess             regole di sicurezza per il server di Aruba
 .gitignore            file che non devono finire su GitHub
 ```
@@ -159,6 +161,37 @@ nella pagina Componenti. Per ciascuno: nome, ruolo, gruppo, foto, anni,
   scelto ha almeno un collaboratore passato.
 - Senza foto (o se la foto non si trova) compare il cerchio con le
   iniziali.
+
+## Indirizzi delle pagine
+
+Ogni pagina si apre con un indirizzo corto: `sito.it/concerti/`,
+`sito.it/galleria/`, `sito.it/contatti/`… (il nome del file senza
+`.html`), e il nome del sito porta a `sito.it/`.
+
+- Le crea lo **script di pubblicazione**: copia ogni pagina di
+  `src/pages/` in una cartella con il suo nome (`concerti/index.html`).
+  Le pagine da modificare restano quelle di `src/pages/`: le cartelle si
+  ricreano a ogni pubblicazione e non vanno modificate né salvate su
+  GitHub (sono in `.gitignore`).
+- **I link** (menu, pulsanti, link nei testi come `contatti.html` o
+  `src/pages/concerti.html`) diventano da soli indirizzi corti: in
+  `data.js` e nelle pagine si continuano a scrivere come prima.
+- **Una pagina nuova** (es. `src/pages/rassegna.html`) ha da sola il suo
+  indirizzo `sito.it/rassegna/`. Aggiungi `/rassegna/` a `.gitignore`.
+  Il nome del file deve essere tutto minuscolo, senza spazi né accenti
+  (usa il trattino: `nuova-pagina.html`), e diverso dalle cartelle che
+  ci sono già (`photos`, `fonts`, `eventi`, `src`): altrimenti la pagina
+  resta con l'indirizzo lungo e lo script lo segnala tra i "Da controllare".
+- **I vecchi indirizzi** (`…/src/pages/concerti.html`, magari salvati o
+  condivisi su WhatsApp) portano da soli a quelli corti, con gli eventuali
+  `?gruppo=…` e `#…`: lo fa una regola in `.htaccess`, quindi solo sul
+  sito pubblicato su Aruba. Non vale per `evento.html`, il modello degli
+  eventi. Unico caso da evitare: una pagina con lo stesso nome di una
+  cartella che c'è già (es. `photos.html`) non ha l'indirizzo corto e il
+  suo indirizzo porterebbe alla cartella. Lo script la segnala tra i
+  "Da controllare": rinominala.
+- Aprendo il sito dal computer, senza lanciare lo script, i link usano
+  gli indirizzi lunghi, come prima.
 
 ## Temi di Natale e Pasqua
 
@@ -464,6 +497,8 @@ alcune regole di sicurezza:
   inserire del codice in una pagina, il browser non lo eseguirebbe. Unica
   eccezione: il modulo contatti, che invia a Web3Forms;
 - altri siti non possono mostrare il sito dentro le loro pagine.
+- i vecchi indirizzi delle pagine (`src/pages/…html`) portano a quelli
+  corti (vedi "Indirizzi delle pagine").
 
 Inoltre comprime le pagine e dice ai browser per quanto tenere i file
 (le modifiche a `data.js` si vedono subito, le foto dopo al massimo un

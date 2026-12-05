@@ -14,6 +14,9 @@
    pagine di src/pages/, con il loro <title>, la loro descrizione e la
    foto photos/orchestra.jpg.
 
+   Copia ogni pagina di src/pages/ in una cartella con il suo nome
+   (concerti/index.html), così si apre con l'indirizzo corto sito.it/concerti/.
+
    Controlla che le foto non contengano la posizione GPS; durante la
    pubblicazione la toglie dalle copie che vanno online (vedi gps.mjs).
 
@@ -27,7 +30,7 @@
    lo script si ferma e la pubblicazione non avviene: il sito resta com'era.
    ===================================================================== */
 
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, readdirSync, mkdirSync, rmSync, existsSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -289,6 +292,9 @@ const pages = ["index.html", ...readdirSync(join(ROOT, "src/pages"))
   .sort()
   .map((name) => `src/pages/${name}`)];
 
+/** "src/pages/concerti.html" → "concerti" */
+const shortName = (page) => page.split("/").pop().replace(/\.html$/, "");
+
 const decodeHtml = (text) => text
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
@@ -308,7 +314,9 @@ for (const page of pages) {
   const pageTitle = decodeHtml(html.match(/<title>(.*?)<\/title>/s)?.[1].trim() ?? SITE.name);
   const description = decodeHtml(html.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? "");
   const title = pageTitle.replace(` · ${SITE.name}`, "");
-  const url = absolute(page === "index.html" ? "" : page);
+  // L'indirizzo ufficiale è quello corto (sito.it/concerti/), anche per la
+  // pagina in src/pages/ da cui è copiata
+  const url = absolute(page === "index.html" ? "" : `${shortName(page)}/`);
   const image = hasPreviewImage ? absolute(PREVIEW_IMAGE) : "";
 
   const meta = [
@@ -335,6 +343,57 @@ for (const page of pages) {
 }
 
 
+/* ---------- Indirizzi corti delle pagine ---------- */
+
+// Ogni pagina di src/pages/ (tranne il modello degli eventi) viene copiata
+// in una cartella con il suo nome: src/pages/concerti.html → concerti/index.html,
+// che si apre come sito.it/concerti/. I percorsi si sistemano come per gli
+// eventi. site.js porta tutti i link agli indirizzi corti, ma solo per le
+// pagine elencate in PAGINE_CORTE (in elenco-foto.js).
+// Le cartelle create hanno in cima il commento SHORT_PAGE_MARK: solo quelle
+// si possono sostituire o cancellare, mai una cartella vera con lo stesso nome.
+const SHORT_PAGE_MARK = "<!-- PAGINA CORTA: la crea src/tools/genera-pagine-eventi.mjs a ogni pubblicazione, non modificarla -->";
+const isShortPageDir = (dir) => {
+  const index = join(dir, "index.html");
+  return existsSync(index) && readFileSync(index, "utf8").includes(SHORT_PAGE_MARK);
+};
+
+const shortPages = [];
+for (const page of pages.filter((page) => page !== "index.html")) {
+  const name = shortName(page);
+  const outDir = join(ROOT, name);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
+    warn(`${page}: il nome contiene lettere maiuscole, spazi o accenti, quindi la pagina non ha l'indirizzo corto (rinominala, es. "${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html").`);
+    continue;
+  }
+  if (existsSync(outDir) && !isShortPageDir(outDir)) {
+    warn(`${page}: esiste già una cartella "${name}/" nella cartella principale, quindi la pagina non ha l'indirizzo corto (rinomina la pagina).`);
+    continue;
+  }
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir);
+  const html = rebasePaths(readFileSync(join(ROOT, page), "utf8"), outDir)
+    .replace(/^(<!DOCTYPE html>)/i, `$1\n${SHORT_PAGE_MARK}`);
+  writeFileSync(join(outDir, "index.html"), html);
+  shortPages.push(name);
+}
+
+// Cartelle di pagine che non ci sono più (pagina tolta o rinominata)
+for (const name of readdirSync(ROOT)) {
+  const dir = join(ROOT, name);
+  if (!shortPages.includes(name) && statSync(dir).isDirectory() && isShortPageDir(dir)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+appendFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
+  "",
+  "/* Pagine con l'indirizzo corto (es. sito.it/concerti/), create nella cartella principale. */",
+  `const PAGINE_CORTE = ${JSON.stringify(shortPages)};`,
+  "",
+].join("\n"));
+
+
 /* ---------- Posizione GPS nelle foto ---------- */
 
 // Le foto del telefono spesso contengono il luogo in cui sono state
@@ -357,6 +416,7 @@ if (gpsPhotos.length) {
 console.log(`Create ${events.length} pagine in eventi/:`);
 events.forEach((event) => console.log(`  ${eventPath(event)}`));
 console.log(`\nAnteprima dei link aggiornata in ${pages.length} pagine.`);
+console.log(`Indirizzi corti per ${shortPages.length} pagine: ${shortPages.map((name) => `${name}/`).join(", ")}.`);
 const photoCount = gallery.reduce((sum, album) => sum + album.photos.length, 0);
 console.log(`Foto negli album: ${photoCount} (elenco in src/scripts/elenco-foto.js).`);
 const posterEvents = events.filter((event) => event.autoPoster);

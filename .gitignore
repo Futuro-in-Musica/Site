@@ -13,5 +13,19 @@ desktop.ini
 /eventi/
 /src/scripts/elenco-foto.js
 
+# Pagine con l'indirizzo corto (sito.it/concerti/): le crea lo script di
+# pubblicazione copiando src/pages/. Per una pagina nuova aggiungi qui la
+# sua cartella (es. /nuova-pagina/)
+/archivio/
+/associazione/
+/attivita/
+/componenti/
+/concerti/
+/contatti/
+/galleria/
+/persona/
+/privacy/
+/storia/
+
 # Pacchetti di Node.js (il sito non ne usa, ma per sicurezza)
 node_modules/
