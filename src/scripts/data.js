@@ -94,6 +94,22 @@ const MENU = [
   { label: "Contatti",     href: "src/pages/contatti.html" },
 ];
 
+/* ---------- Temi di stagione ----------
+   Nei periodi di festa il sito si veste da solo:
+   natale:  dal 1 dicembre al 6 gennaio. Neve che cade dietro al
+            contenuto, cappellino sulla nota del logo, lucine sotto il menu.
+   pasqua:  dalla domenica delle Palme al lunedì dell'Angelo (la data
+            cambia ogni anno e si calcola da sola). Petali che cadono
+            dietro al contenuto, ovetto accanto al nome.
+   true = acceso, false = spento.
+   Anteprima in qualunque giorno: aggiungi all'indirizzo ?tema=natale
+   oppure ?tema=pasqua (es. concerti.html?tema=natale).
+*/
+
+const TEMI = {
+  natale: true,
+  pasqua: true,
+};
 
 /* ---------- Sostenitori ----------
    Compaiono in fondo a ogni pagina, nel piè di pagina: gli stemmi (o i

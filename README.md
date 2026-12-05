@@ -49,6 +49,7 @@ eventi/               pagine degli eventi: le crea Cloudflare a ogni
 | testi di storia, associazione, contatti | il file `.html` in `src/pages/`           |
 | informativa privacy                   | `src/pages/privacy.html`                    |
 | colori e caratteri                    | `src/style/style.css`, sezione 1            |
+| temi di Natale e Pasqua (accesi o spenti) | `src/scripts/data.js` → `TEMI`         |
 
 Gli eventi passati si spostano da soli nell'Archivio (e gli ultimi tre
 compaiono anche in fondo alla pagina Concerti).
@@ -158,6 +159,35 @@ nella pagina Componenti. Per ciascuno: nome, ruolo, gruppo, foto, anni,
   scelto ha almeno un collaboratore passato.
 - Senza foto (o se la foto non si trova) compare il cerchio con le
   iniziali.
+
+## Temi di Natale e Pasqua
+
+Nei periodi di festa il sito si veste da solo, senza fare niente:
+
+- **Natale**, dal 1 dicembre al 6 gennaio: neve che cade dietro al
+  contenuto (testi, schede e foto restano sopra), un cappellino rosso
+  sulla nota del logo e una fila di lucine sotto il menu.
+- **Pasqua**, dalla domenica delle Palme al lunedì dell'Angelo: petali
+  color pastello che cadono dietro al contenuto e un ovetto accanto al
+  nome. La data di Pasqua cambia ogni anno e si calcola da sola.
+
+Per spegnere un tema, in `data.js` → `TEMI` scrivi `false` al posto di
+`true` (es. `natale: false`).
+
+**Anteprima**: per vedere un tema in qualunque giorno, aggiungi
+all'indirizzo di una pagina `?tema=natale` o `?tema=pasqua`
+(es. `…/src/pages/concerti.html?tema=natale`). Funziona anche con il
+tema spento, quindi si può provare prima di accenderlo.
+
+- Al centro, dietro ai testi, i fiocchi sono più tenui che ai lati.
+- Il riquadro con la foto in cima alla pagina iniziale copre la neve,
+  come ogni altro contenuto.
+- Chi ha attivato "riduci movimento" sul telefono o sul computer vede
+  solo le decorazioni, senza neve né petali. Quando la scheda del
+  browser non è in primo piano la neve si ferma e non consuma batteria.
+- Il codice è in `src/scripts/stagioni.js` (date, colori, quantità di
+  neve), lo stile in `src/style/stagioni.css`. Lo carica `site.js`, quindi
+  vale da solo anche per le pagine nuove.
 
 ## Le tappe nella Storia
 

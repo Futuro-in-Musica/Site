@@ -1889,3 +1889,10 @@ initSupportAndSocial();
 initContactForm();
 initRevealOnScroll();
 initMobileMenu();
+
+// Temi di Natale e Pasqua (neve, petali, decorazioni): sono in un file a
+// parte, src/scripts/stagioni.js, che si accende da solo nei giorni di festa.
+// Si carica da qui, così non serve aggiungerlo a ogni pagina.
+const seasonsScript = document.createElement("script");
+seasonsScript.src = new URL("src/scripts/stagioni.js", SITE_ROOT).href;
+document.body.append(seasonsScript);
