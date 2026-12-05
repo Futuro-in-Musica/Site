@@ -1,0 +1,80 @@
+# =====================================================================
+#  REGOLE PER IL SERVER (hosting Linux di Aruba)
+#  Protezioni in più per i visitatori del sito. Va nella cartella
+#  principale, accanto a index.html.
+#
+#  SE DOPO LA PUBBLICAZIONE IL SITO MOSTRA "Errore 500" (Internal Server
+#  Error): cancella questo file dal pannello di Aruba (File Manager) o via
+#  FTP, e il sito torna subito come prima. Poi scrivi a chi lo segue.
+#
+#  Ogni blocco <IfModule …> si applica solo se il server ha quel modulo:
+#  se manca, il blocco viene ignorato senza errori.
+# =====================================================================
+
+
+# ---------- Niente elenco dei file nelle cartelle ----------
+# Senza questa riga, aprendo ad esempio /photos/Galleria/ nel browser si
+# vedrebbe l'elenco di tutte le foto, anche quelle non pubblicate negli album.
+Options -Indexes
+
+
+# ---------- File che non devono essere aperti dai visitatori ----------
+# File e cartelle nascosti (.git, .github, .DS_Store, il registro dei
+# caricamenti FTP .ftp-deploy-sync-state.json…), le istruzioni e gli
+# strumenti di pubblicazione. Resta aperta .well-known/, che serve al
+# rinnovo del certificato https.
+<IfModule mod_alias.c>
+  RedirectMatch 404 "/\.(?!well-known/)"
+  RedirectMatch 404 "/README\.md$"
+  RedirectMatch 404 "/src/tools/"
+</IfModule>
+
+
+# ---------- Intestazioni di sicurezza ----------
+<IfModule mod_headers.c>
+  # Il sito può caricare solo i propri file (script, stili, caratteri,
+  # foto). Unica eccezione: il modulo contatti invia a api.web3forms.com.
+  # Se un giorno aggiungi un servizio esterno (un video di YouTube, una
+  # mappa…) e non compare, va aggiunto qui.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com; frame-src 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+
+  # Altri siti non possono mostrare il sito dentro le loro pagine
+  # (per imbrogliare i visitatori facendoli cliccare dove non vogliono).
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  # Il browser non deve "indovinare" il tipo di un file.
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Quando si clicca un link verso un altro sito, quel sito vede solo
+  # l'indirizzo principale, non la pagina da cui si arriva.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Il sito non usa fotocamera, microfono e posizione: li blocca.
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+  # Dice ai browser di usare sempre https. Da attivare (togliendo il #
+  # all'inizio della riga) solo quando https funziona da qualche settimana
+  # senza problemi: una volta attivo, se il certificato smette di
+  # funzionare i visitatori non riescono più ad aprire il sito.
+  # Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+
+# ---------- Velocità: file compressi e memoria del browser ----------
+# Testi compressi: le pagine arrivano più in fretta.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Quanto tempo il browser può tenere un file senza richiederlo.
+# Pagine, script e stili: si ricontrollano ogni volta, così le modifiche
+# a data.js si vedono subito. Foto: un giorno. Caratteri: un anno.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 day"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 0 seconds"
+  ExpiresByType text/javascript "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>

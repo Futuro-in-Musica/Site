@@ -1,6 +1,17 @@
-.DS_Store
+# File che non devono finire su GitHub (e quindi nemmeno sul sito).
 
-# Elenco delle foto: lo crea lo script di pubblicazione
-src/scripts/elenco-foto.js
-# Gli eventi generati si possono non caricare
-eventi/
+# File nascosti creati da Mac e Windows: non servono al sito e
+# rivelano i nomi dei file nelle cartelle
+.DS_Store
+._*
+__MACOSX/
+Thumbs.db
+desktop.ini
+
+# Creati dallo script di pubblicazione a ogni pubblicazione:
+# non si modificano e non vanno su GitHub (vedi README)
+/eventi/
+/src/scripts/elenco-foto.js
+
+# Pacchetti di Node.js (il sito non ne usa, ma per sicurezza)
+node_modules/

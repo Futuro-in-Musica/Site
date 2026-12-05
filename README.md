@@ -16,11 +16,14 @@ src/
   scripts/shared.js   funzioni usate sia dal sito sia dallo script di pubblicazione
   scripts/site.js     il codice che costruisce le pagine
   style/style.css     lo stile (colori, caratteri, impaginazione)
-  tools/              strumento per creare gli album e script che crea
-                      le pagine degli eventi (non fanno parte del sito)
+  tools/              strumento per creare gli album, script che crea
+                      le pagine degli eventi e script che toglie la
+                      posizione GPS dalle foto (non fanno parte del sito)
 eventi/               pagine degli eventi: le crea Cloudflare a ogni
                       pubblicazione, NON vanno su GitHub e non si modificano
                       (lo stesso vale per src/scripts/elenco-foto.js)
+.htaccess             regole di sicurezza per il server di Aruba
+.gitignore            file che non devono finire su GitHub
 ```
 
 ## Cosa modificare
@@ -405,6 +408,9 @@ Da fare una volta sola:
 
 Se il primo tentativo si ferma con un errore di certificato o di
 collegamento, aggiungi tra le Variables `FTP_PROTOCOL` = `ftp`.
+Attenzione: con `ftp` la password viaggia senza protezione. Usalo solo
+se proprio non c'è altro modo, e in quel caso cambia spesso la password
+FTP dal pannello di Aruba.
 
 Il certificato per https è incluso nell'hosting Linux di Aruba. Usa
 un posto solo alla volta: se pubblichi su Aruba, scollega il progetto
@@ -414,6 +420,77 @@ da Cloudflare (e viceversa), così non esistono due copie del sito.
 articoli si aprono comunque (tramite `src/pages/evento.html?e=…`). Per
 vedere le pagine esattamente come online serve [Node.js](https://nodejs.org):
 dalla cartella del sito lancia `node src/tools/genera-pagine-eventi.mjs`.
+
+### Le regole del server (`.htaccess`)
+
+Il file `.htaccess`, nella cartella principale, dà al server di Aruba
+alcune regole di sicurezza:
+
+- nessuno può vedere l'**elenco dei file** di una cartella (ad esempio
+  tutte le foto di `photos/`, anche quelle non pubblicate negli album);
+- non si possono aprire i file nascosti (`.git`, `.DS_Store`, il
+  registro dei caricamenti FTP), il README e gli script di `src/tools/`;
+- il sito può caricare **solo i propri file**: se qualcuno riuscisse a
+  inserire del codice in una pagina, il browser non lo eseguirebbe. Unica
+  eccezione: il modulo contatti, che invia a Web3Forms;
+- altri siti non possono mostrare il sito dentro le loro pagine.
+
+Inoltre comprime le pagine e dice ai browser per quanto tenere i file
+(le modifiche a `data.js` si vedono subito, le foto dopo al massimo un
+giorno).
+
+- **Se dopo la pubblicazione il sito mostra "Errore 500"**, cancella
+  `.htaccess` dal File Manager del pannello di Aruba (o via FTP): il sito
+  torna subito come prima. Succede solo se il piano di hosting non
+  permette una delle regole.
+- **Se aggiungi un servizio esterno** (un video di YouTube, una mappa,
+  un modulo diverso…) e non compare, va aggiunto alla riga
+  `Content-Security-Policy` di `.htaccess`.
+- La riga `Strict-Transport-Security` (https obbligatorio) è spenta: le
+  istruzioni per attivarla sono nel file.
+
+### File che non vanno su GitHub (`.gitignore`)
+
+`.gitignore` elenca i file che GitHub deve ignorare: i file nascosti
+creati da Mac e Windows (`.DS_Store`, `Thumbs.db`…) e quelli creati
+dallo script di pubblicazione (`eventi/`, `src/scripts/elenco-foto.js`).
+Così non finiscono nemmeno sul sito.
+
+Vale solo per i file nuovi: quelli già salvati su GitHub restano. Per
+toglierli, cancellali da GitHub (o con GitHub Desktop) una volta sola.
+
+## Posizione GPS nelle foto
+
+Le foto scattate col telefono contengono quasi sempre, nascosto, il
+**luogo in cui sono state scattate**. Chi scarica la foto dal sito
+potrebbe leggerlo: una foto fatta a casa rivela l'indirizzo di casa.
+
+- **Lo script di pubblicazione controlla tutte le foto** di `photos/` e
+  le elenca tra i "Da controllare".
+- **Durante la pubblicazione** (GitHub o Cloudflare) toglie la posizione
+  dalle copie che vanno online: sul sito le foto non la contengono
+  anche se nessuno legge gli avvisi.
+- **Nelle foto su GitHub però resta.** Per toglierla anche lì, dalla
+  cartella del sito, sul computer (serve [Node.js](https://nodejs.org)):
+
+  ```
+  node src/tools/togli-gps.mjs
+  ```
+
+  Lo script toglie la posizione da tutte le foto di `photos/` ed elenca
+  quelle cambiate: poi salvale su GitHub come ogni altra modifica. Per
+  una cartella sola: `node src/tools/togli-gps.mjs photos/Galleria`.
+  L'immagine resta identica: si cancellano solo i dati della posizione.
+- Se il repository su GitHub è pubblico, le versioni vecchie delle foto
+  restano nella sua cronologia. Il modo più semplice per evitarlo è
+  tenere il repository **privato** (Settings → General → Danger Zone →
+  Change visibility): il sito su Aruba funziona lo stesso.
+- Meglio ancora, togli la posizione prima di caricarle: su iPhone,
+  quando condividi una foto tocca **Opzioni** in alto e spegni
+  **Posizione**; su Mac, in Anteprima: **Strumenti → Mostra ispettore →
+  (i) → GPS → Rimuovi informazioni sulla posizione**.
+
+Funziona con le foto JPG, PNG e WebP.
 
 ## Galleria
 

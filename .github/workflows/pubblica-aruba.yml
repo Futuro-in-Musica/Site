@@ -1,7 +1,8 @@
 # =====================================================================
 # PUBBLICAZIONE SU ARUBA
 # A ogni modifica salvata su GitHub (ramo "main"):
-#   1. crea le pagine degli eventi (src/tools/genera-pagine-eventi.mjs)
+#   1. crea le pagine degli eventi e toglie la posizione GPS dalle foto
+#      che vanno online (src/tools/genera-pagine-eventi.mjs)
 #   2. carica su Aruba via FTP solo i file cambiati, e cancella quelli tolti
 #
 # Da impostare una volta sola, su GitHub:
@@ -13,17 +14,20 @@
 #                         FTP_DIR       cartella del sito sul server, con la
 #                                       "/" finale (se manca: la principale, ./)
 #                         FTP_PROTOCOL  "ftp" se il collegamento sicuro
-#                                       (ftps, quello predefinito) non funziona
+#                                       (ftps, quello predefinito) non funziona.
+#                                       Con "ftp" la password viaggia senza
+#                                       protezione: usalo solo se non c'è altro.
 #
 # Si può lanciare anche a mano: scheda "Actions" → "Pubblica su Aruba"
-# → "Run workflow". Se qualcosa va storto GitHub manda un'email e il
-# sito resta com'era.
+# → "Run workflow". Se qualcosa va storto GitHub manda un'email.
 # =====================================================================
 
 name: Pubblica su Aruba
 
 on:
   push:
+    # Il nome del ramo deve essere scritto esattamente come su GitHub,
+    # maiuscole comprese ("main" e "Main" sono rami diversi)
     branches: [Main]
   workflow_dispatch:
 
@@ -32,6 +36,10 @@ concurrency:
   group: pubblica-aruba
   cancel-in-progress: false
 
+# La pubblicazione può solo leggere il repository, non modificarlo
+permissions:
+  contents: read
+
 jobs:
   pubblica:
     runs-on: ubuntu-latest
@@ -39,18 +47,22 @@ jobs:
 
     steps:
       - name: Prende i file del sito
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Prepara Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - name: Crea le pagine degli eventi
+      - name: Crea le pagine degli eventi e toglie la posizione GPS dalle foto
         run: node src/tools/genera-pagine-eventi.mjs
 
+      # Questo strumento riceve la password FTP: è fissato a una versione
+      # precisa (v4.4.0) con il suo codice, così non può cambiare a nostra insaputa
       - name: Carica su Aruba (solo i file cambiati)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -62,6 +74,10 @@ jobs:
             **/.git*
             **/.git*/**
             **/.DS_Store
+            **/._*
+            **/__MACOSX/**
+            **/Thumbs.db
+            **/desktop.ini
             .github/**
             src/tools/**
             README.md

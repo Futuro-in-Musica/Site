@@ -341,6 +341,10 @@ const PLAYERS = {
       { name: "Donatella Romei"},
       { name: "Camilla Vescovi"},
       { name: "Angelica Zatelli"},
+      { name: "Maddalena "},
+      { name: "Arianna "},
+      { name: "Aida "},
+      { name: " "},
     ],
     "Clarinetti": [
       { name: "Gianluca Filippini"},
@@ -351,6 +355,7 @@ const PLAYERS = {
       { name: "Leonardo Scarascia"},
       { name: "Luca Secchi"},
       { name: "Tommaso Vezzosi"},
+      { name: "Eva "}
     ],
     "Sassofoni": [
       { name: "Emanuele Alberti"},
@@ -364,18 +369,21 @@ const PLAYERS = {
     ],
     "Chitarre": [
       { name: "Emanuele Leone"},
-      { name: "Daniele Morelli"},            
+      { name: "Daniele Morelli"},
       { name: "Valentina Paterakis"},
       { name: "Anna Vezzani"},
+      { name: "Yi "},
     ],
     "Tastiere": [
       { name: "Clarissa Giuranno"},
       { name: "Francesco Pallotti"},
       { name: "Maria Sara Vezzosi"},
+      { name: "Irene "}
     ],
     "Percussioni": [
       { name: "Alice Lugli" },
       { name: "Augusto Trolli" },
+      { name: "Ettore "},
     ],
     "Basso Elettrico": [
       { name: "Mattia Furin"},
@@ -670,7 +678,7 @@ const GALLERY = [
 
 const EVENTS = [
     {
-    date: "2026-12-18",
+    date: "2026-12-19",
     time: "21:00",
     title: "Concerto di Natale",
     place: "Chiesa di Quattro Castella, Quattro Castella (RE)",

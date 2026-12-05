@@ -14,6 +14,9 @@
    pagine di src/pages/, con il loro <title>, la loro descrizione e la
    foto photos/orchestra.jpg.
 
+   Controlla che le foto non contengano la posizione GPS; durante la
+   pubblicazione la toglie dalle copie che vanno online (vedi gps.mjs).
+
    Non va lanciato a mano: lo fa Cloudflare a ogni pubblicazione
    (comando di build: node src/tools/genera-pagine-eventi.mjs).
    Per provarlo sul computer, dalla cartella principale del sito:
@@ -28,6 +31,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { listPhotos, photosWithGps, removeGpsFromFile } from "./gps.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATE = join(ROOT, "src/pages/evento.html");
@@ -328,6 +332,25 @@ for (const page of pages) {
   }
   const updated = html.replace("</head>", `${meta}\n</head>`);
   if (updated !== original) writeFileSync(file, updated);
+}
+
+
+/* ---------- Posizione GPS nelle foto ---------- */
+
+// Le foto del telefono spesso contengono il luogo in cui sono state
+// scattate. Durante la pubblicazione (GitHub o Cloudflare) la posizione
+// si toglie dalle copie che vanno online, così non finisce mai sul sito
+// anche se nessuno legge questi avvisi; sul computer lo script avvisa
+// soltanto. In entrambi i casi gli originali vanno puliti con togli-gps.mjs.
+const PUBLISHING = Boolean(process.env.GITHUB_ACTIONS || process.env.CF_PAGES);
+const gpsPhotos = photosWithGps(listPhotos(join(ROOT, "photos")));
+if (gpsPhotos.length) {
+  if (PUBLISHING) gpsPhotos.forEach(removeGpsFromFile);
+  const shown = gpsPhotos.slice(0, 10).map((path) => `\n      ${relative(ROOT, path).split(sep).join("/")}`).join("");
+  const more = gpsPhotos.length > 10 ? `\n      … e altre ${gpsPhotos.length - 10}` : "";
+  warn(PUBLISHING
+    ? `${gpsPhotos.length} foto contenevano la posizione GPS (dove sono state scattate): è stata tolta dalle copie pubblicate, ma resta nelle foto su GitHub. Per toglierla anche lì, sul computer: node src/tools/togli-gps.mjs${shown}${more}`
+    : `${gpsPhotos.length} foto contengono la posizione GPS (dove sono state scattate). Per toglierla: node src/tools/togli-gps.mjs${shown}${more}`);
 }
 
 
