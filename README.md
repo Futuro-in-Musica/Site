@@ -40,7 +40,7 @@ concerti/ galleria/…  copie delle pagine per gli indirizzi corti: le crea
 | sostenitori e ringraziamenti (piè di pagina) | `src/scripts/data.js` → `SUPPORTERS`, stemmi in `photos/Sostenitori/` |
 | concerti, eventi, racconti, volantini | `src/scripts/data.js` → `EVENTS`            |
 | volantini dei concerti                | `photos/Volantini/`, con la data nel nome (si collegano da soli) |
-| programmi dei concerti in PDF         | `photos/program/`, con la data nel nome (si collegano da soli) |
+| programmi dei concerti in PDF         | `photos/Programma/`, con la data nel nome (si collegano da soli) |
 | gruppi (orchestra, ensemble jazz, …)  | `src/scripts/data.js` → `GROUPS`            |
 | componenti (un elenco per gruppo)     | `src/scripts/data.js` → `PLAYERS`           |
 | direttori, maestri, collaboratori passati | `src/scripts/data.js` → `CONDUCTORS`    |
@@ -292,7 +292,7 @@ Va bene anche un PDF: in quel caso compare solo il link.
 
 Oltre al testo breve in `program`, un concerto può avere il programma in
 PDF: compare il link **Programma (PDF)** da scaricare, nella scheda del
-concerto e nell'articolo. Metti il PDF in `photos/program/` chiamandolo
+concerto e nell'articolo. Metti il PDF in `photos/Programma/` chiamandolo
 con la data del concerto, come i volantini (es. `2026_12_08_Rivalta.pdf`,
 oppure `2026_12_programma_natale.pdf` → concerto di dicembre 2026 con
 "natale" nel titolo): il concerto lo prende **da solo**, con le stesse
@@ -301,7 +301,7 @@ trovati da soli.
 
 Se il PDF ha un nome diverso o quello trovato è sbagliato, scrivi il
 percorso nel campo `programFile` del concerto (es.
-`programFile: "photos/program/programma-natale.pdf"`); con
+`programFile: "photos/Programma/programma-natale.pdf"`); con
 `programFile: "nessuno"` il concerto resta senza PDF. Se non serve il
 testo, si può scrivere il percorso direttamente in `program`. La
 cartella si cambia in `data.js` → `SITE.programs`.

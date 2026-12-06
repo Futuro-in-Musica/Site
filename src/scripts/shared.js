@@ -596,18 +596,18 @@ const assignPosters = (events, files) =>
    Oltre al testo in "program", un evento può avere il programma in PDF,
    che compare come link "Programma (PDF)" da scaricare. Un evento senza
    "programFile" (o con programFile: "") prende da solo il PDF della
-   cartella SITE.programs (photos/program/) che ha nel nome la sua data,
+   cartella SITE.programs (photos/Programma/) che ha nel nome la sua data,
    con le stesse regole dei volantini:
      2026_12_08_Rivalta.pdf → evento del 2026-12-08
      2026_12_programma_natale.pdf → evento di dicembre 2026 con "natale"
                                     nel titolo o nel luogo
    programFile: "percorso" vale sempre; programFile: "nessuno" vuol dire
    nessun PDF. Va bene anche scrivere il percorso direttamente in
-   "program" (program: "photos/program/natale.pdf"): allora l'evento ha
+   "program" (program: "photos/Programma/natale.pdf"): allora l'evento ha
    il PDF e nessun testo. */
 
 /** Cartella dei programmi (SITE.programs in data.js), con la "/" finale. */
-const programFolder = () => (SITE.programs || "photos/program/").replace(/\/?$/, "/");
+const programFolder = () => (SITE.programs || "photos/Programma/").replace(/\/?$/, "/");
 
 /** Il PDF del programma scritto a mano nell'evento ("" se va cercato da solo). */
 const chosenProgramFile = (event) =>

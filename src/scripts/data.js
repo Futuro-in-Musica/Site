@@ -694,11 +694,11 @@ const GALLERY = [
    programFile: il programma in PDF, che compare come link
             "Programma (PDF)" da scaricare (anche insieme al testo di
             "program"). Di solito non serve: con "" (o senza programFile)
-            l'evento prende da solo il PDF di photos/program/ con la sua
+            l'evento prende da solo il PDF di photos/Programma/ con la sua
             data nel nome, es. 2026_12_08_Rivalta.pdf (stesse regole del
             volantino). Scrivilo solo se il PDF ha un nome diverso o se
             quello trovato è sbagliato, ad esempio
-            "photos/program/programma-natale.pdf"; programFile: "nessuno"
+            "photos/Programma/programma-natale.pdf"; programFile: "nessuno"
             vuol dire nessun PDF. Si può anche scrivere il percorso del
             PDF direttamente in "program": allora c'è il PDF ma nessun testo
    type:    etichetta, ad esempio "Trasferta", "Festival", "Rassegna".
