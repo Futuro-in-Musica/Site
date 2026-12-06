@@ -121,6 +121,12 @@ album**) · **Concerti** · **Festival** · **Trasferte**…
   (`type: "Trasferta"`, come "Busana 2018"); senza, sta sotto **Altro**.
 - La scelta si vede nell'indirizzo (es. `archivio.html?tipo=festival`):
   il link si può condividere.
+- **Frecce degli eventi**: aprendo un evento dall'Archivio, le frecce
+  "Evento precedente" e "Evento successivo" passano solo per gli eventi
+  passati con il gruppo e il tipo scelti, e si fermano al primo e
+  all'ultimo; "← Archivio eventi" riporta all'archivio con gli stessi
+  filtri. Aprendo un evento da altre pagine le frecce passano per tutti
+  gli eventi, anche quelli in calendario.
 
 ## Sostenitori nel piè di pagina
 

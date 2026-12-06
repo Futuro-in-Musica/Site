@@ -160,6 +160,8 @@ const SUPPORTERS = {
 const GROUPS = [
   { id: "orchestra", name: "Orchestra" },
   { id: "jazz",      name: "Ensemble jazz" },
+  { id: "classico",  name: "Ensemble classico"},
+  { id: "musicanti", name: "Musicanti di corte"},
 ];
 
 

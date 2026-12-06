@@ -246,7 +246,7 @@ const inActiveGroup = (item) => !selectedGroup() || groupsOf(item).includes(sele
     ["orchestra", "jazz"] → ["Orchestra", "Ensemble jazz"] */
 function groupLabels(item) {
   const ids = groupsOf(item);
-  return ids.length === 1 && ids[0] === MAIN_GROUP ? [] : ids.map(groupName);
+  return ids.length === 1 && ids[0] === MAIN_GROUP ? [MAIN_GROUP] : ids.map(groupName);
 }
 
 /** "Ensemble jazz", "Orchestra ed Ensemble jazz", "Orchestra, Coro e Ensemble jazz" */
@@ -395,7 +395,7 @@ const typeLabels = (item) => typesOf(item)
 function typeSwitch(rerender) {
   const box = byId("type-switch");
   let active = new URLSearchParams(location.search).get(TYPE_PARAM) || ALL;
-  if (!box) return { filter: (items) => items };
+  if (!box) return { filter: (items) => items, current: () => ALL };
 
   const allLabel = box.dataset.allLabel || "Tutti";
   box.className = "group-switch type-switch";
@@ -435,6 +435,8 @@ function typeSwitch(rerender) {
 
       return active === ALL ? items : items.filter((item) => typesOf(item).includes(active));
     },
+    /** Il tipo scelto (ALL se tutti), dopo l'ultimo filter(). */
+    current: () => active,
   };
 }
 
@@ -647,7 +649,44 @@ function initConcerts() {
 /* ---------- Archivio eventi ----------
    Gli eventi passati, dal più recente, divisi per anno. */
 
-function eventCard(event) {
+/* Dall'archivio alla pagina di un evento, l'indirizzo porta con sé le
+   scelte fatte nell'archivio (es. eventi/…/?da=archivio&gruppo=jazz&tipo=festival).
+   Così le frecce "Evento precedente / successivo" restano tra gli eventi
+   passati dello stesso gruppo e tipo, e si fermano al primo e all'ultimo;
+   "← Archivio eventi" riporta all'archivio con gli stessi filtri.
+   Arrivando da altre pagine le frecce passano per tutti gli eventi. */
+const FROM_PARAM = "da";
+const FROM_ARCHIVE = "archivio";
+
+/** Indirizzo con dei parametri in più (quelli vuoti si saltano). */
+function withParams(href, params) {
+  const url = new URL(href);
+  for (const [key, value] of Object.entries(params)) if (value) url.searchParams.set(key, value);
+  return url.href;
+}
+
+const archiveParams = ({ group, type }) =>
+  ({ [FROM_PARAM]: FROM_ARCHIVE, [GROUP_PARAM]: group, [TYPE_PARAM]: type });
+
+/** Le scelte dell'archivio scritte nell'indirizzo di questa pagina, oppure null. */
+function archiveContext() {
+  const params = new URLSearchParams(location.search);
+  if (params.get(FROM_PARAM) !== FROM_ARCHIVE) return null;
+  const group = params.get(GROUP_PARAM);
+  const type = params.get(TYPE_PARAM);
+  return {
+    group: GROUPS.some((g) => g.id === group) ? group : null,
+    type: type && type !== ALL ? type : null,
+  };
+}
+
+/** Gli eventi che l'archivio mostra con quelle scelte, dal più vecchio. */
+const archiveEvents = ({ group, type }) => EVENT_LIST.filter((event) =>
+  isPastEvent(event)
+  && (!group || groupsOf(event).includes(group))
+  && (!type || typesOf(event).includes(type)));
+
+function eventCard(event, context = null) {
   const cover = event.image
     ? `<img src="${escapeHtml(siteUrl(event.image))}" alt="" loading="lazy">`
     : NOTE_ICON;
@@ -660,7 +699,7 @@ function eventCard(event) {
   ].filter(Boolean).join(" · ");
 
   return `
-    <a class="event-card" href="${eventUrl(event)}">
+    <a class="event-card" href="${context ? withParams(eventUrl(event), archiveParams(context)) : eventUrl(event)}">
       <div class="event-card-cover${event.poster && event.image === event.poster ? " is-poster" : ""}">${cover}</div>
       <div class="event-card-body">
         <p class="event-card-meta">${meta}</p>
@@ -687,6 +726,9 @@ function initArchive() {
       return;
     }
 
+    const choice = types.current();
+    const context = { group: selectedGroup(), type: choice === ALL ? null : choice };
+
     const years = new Map();
     past.forEach((event) => {
       const year = event.date.slice(0, 4);
@@ -696,7 +738,7 @@ function initArchive() {
     archive.innerHTML = [...years].map(([year, events]) => `
       <section class="archive-year" aria-labelledby="anno-${year}">
         <h2 id="anno-${year}" class="archive-year-title">${year}</h2>
-        <div class="event-grid">${events.map(eventCard).join("")}</div>
+        <div class="event-grid">${events.map((event) => eventCard(event, context)).join("")}</div>
       </section>`).join("");
   }
 
@@ -1230,9 +1272,18 @@ function eventView(event, album) {
   const poster = concertPoster(event);
   const map = past ? "" : mapLink(event, "btn");
 
-  const index = EVENT_LIST.indexOf(event);
-  const older = EVENT_LIST[index - 1];
-  const newer = EVENT_LIST[index + 1];
+  // Arrivando dall'archivio: solo gli eventi passati con gli stessi filtri
+  const context = archiveContext();
+  const filtered = context && archiveEvents(context);
+  const fromArchive = Boolean(filtered?.includes(event));
+  const list = fromArchive ? filtered : EVENT_LIST;
+  const index = list.indexOf(event);
+  const older = list[index - 1];
+  const newer = list[index + 1];
+  const neighbourUrl = (other) => (fromArchive ? withParams(eventUrl(other), archiveParams(context)) : eventUrl(other));
+  const archiveUrl = fromArchive
+    ? withParams(pageUrl("archivio.html"), { [GROUP_PARAM]: context.group ?? ALL, [TYPE_PARAM]: context.type })
+    : pageUrl("archivio.html");
 
   const photos = album?.photos ?? [];
   const photosSection = photos.length ? `
@@ -1248,7 +1299,7 @@ function eventView(event, album) {
     </section>` : "";
 
   return `
-    <a class="text-link back-link" href="${past ? pageUrl("archivio.html") : pageUrl("concerti.html")}">← ${past ? "Archivio eventi" : "Tutti i concerti"}</a>
+    <a class="text-link back-link" href="${past ? archiveUrl : pageUrl("concerti.html")}">← ${past ? "Archivio eventi" : "Tutti i concerti"}</a>
 
     <article class="event${poster.thumbnail ? " has-poster" : ""}">
       <header class="event-header">
@@ -1275,8 +1326,8 @@ function eventView(event, album) {
     ${shareBox(event)}
 
     <nav class="event-nav" aria-label="Altri eventi">
-      ${older ? `<a href="${eventUrl(older)}"><span>← Evento precedente</span>${escapeHtml(older.title)}</a>` : "<span></span>"}
-      ${newer ? `<a class="is-next" href="${eventUrl(newer)}"><span>Evento successivo →</span>${escapeHtml(newer.title)}</a>` : ""}
+      ${older ? `<a href="${neighbourUrl(older)}"><span>← Evento precedente</span>${escapeHtml(older.title)}</a>` : "<span></span>"}
+      ${newer ? `<a class="is-next" href="${neighbourUrl(newer)}"><span>Evento successivo →</span>${escapeHtml(newer.title)}</a>` : ""}
     </nav>`;
 }
 
