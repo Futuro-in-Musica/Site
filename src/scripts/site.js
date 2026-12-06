@@ -724,6 +724,7 @@ function initPlayers() {
           ${players.map((p) => `
             <li>
               <span class="player-name">${escapeHtml(p.name)}</span>
+              ${p.instrument ? `<span class="player-role">${escapeHtml(p.instrument)}</span>` : ""}
             </li>`).join("")}
         </ul>
       </section>`).join("");

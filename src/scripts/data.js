@@ -194,7 +194,7 @@ const CONDUCTORS = [
     years:   "dal 2022",
     summary: "Breve biografia del direttore: formazione, esperienze, da quanti anni guida l’orchestra.",
     text: `
-      Davide Castellari è nato il 7 settembre 1967 a Castelnovo Monti (RE). È diplomato in Clarinetto, Sassofono
+      Davide Castellari è nato il 7 settembre 1967 a Castelnovo Monti (RE). È diplomato in Clarinetto, Saxofono
       ed ha approfondito lo studio della musica jazz con Tommaso Lama, Piero Leveratto, Furio di Castri e Augusto Mancinelli,
       diplomandosi anche in “Musica jazz” al conservatorio di Parma nel 2002.
 
@@ -337,7 +337,9 @@ const CONDUCTORS = [
 
 /* ---------- Componenti ----------
    Un elenco per ogni gruppo di GROUPS (orchestra, jazz, …), diviso per
-   sezione. Direttori e maestri sono invece in CONDUCTORS, qui sopra. */
+   sezione. Direttori e maestri sono invece in CONDUCTORS, qui sopra. 
+      nstrument (facoltativo): lo strumento, scritto in piccolo accanto al
+   nome, es. { name: "Mario Rossi", instrument: "Ottavino" }*/
 
 const PLAYERS = {
 
@@ -351,29 +353,30 @@ const PLAYERS = {
     "Flauti": [
       { name: "Ligeia Alberti"},
       { name: "Viola Bocchi"},
+      { name: "Maddalena Bonacini"},
       { name: "Valentina Corradini"},
       { name: "Beatrice Fontana"},
+      { name: "Arianna Franchi"},
       { name: "Francesca Rivolvecchi"},
       { name: "Donatella Romei"},
       { name: "Camilla Vescovi"},
       { name: "Angelica Zatelli"},
-      { name: "Maddalena "},
-      { name: "Arianna "},
       { name: "Aida "},
-      { name: " "},
+      { name: " "}
     ],
     "Clarinetti": [
+      { name: "Michela Borghi"},
       { name: "Gianluca Filippini"},
       { name: "Martina Gualerzi"},
       { name: "Simone Losi"},
+      { name: "Eva Matilde"},
       { name: "Maria Piccolo"},
       { name: "Carlotta Rinaldini"},
       { name: "Leonardo Scarascia"},
       { name: "Luca Secchi"},
       { name: "Tommaso Vezzosi"},
-      { name: "Eva "}
     ],
-    "Sassofoni": [
+    "Saxofoni": [
       { name: "Emanuele Alberti"},
       { name: "Fabio Casamatti"},
       { name: "Federico Massari"},
@@ -391,10 +394,10 @@ const PLAYERS = {
       { name: "Yi "},
     ],
     "Tastiere": [
+      { name: "Irene Ferrara"},
       { name: "Clarissa Giuranno"},
       { name: "Francesco Pallotti"},
       { name: "Maria Sara Vezzosi"},
-      { name: "Irene "}
     ],
     "Percussioni": [
       { name: "Alice Lugli" },
@@ -413,12 +416,18 @@ const PLAYERS = {
   },
 
   jazz: {
-    // Elenco da completare. Finché è vuoto, nella pagina compare
-    // "L'elenco dei componenti verrà pubblicato presto".
-    // Si scrive come quello dell'orchestra, ad esempio:
-    //   "Sassofoni": [
-    //     { name: "Nome Cognome" },
-    //   ],
+    "Saxofoni": [
+        { name: "Matteo Benetti", instrument: "Tenore"},
+        { name: "Sara Bondavalli" , instrument: "Soprano"},
+        { name: "Andrea Corradi", instrument: "Baritono" },
+        { name: "Devis Kokoneshi", instrument: "Contralto" },
+   ],
+   "Clarinetti": [
+        { name: "Daniele Bacci" }, 
+   ],
+   "Batteria": [
+      { name: "Emanuele Chiesi"},
+   ]
   },
 
 };
@@ -441,15 +450,15 @@ const ACTIVITIES = [
     title: "Ensemble jazz",
     group: "jazz",
     description: "Un piccolo gruppo che si dedica al jazz e all’improvvisazione: standard, arrangiamenti originali e tanta voglia di suonare insieme.",
-    details: ["Prove: giorno e orario", "Per chi: strumentisti con un po’ di esperienza"],
+    details: ["Prove: Mercoledì ore ...", "Per chi: strumentisti con un po’ di esperienza"],
     image: "photos/Ensemble Jazz 49/ensamblejazz49.JPG",
   },
   {
     title: "Musicanti di corte",
-    description: "Descrivi qui un’altra attività dell’associazione: un laboratorio, un coro, un corso di musica d’insieme…",
-    details: ["Prove: giorno e orario"],
-    image: "",
+    description: "Ensamble da Camera",
+    image: "photos/musicanti.jpg",
   },
+  // Vecchi gruppi
 ];
 
 
@@ -542,6 +551,36 @@ const GALLERY = [
     title: "Lesignola 2023",
     description: "",
     folder: "photos/Trasferte/2023Lesignola/",
+    cover: "",
+  },
+  {
+    title: "Festival 2026",
+    description: "",
+    folder: "photos/Festival/festival2026/",
+    cover: "",
+  },
+  {
+    title: "Festival 2025",
+    description: "",
+    folder: "photos/Festival/festival2025/",
+    cover: "",
+  },
+  {
+    title: "Festival 2024",
+    description: "",
+    folder: "photos/Festival/festival2024/",
+    cover: "",
+  },
+  {
+    title: "Festival 2023",
+    description: "",
+    folder: "photos/Festival/festival2023/",
+    cover: "",
+  },
+  {
+    title: "Festival 2022",
+    description: "",
+    folder: "photos/Festival/festival2022/",
     cover: "",
   },
   {
@@ -694,12 +733,24 @@ const GALLERY = [
 
 const EVENTS = [
     {
+    date: "2027-01-09",
+    time: "17:00",
+    title: "Concerto di Natale Salvarano 2027",
+    place: "Chiesa di Maria Madre della Chiesa, Salvarano (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Concerto in occasione della chiusura della mostra dei presepi di Salvarano. In collaborazione con la Proloco di Salvarano e con la Contrada di Borgoleto.
+      `,
+  },
+    {
     date: "2026-12-19",
     time: "21:00",
-    title: "Concerto di Natale",
+    title: "Concerto di Natale Quattro Castella 2026",
     place: "Chiesa di Quattro Castella, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz"],
     text: `
       Tradizionale concerto natalizio, vi aspettiamo numerosi!
       `,
@@ -707,7 +758,7 @@ const EVENTS = [
   {
     date: "2026-12-08",
     time: "17:30",
-    title: "Concerto di Natale",
+    title: "Concerto di Natale Rivalta 2026",
     place: "Chiesa di Rivalta, Reggio Emilia",
     program: "",
     poster: "photos/Volantini/2026_12_08_Rivalta.jpg",
@@ -717,15 +768,255 @@ const EVENTS = [
     `,
   },
   {
-    date: "2025-06-07",
-    time: "",
+    date: "2026-09-27",
+    time: "15:45",
+    title: "Bianello in Jazz",
+    place: "Castello di Bianello, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["jazz"],
+    text: `
+      Visita al castello di Bianello, accompagnato dalle note dell'Ensamble Jazz49.
+      `,
+  },
+ {
+    date: "2026-09-13",
+    time: "19:00",
+    title: "Orchestrando 2026",
+    place: "Conservatorio di Musica Di Reggio Emilia, Reggio Emilia",
+    program: "",
+    poster: "",
+    text: `
+      Il Festival delle Orchestre giovanili 5a edizione, organizzato dal Conservatorio di musica di Reggio Emilia e Castelnovo ne' Monti "Achille Peri - Claudio Merulo".
+      `,
+  },
+   {
+    date: "2026-09-05",
+    time: "18:00",
+    title: "Grazie Roncolo Insieme",
+    place: "Parco delle Stelle, Roncolo di Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Dopo oltre 30 anni al servizio della comunità roncolese, un pomeriggio di festa per ringraziare l'associazione "Roncolo Insieme".
+      `,
+  },
+   {
+    date: "2026-07-05",
+    time: "21:00",
+    title: "Festival dell'Associazione: Amici della Musica",
+    place: "Piazza Alcide Cervi, Gattatico (RE)",
+    program: "",
+    poster: "",
+    album: "nessuno",
+    text: `
+      Partecipazione alla serata Orchestre assieme alla "Crazy Band" di Gattatico.
+      `,
+  },
+   {
+    date: "2026-06-28",
+    time: "18:00",
+    title: "Festa della Croce Rossa 2026",
+    place: "Cantine Sociali, Puianello (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Concerto a favore del comitato CRI di Quattro Castella. 
+      
+      [Foto](https://www.criquattrocastella.it/category/eventi/) scattate dal comitato in occasione dell'evento. 
+      `,
+  },
+   {
+    date: "2026-06-27",
+    time: "19:30",
+    title: "Explosion, Energia Giovane",
+    place: "Parco Le Ginestre, Rivalta (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Partecipazione all'evento "Explosion, energia giovane" organizzato da [Insieme per Rivalta](https://www.insiemeperrivalta.it).
+      `,
+  },
+   {
+    date: "2026-06-13",
+    time: "18:00",
+    title: "Concerto Boschi 2026",
+    place: "Centro Sociale Boschi, Puianello (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Per chi lo desidera, sarà a disposizione un rinfresco a buffet.
+      `,
+  },
+   {
+    date: "2026-06-04",
+    time: "20:30",
+    title: "Concerto per la Scuola",
+    place: "Parco delle Stelle, Roncolo di Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Concerto a favore della raccolta fondi per il nuovo polo scolastico di Quattro Castella.
+      `,
+  },
+   {
+    date: "2026-05-30",
+    time: "19:30",
     type: "Festival",
-    title: "Festival delle Orchestre Giovanili",
+    title: "Festival delle Orchestre Giovanili 2026",
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz"],
     album: "",
-    text: ``,
+    text: `
+      Festival delle Orchestre Giovanili, edizione 2026. A questo Festival partecipano: 
+
+      ## Wind Band, Liceo Musicale Bertolucci - Parma 
+
+      ## Ensamble Stabile Saitenlage - Weilburg, Germania
+      
+      ## [Philippinum Orchestra](https://www.philippinum-weilburg.de/ags/das-philippinum-orchester) - Weilburg (Germania) 
+
+    Dalla sua fondazione nel 2004, la Philippinum Orchestra è diventata un ensemble numeroso che può essere ascoltato in molte esibizioni. 
+    L'orchestra organizza eventi scolastici insieme a cori e agli ensemble vocali, ma può essere ascoltato anche al di fuori dell'ambiente scolastico, 
+    ad esempio all'Central Hessian Cultural Summer 2007, durante la partecipazione alla fase preliminare del 1° Hessian School Orchestra Competition 2011 
+    a Francoforte o alle cerimonie d'onore per i meritevoli concittadini con il Primo Ministro nel 2012. Probabilmente il più grande successo della 
+    Philippinum Orchestra è stato un secondo premio nella finale del 2° concorso per orchestra della scuola dell'Assia nel maggio 2013.
+    Mentre la direzione generale della Philippinum Orchestra spetta a Martin Weinbrenner, la musicista d'orchestra Friederike Kremers, 
+    come insegnante presso la Weilburg Music School, è responsabile del lavoro con gli archi. Questa collaborazione tra la scuola e 
+    la scuola di musica, iniziata con la fondazione dell'orchestra, si è rivelata straordinariamente efficace, consentendo lo svolgimento 
+    di prove settimanali per fiati e archi. Invece l'intera formazione di solito prova il progetto in determinati sabati.
+    
+    Quando si selezionano i brani, si mira a una miscela di opere efficaci e accattivanti (spesso musica da film, ad esempio Pirati dei Caraibi o 
+    Star Trek) e classici della letteratura orchestrale europea (movimenti sinfonici di Mendelssohn, Brahms, Dvorak, ecc.).
+
+      ## Orchestra Giovanile Florestano, Conservatorio Peri - Merulo - Reggio Emilia
+
+      `,
+  },
+  {
+    date: "2026-05-09",
+    time: "20:30",
+    title: "Musica nel Cuore 2026",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto di beneficenza a favore dell' Associazione "La nuova luce", in collaborazione con Avis di Bibbiano. Sono ospiti:
+    
+    ## Windstrings - Rubiera
+La Windstrings è un'orchestra giovanile con sede a Rubiera, in provincia di Reggio Emilia, nata all'interno delle attività 
+didattiche della scuola di musica locale [Doremì Scuola di Musica](https://www.doremiscuola.it/). Il progetto riunisce giovani musicisti che suonano strumenti a 
+fiato e ad arco, affiancati da una sezione ritmica e dalle percussioni, con l'obiettivo principale di far vivere ai ragazzi 
+l'esperienza formativa della musica d'insieme.`
+  },
+  {
+    date: "2026-04-15",
+    time: "21:00",
+    title: "Concerto Corte Mancina 2026",
+    place: "Corte Mancina, Pub & Pizzeria, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["jazz"],
+    text: `Concerto dell'Ensamble Jazz49. 
+    
+    Prenotazione obbligatoria: *0522 887039*`,
+  },
+  {
+    date: "2026-01-11",
+    time: "17:00",
+    title: "Concerto di Natale Salvarano 2026",
+    place: "Chiesa di Maria Madre della Chiesa, Salvarano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto in occasione della chiusura della mostra dei presepi di Salvarano.  In collaborazione con la Proloco di Salvarano e con la Contrada di Borgoleto`,
+  },
+  {
+    date: "2025-12-13",
+    time: "20:30",
+    title: "Concerto di Natale Quattro Castella 2025",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto di Natale a Quattro Castella 2025.`,
+  },
+  {
+    date: "2025-12-08",
+    time: "20:30",
+    title: "Concerto di Natale Puianello 2025",
+    place: "Chiesa di Santa Maria Assunta, Puianello (RE)",
+    program: "",
+    poster: "",
+    type: "",
+    text: `Concerto di Natale a Puianello 2025.`,
+  },
+    {
+    date: "2025-09-14",
+    time: "21:00",
+    title: "Concerto al Parco 2025",
+    place: "Parco delle Ginestre, Rivalta (RE)",
+    program: "",
+    poster: "",
+    type: "",
+    text: `Concerto in occasione della rassegna "Assaggi e Paesaggi".`,
+  },
+  {
+    date: "2025-09-13",
+    time: "20:00",
+    title: "Festival Orchestre Giovanili 2025",
+    place: "Oratorio di Rubiera, Rubiera (RE)",
+    program: "",
+    poster: "",
+    text: `Partecipazione al Festival organizzato dalla scuola di musica "DoReMi" di Rubiera.`,
+  },
+  {
+    date: "2025-06-29",
+    time: "21:30",
+    title: "Concerto Reggia di Rivalta",
+    place: "Reggia di Rivalta (RE)",
+    program: "",
+    poster: "",
+    type: "",
+    text: `Concerto in occasione dell'inaugurazione della Reggia di Rivalta.`,
+  },
+  {
+    date: "2025-06-18",
+    time: "20:30",
+    title: "Musica nel Cuore 2025",
+    place: "Parco delle Stelle, Roncolo di Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto in memoria di Jessica Filanti, vittima di femminicidio. Il ricavato della serata sarà devoluto all'associazione: "Il giardino di San Giuseppe".`,
+  },
+  {
+  date: "2025-06-07",
+  time: "19:30",
+  type: "Festival",
+  title: "Festival delle Orchestre Giovanili 2025",
+  place: "Piazza Dante, Quattro Castella (RE)",
+  program: "",
+  poster: "",
+  album: "",
+  group: ["orchestra", "jazz"],
+  text: `I partecipanti a questa edizione:
+
+  ## Herberia DoReMi Band - Rubiera
+
+  ## Brass Ensamble - Weilburg, Germania
+
+  ## LAB String Ensemble - Parma
+  `
+  },
+    {
+    date: "2025-05-28",
+    time: "21:00",
+    title: "Concerto al Binario49",
+    place: "Binario49: caffè letterario, via Turri 49, Reggio Emilia",
+    program: "",
+    poster: "",
+    group: ["jazz"],
+    text: `Jazz Live suonato dall'Ensamble Jazz49.`,
   },
   {
     date: "2025-05-24",
@@ -738,6 +1029,206 @@ const EVENTS = [
     album: "",
     text: `Evento organizzato da Avis Bibbiano.`,
   }, 
+  {
+    date: "2025-05-10",
+    time: "18:00",
+    title: "Aiuta, Dona, Salva",
+    place: "Tenuta di Roncolo Venturini Baldini, Roncolo di Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `Evento di raccolta fondi a favore della Croce Rossa Italiana, comitato di Quattro Castella.`,
+  },
+  {
+    date: "2025-05-08",
+    time: "21:00",
+    title: "Concerto La Tortelleria",
+    place: "La Tortelleria, via della Canalina 19, Reggio Emilia",
+    program: "",
+    poster: "",
+    group: ["jazz"],
+    text: `Concerto dell'Ensamble Jazz49. 
+    
+    Prenotazione obbligatoria: *0522 283927*`,
+  },
+   {
+    date: "2025-03-26",
+    time: "21:00",
+    title: "Concerto Corte Mancina 2025",
+    place: "Corte Mancina, Pub & Pizzeria, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["jazz"],
+    text: `Concerto dell'Ensamble Jazz49.`,
+  },
+   {
+    date: "2025-01-12",
+    time: "17:00",
+    title: "Concerto di Natale Salvarano 2025",
+    place: "Chiesa di Maria Madre della Chiesa, Salvarano (RE)",
+    program: "",
+    poster: "",
+    text: `Concerto in occasione della chiusura della mostra dei presepi di Salvarano. In collaborazione con la Proloco di Salvarano e con la Contrada di Borgoleto`,
+  },
+  {
+    date: "2024-12-14",
+    time: "20:30",
+    title: "Concerto di Natale Quattro Castella 2024",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto di Natale a Quattro Castella 2024.`,
+  },
+  {
+    date: "2024-12-08",
+    time: "17:00",
+    title: "Concerto di Natale Sala del Tricolore 2024",
+    place: "Sala del Tricolore, Comune di Reggio Emilia",
+    program: "",
+    poster: "",
+    type: "",
+    text: `Concerto di Natale suonato nella sala del Tricolore, presso il comune di Reggio Emilia.`,
+  },
+  {
+    date: "2024-09-29",
+    time: "17:00",
+    title: "Concerto Sagra di Salvarano 2024",
+    place: "Campo Sportivo, Salvarano (RE)",
+    program: "",
+    poster: "",
+    type: "",
+    text: `Concerto in chiusura della sagra di Salvarano 2024.`,
+  },
+    {
+    date: "2024-09-22",
+    time: "19:00",
+    title: "Concerto al Parco 2024",
+    place: "Parco delle Ginestre, Rivalta (RE)",
+    program: "",
+    poster: "",
+    type: "",
+    text: `Concerto in occasione della rassegna "Assaggi e Paesaggi".`,
+  },
+  {
+    date: "2024-09-14",
+    time: "21:00",
+    title: "Festival Orchestre Giovanili 2024",
+    place: "Teatro Herberia, Rubiera (RE)",
+    program: "",
+    poster: "",
+    text: `Partecipazione al Festival organizzato dalla scuola di musica "DoReMi" di Rubiera.`,
+  },
+  {
+    date: "2024-06-16",
+    time: "18:30",
+    title: "Concerto Boschi 2024",
+    place: "Centro Sociale Boschi, Puianello (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Per chi lo desidera, sarà a disposizione un punto ristoro con gnocco fritto.
+      `,
+  },
+  {
+    date: "2024-06-15",
+    time: "20:30",
+    title: "Vite a Contatto - Festincontro 2024",
+    place: "Parco Cervi, Reggio Emilia",
+    program: "",
+    poster: "",
+    text: `Concerto in occasione del Festincontro 2024.
+      `,
+  },
+  {
+    date: "2024-06-09",
+    time: "15:00",
+    title: "Giovani Melodie a Bianello 2024",
+    place: "Castello di Bianell, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["jazz"],
+    text: `
+      Rassegna di performance musicali post visite guidate, assieme all'Ensemble 4 Castels.
+      `,
+  },
+    {
+  date: "2024-06-01",
+  time: "19:00",
+  type: "Festival",
+  title: "Festival delle Orchestre Giovanili 2024",
+  place: "Piazza Dante, Quattro Castella (RE)",
+  program: "",
+  poster: "",
+  album: "Festival 2024",
+  group: ["orchestra", "jazz"],
+  text: `I partecipanti a questa edizione:
+
+  ## Herberia DoReMi Band - Rubiera
+
+  ## Ensemble Stabile Saitenlage - Weilburg, Germania
+
+  ## MorOrchestra, Liceo A. Moro - Reggio Emilia
+
+  ## Orchestra Jacopo Zannoni smim - Montecchio Emilia 
+
+    `
+  },
+{
+    date: "2024-05-04",
+    time: "21:00",
+    title: "Concerto di Primavera 2024",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `
+      Concerto a favore delle attività di Futuro in Musica A.p.s, in collaborazione con Avis di Bibbiano.
+      `,
+  },
+  {
+    date: "2024-03-16",
+    time: "16:00",
+    title: "Inaugurazione Casa della Musica",
+    place: "Parco delle Stelle, Roncolo di Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    text: `
+      Concerto inaugurale della Casa della Musica di Roncolo, nuova sede dell'associazione Futuro in Musica e sala prove.
+      `,
+  },
+  {
+    date: "2024-03-08",
+    time: "20:00",
+    title: "Concerto 8 Marzo 2024",
+    place: "Salone Parrocchiale, Montecavolo (RE)",
+    program: "",
+    poster: "",
+    group: ["musicanti"],
+    text: `
+      Concerto in occasione della giornata internazionale delle donne. Rinfresco e organizzazione a cura delle volontarie
+      dell'associazione "Il giardino di San Giuseppe". I ricavati delle offerte saranno destinati all'associazione "Elios Onlus Charitè Maternèlle", Congo.
+    `
+  },
+  {
+    date: "2023-12-23",
+    time: "21:00",
+    title: "Concerto di Natale Quattro Castella 2023",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto di Natale a Quattro Castella 2023.`,
+  },
+  {
+    date: "2023-12-16",
+    time: "20:30",
+    title: "Musica nel Cuore 2023",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto di Beneficenza a favore della Società Coperativa Sociale Laboratorio Lesignola. Si esibisce anche la "Crazy Band" di Gattatico`,
+  },
   {
     date: "2023-11-24",
     time: "",
@@ -757,6 +1248,28 @@ const EVENTS = [
     Una perla da tenere con cura nel cuore!`
   },
   {
+    date: "2023-10-21",
+    time: "",
+    title: "Concerto Gemellaggio 2023",
+    place: "Castello di Bianello, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["musicanti"],
+    text: `In occasione dei 45 anni di Gemellaggio tra Buzet, Croazia 🇭🇷 e il Comune di Quattro Castella 🇮🇹.
+    Si sono esibiti al Castello di Bianello il Coro di Buzet e l'Ensemble da camera: "I musicanti di Corte".
+    Un incontro speciale ricco di linguaggi e usanze diversi, uniti dalla forza della musica, linguaggio universale. 
+    Un'importante esperienza per i nostri giovani che ci arricchisce e ci rende cittadini del mondo.`,
+  },
+  {
+    date: "2023-09-10",
+    time: "16:00",
+    title: "Concerto Giareda",
+    place: "Chiostro Minore della Basilica della Ghiara, Corso Garibaldi, Reggio Emilia",
+    program: "",
+    poster: "",
+    text: `Concerto presso i chiostri della Basilica della Ghiara, in occasione della festa e fiera "La Giareda".`,
+  },
+  {
     date: "2023-06-03",
     time: "19:30",
     type: "Festival",
@@ -764,10 +1277,11 @@ const EVENTS = [
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
-    album: "",
+    album: "Festival 2023",
+    group: ["orchestra", "jazz", "musicanti"], 
     text: `I partecipanti a questa edizione:
     
-    [Orchestra Risonanze](https://scuolamusicarisonanze.it/) - Albinea, Reggio Emilia
+    ## [Orchestra Risonanze](https://scuolamusicarisonanze.it/) - Albinea, Reggio Emilia
 
     La Scuola di Musica Risonanze è gestita dall’omonima cooperativa sociale, appositamente nata nel 2019 per iniziativa del Centro didattico Musicale 
     e Teatrale S. Marco di Villa Canali e della scuola di musica Luca Lotti di Albinea. In tal modo si è inteso dare stabilità e forma giuridica alle 
@@ -779,7 +1293,7 @@ const EVENTS = [
     Attualmente gli allievi frequentanti sono residenti a Canali, Reggio Emilia, Albinea, e da altri comuni della provincia. Scuola di Musica Risonanze 
     si avvale di 11 collaboratori. 
     
-    [Philippinum Orchestra](https://www.philippinum-weilburg.de/ags/das-philippinum-orchester) - Weilburg (Germania) 
+    ## [Philippinum Orchestra](https://www.philippinum-weilburg.de/ags/das-philippinum-orchester) - Weilburg (Germania) 
 
     Dalla sua fondazione nel 2004, la Philippinum Orchestra è diventata un ensemble numeroso che può essere ascoltato in molte esibizioni. 
     L'orchestra organizza eventi scolastici insieme a cori e agli ensemble vocali, ma può essere ascoltato anche al di fuori dell'ambiente scolastico, 
@@ -794,7 +1308,7 @@ const EVENTS = [
     Quando si selezionano i brani, si mira a una miscela di opere efficaci e accattivanti (spesso musica da film, ad esempio Pirati dei Caraibi o 
     Star Trek) e classici della letteratura orchestrale europea (movimenti sinfonici di Mendelssohn, Brahms, Dvorak, ecc.).
 
-    **Lepido Youth Orchestra** - *Reggio Emilia*
+    ## Lepido Youth Orchestra - Reggio Emilia
 
     A partire dall’anno scolastico 2003-2004 l’Istituto Comprensivo “M.E.Lepido” ha attivato i percorsi  ad indirizzo musicale e rimane a tutt’oggi 
     l’unica scuola ad offrire questo ampliamento del curricolo scolastico nell’intero Comune di Reggio Emilia.
@@ -810,6 +1324,16 @@ const EVENTS = [
     Giovani Promesse per il MIRE, A scuola di prevenzione: eventi realizzati in collaborazione con l’arcispedale Santa Maria Nuova e l’Ass. CuraRE onlus di Reggio Emilia.
 
 `
+  },
+  {
+    date: "2023-05-21",
+    time: "20:30",
+    title: "Concerto Metropolis 2023",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto presso il Teatro Metropolis in collaborazione con l'Avis di Bibbiano.`,
   },
   {
     date: "2023-05-01",
@@ -828,23 +1352,40 @@ const EVENTS = [
       L'Associazione coglie l'occasione per ringraziare Fabiano  Metraglia, Guido Buratti e i Maestri Fabio Casamatti, Donatella Romei e Augusto Trolli per aver accompagnato e sostenuto i ragazzi dell'orchestra in questo viaggio.
       `,
   },
-  {
-    date: "2023-05-21",
-    time: "20:30",
-    type: "",
-    title: "Concerto Metropolis 2023",
-    place: "Teatro Metropolis, Bibbiano (RE)",
+    {
+    date: "2022-12-17",
+    time: "21:00",
+    title: "Concerto di Natale Quattro Castella 2022",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
     program: "",
     poster: "",
-    album: "",
-    text: `Concerto di primavera.`
+    text: `Concerto di Natale a Quattro Castella 2022.`,
   },
-
+  {
+    date: "2022-12-10",
+    time: "16:30",
+    title: "Concerto di Natale Cavriago 2022",
+    place: "Teatro Multisala Novecento, Cavriago (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto di Natale a Cavriago 2022.`,
+  },
+  {
+    date: "2022-11-19",
+    time: "16:30",
+    title: "Testimoni di Pace",
+    place: "Sala del Consiglio Comunale, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["musicanti"],
+    text: `Concerto in occasione della presentazione dell'Albo dei caduti del Comune di Quattro Castella, dalla guerra di Libia al secondo dopoguerra.`,
+  },
     {
     date: "2022-09-25",
     time: "",
     type: "",
-    title: "Evento: Cartoline da...Rivalta 2022",
+    title: "Evento: Cartoline da... Rivalta 2022",
     place: "Parco Le Ginestre, Rivalta, Reggio Emilia",
     program: "",
     poster: "",
@@ -852,7 +1393,17 @@ const EVENTS = [
     text: `Partecipazione dell'Orchestra Giovanile di Quattro Castella, diretta dal M.stro Davide Castellari, 
     e dell'Ensemble Jazz 49, diretto dal M.stro Andrea Corradi, all'evento Cartoline da... Rivalta organizzato dall'[Associazione PICNIC!](http://picnicfestival.blogspot.com/p/associazione-picnic.html).`
   },
-   {
+{
+    date: "2022-09-18",
+    time: "16:00",
+    title: "Giovani Note al Bianello",
+    place: "Castello di Bianello, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["jazz", "musicanti"],
+    text: `Concerto al termine delle visite al castello.`,
+  },
+  {
     date: "2022-06-04",
     time: "20:30",
     type: "Festival",
@@ -860,10 +1411,11 @@ const EVENTS = [
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
-    album: "",
+    album: "Festival 2022",
+    group: ["orchestra", "jazz"],
     text: `Alcuni dei partecipanti a questa edizione:
     
-    **I Fiatoni** - *Parma*
+    ## I Fiatoni - Parma
 
   Nel 2016 la scuola di musica Arti & Suoni di Parma, su impulso del proprio direttore Roberto Ughetti, aderisce ad un bando della Regione 
   Emilia Romagna finalizzato alla creazione ed al sostegno di orchestre giovanili. Da questo progetto, germogliato in forma di laboratorio di 
@@ -880,20 +1432,20 @@ const EVENTS = [
   ospiti dello stage settimanale che la scuola di musica organizza tutti gli anni in diverse località dell’appennino parmense.
   Il loro motto è SEMPRE FESTOSI, un modo di essere e di proporsi al pubblico per vivere la musica emozionandosi e divertendosi.
 
-  [Kreismusikschule](https://kreismusikschule-oberlahn.de/) - Weilburg (Germania) 
+  ## [Kreismusikschule](https://kreismusikschule-oberlahn.de/) - Weilburg (Germania) 
   
   La Kreismusikschule  di Weilburg, nata nel 1982, vanta una lunga tradizione musicale che coinvolge bambini e ragazzi di varie fasce d'età. 
   La scuola, sotto la direzione del m.stro Martin Krähe, ha dato vita a ben 8 tra ensembles e orchestre, nonché a svariati gruppi di esecuzione cameristica, 
   per un totale di 27 diversi strumenti musicali. Ogni anno gli studenti si esibiscono in circa 80 concerti di differente entità.
 
-  [Conservatorio Profesional de Música "Francisco Guerrero"](https://conservatoriofranciscoguerrero.es/) - Siviglia (Spagna)
+  ## [Conservatorio Profesional de Música "Francisco Guerrero"](https://conservatoriofranciscoguerrero.es/) - Siviglia (Spagna)
 
   Sono passati più di 30 anni dalla nascita del Conservatorio Elementare di Musica di Nervión, che oggi è diventato il centro di riferimento della provincia di Siviglia, 
   chiamato Conservatorio Professionale di Musica “Francisco Guerrero” (sito internet). Negli anni ’80 a Siviglia esisteva solo il Conservatorio Superiore, 
   sovraffollato dalla crescente domanda di educazione e formazione musicale di qualità. Per questo motivo, nel settembre 1988 il Ministero della Pubblica 
   Istruzione ha creato i primi quattro Conservatori di musica elementare a Siviglia: “La Palmera”, “Macarena”, “Triana” e “Nervión”. Le previsioni iniziali 
   di 150 studenti sono state immediatamente superate dalla realtà, poiché le 300 iscrizioni sono state presto superate. In ogni corso è stato aumentato il 
-  numero delle specialità: “Violino”, “Pianoforte”, “Chitarra”, “Clarinetto”, “Percussioni”, “Sassofono” e “Violoncello”. Nascono così l’orchestra e il coro 
+  numero delle specialità: “Violino”, “Pianoforte”, “Chitarra”, “Clarinetto”, “Percussioni”, “Saxofono” e “Violoncello”. Nascono così l’orchestra e il coro 
   del conservatorio, grazie alla collaborazione e al lavoro extra di diversi docenti: dal 1992, anno dell’Esposizione Universale, gli studenti sono già più di 800. 
   Nel 1996 è stata inserita la specialità di “Viola”, e due anni dopo “Oboe” e “Corno”. Nel 1999 sono state incorporate “Fagotto” e “Contrabasso”, seguite dalla 
   “Tromba” nel 2001 e dal “Trombone”, fino al 2018, anno in cui è stata introdotta la specialità “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare 
@@ -904,13 +1456,14 @@ const EVENTS = [
   },
 {
     date: "2022-05-14",
-    time: "",
+    time: "21:00",
     type: "",
     title: "Concerto di Primavera Cavriago 2022",
     place: "Cinema-Teatro Novecento, Cavriago (RE)",
     program: "",
     poster: "",
     album: "",
+    group: ["orchestra", "jazz"],
     text: `Concerto dell'Orchestra Giovanile di Quattro Castella, diretta dal M.stro Davide Castellari, e dell'Ensemble Jazz 49, diretto dal M.stro Andrea Corradi.`
   },
   {
@@ -922,9 +1475,29 @@ const EVENTS = [
     program: "",
     poster: "",
     album: "",
+        group: ["orchestra", "jazz"],
     text: `Concerto dell'Orchestra Giovanile di Quattro Castella, diretta dal M.stro Davide Castellari, e dell'Ensemble Jazz 49, diretto dal M.stro Andrea Corradi.`
   },
-
+    {
+    date: "2021-12-23",
+    time: "21:00",
+    title: "Concerto di Natale Metropolis 2021",
+    place: "Teatro Metropolis, Bibbiano (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto di Natale a Bibbiano 2021.`,
+  },
+    {
+    date: "2021-12-18",
+    time: "21:00",
+    title: "Concerto di Natale Quattro Castella 2021",
+    place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
+    program: "",
+    poster: "",
+    group: ["orchestra", "jazz"],
+    text: `Concerto di Natale a Quattro Castella 2021.`,
+  },
   {
     date: "2021-09-18",
     time: "20:30",
@@ -933,10 +1506,11 @@ const EVENTS = [
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz"],
     album: "Festival 2021",
     text: `Alcuni dettagli sui partecipanti di questa edizione:
 
-     **Coro CavriCanto** - *Cavriago (Reggio Emilia)*
+     ## Coro CavriCanto - Cavriago (Reggio Emilia)
 
     Il coro CavriCanto nasce nel 2018 per il semplice desiderio di dar continuità all’ormai storico progetto corale 
     dell’Istituto Comprensivo “Don Dossetti” di Cavriago, con l’intento di promuovere e sviluppare l’educazione corale 
@@ -949,7 +1523,7 @@ const EVENTS = [
     della fascia oro al Concorso corale “Città di Riccione 2019” per la categoria cori associativi, del premio come “miglior 
     presenza scenica” e premio AERCO al “miglior coro dell’Emilia Romagna”.
 
-      [Filarmonica "Città del Tricolore"](https://www.filarmonicacittadeltricolore.com/)   -   Reggio Emilia 
+    ## [Filarmonica "Città del Tricolore"](https://www.filarmonicacittadeltricolore.com/)   -   Reggio Emilia 
 
     La Filarmonica Città del Tricolore è dal 2006 l’orchestra di fiati di rappresentanza della città di Reggio Emilia, 
     presente nelle cerimonie istituzionali e attiva sul territorio con qualificate proposte culturali.
@@ -962,7 +1536,7 @@ const EVENTS = [
     scuola di musica corsi musicali aperti a tutti ed è convenzionata inoltre con l’Istituto Superiore di Studi Musicali di Reggio Emilia 
     “A. Peri”. Dalla sua fondazione ne è direttore il M° Stefano Tincani. Ne è la presidente dal 2019 la Prof.ssa Elena Biasi.
 
-      [Iskola Thury György](https://kerikanizsa.hu/)   -  Várpalota (Ungheria) 
+    ## [Iskola Thury György](https://kerikanizsa.hu/)   -  Várpalota (Ungheria) 
 
     La scuola musicale, da 10 anni facente parte del Liceo Thury György , è stata fondata nel 1965, inizialmente con corsi 
     di solo 4 strumumenti. Oggi viene data la possibilità di studiare ben 15 strumenti diversi, sotto la guida di docenti professionisti, 
@@ -972,7 +1546,7 @@ const EVENTS = [
     triennale la scuola organizza il noto Concorso Internazionale di Violoncello Poppoer Dávid, dove partecipano musicisti provenienti da 
     tutto il mondo, dalla Cina all’Australia.
     
-      **Rainbow Children Ensemble**   -  *Bucarest (Romania)* 
+    ## Rainbow Children Ensemble   -  Bucarest (Romania)
 
     Il progetto del Rainbow Children Ensemble è iniziato nella primavera del 2018, quando un gruppo di studenti amanti della musica, 
     provenienti dalla scuola media di Arti n.5 di Bucarest e che suonavano in piccole formazioni da camera, hanno pensato che sarebbe 
@@ -989,13 +1563,13 @@ const EVENTS = [
     assai creativi ed efficaci quando si esprimono attraverso la musica, riempendo di colori la loro performance e condividendo con il pubblico la loro fondata 
     fiducia in se stessi.
     
-      [Kreismusikschule](https://kreismusikschule-oberlahn.de/)   -  Weilburg (Germania)  
+    ## [Kreismusikschule](https://kreismusikschule-oberlahn.de/)   -  Weilburg (Germania)  
     
     La Kreismusikschule di Weilburg, nata nel 1982, vanta una lunga tradizione musicale che coinvolge bambini e ragazzi di varie fasce d'età.
     La scuola, sotto la direzione del m.stro Martin Krähe, ha dato vita a ben 8 tra ensembles e orchestre, nonché a svariati gruppi di esecuzione cameristica, 
     per un totale di 27 diversi strumenti musicali. Ogni anno gli studenti si esibiscono in circa 80 concerti di differente entità.
     
-    **Tadeusz Szeligowski 1st Level Music School** - *Poznań (Polonia)*
+    ## Tadeusz Szeligowski 1st Level Music School - Poznań (Polonia)
     
     L’offerta formativa della scuola è incentrata sull’insegnamento della musica, e viene frequentata da bambini dai 7 ai 15 anni. Il compito primario è insegnare 
     musica classica, ma si cerca anche di avvicinare i bambini al mondo della musica improvvisata. La jazz band è stata fondata su iniziativa dell’insegnante e il 
@@ -1003,14 +1577,14 @@ const EVENTS = [
     funky, blues e musica d’autore del fondatore della formazione. La band comprende un clarinetto, 2 trombe, 2 violini, un flauto traverso, 3 pianisti (incluso sintetizzatore), 
     basso elettrico, 2 batteristi (strumenti a percussione e una batteria).
     
-      [Conservatorio Profesional de Música "Francisco Guerrero"](https://conservatoriofranciscoguerrero.es/) -  Siviglia (Spagna) 
+    ## [Conservatorio Profesional de Música "Francisco Guerrero"](https://conservatoriofranciscoguerrero.es/) -  Siviglia (Spagna) 
     
     Sono passati più di 30 anni dalla nascita del Conservatorio Elementare di Musica di Nervión, che oggi è diventato il centro di riferimento della provincia di Siviglia, 
     chiamato Conservatorio Professionale di Musica “Francisco Guerrero”. Negli anni ’80 a Siviglia esisteva solo il Conservatorio Superiore, sovraffollato 
     dalla crescente domanda di educazione e formazione musicale di qualità. Per questo motivo, nel settembre 1988 il Ministero della Pubblica Istruzione ha creato i primi 
     quattro Conservatori di musica elementare a Siviglia: “La Palmera”, “Macarena”, “Triana” e “Nervión”. Le previsioni iniziali di 150 studenti sono state immediatamente 
     superate dalla realtà, poiché le 300 iscrizioni sono state presto superate. In ogni corso è stato aumentato il numero delle specialità: “Violino”, “Pianoforte”, “Chitarra”, 
-    “Clarinetto”, “Percussioni”, “Sassofono” e “Violoncello”. Nascono così l’orchestra e il coro del conservatorio, grazie alla collaborazione e al lavoro extra di diversi docenti: 
+    “Clarinetto”, “Percussioni”, “Saxofono” e “Violoncello”. Nascono così l’orchestra e il coro del conservatorio, grazie alla collaborazione e al lavoro extra di diversi docenti: 
     dal 1992, anno dell’Esposizione Universale, gli studenti sono già più di 800. Nel 1996 è stata inserita la specialità di “Viola”, e due anni dopo “Oboe” e “Corno”. 
     Nel 1999 sono state incorporate “Fagotto” e “Contrabasso”, seguite dalla “Tromba” nel 2001 e dal “Trombone”, fino al 2018, anno in cui è stata introdotta la specialità 
     “Tuba”, che completa l’orchestra sinfonica. Non si può dimenticare il prestigioso riconoscimento che è stato assegnato al conservatorio nel 2002: Primo Premio Nazionale 
@@ -1053,7 +1627,8 @@ const EVENTS = [
   place: "Centro Sociale Vasca di Corbelli (Reggio Emilia)",
     program: "",
     poster: "",
-  text: `Concerto degli Ensemble Jazz e di Saxofoni, diretti dal M.o Andrea Corradi.`
+    group: ["jazz"],
+  text: `Concerto degli Ensemble Jazz e di Saxofoni, diretti dal Maestro Andrea Corradi.`
 },
   {
     date: "2019-06-01",
@@ -1075,7 +1650,7 @@ const EVENTS = [
     
     I Gruppi ospiti a questa edizione:
 
-    **Philippinum Orchester** - *Weilburg (Germania)*
+    ## Philippinum Orchester - Weilburg (Germania)
 
     La Philippinum Orchestra è stata fondata nel 2004 come orchestra sinfonica del Gymnasium Philippinum, a Weilburg; insieme ai Cori e agli Ensemble Vocali della 
     scuola è protagonista del programma musicale di questo ginnasio, il secondo più antico dell’Assia (1543). Nel 2013 si è aggiudicata il 2° premio al Concorso 
@@ -1085,7 +1660,7 @@ const EVENTS = [
     Il repertorio d’orchestra è vario e comprende celebri colonne sonore, grandi classici della storia della musica, ma anche brani del repertorio sinfonico del 
     diciannovesimo secolo (Mendelssoh, Brahms, Dvorak...).
 
-    **Rainbow Children Ensemble** - *Bucarest (Romania)*
+    ## Rainbow Children Ensemble - Bucarest (Romania)
 
     Il progetto del Rainbow Children Ensemble è iniziato nella primavera del 2018, quando un gruppo di studenti amanti della musica, provenienti dalla 
     scuola media di Arti n.5 di Bucarest e che suonavano in piccole formazioni da camera, hanno pensato che sarebbe stata per loro una buona opportunità 
@@ -1103,7 +1678,7 @@ const EVENTS = [
      sono assai creativi ed efficaci quando si esprimono attraverso la musica, riempendo di colori la loro performance e condividendo con il pubblico la loro 
      fondata fiducia in se stessi.
      
-     **Armagh Pipers Club** - *Armagh (Irlanda del Nord)*
+     ## Armagh Pipers Club - Armagh (Irlanda del Nord)
 
     Il gruppo proviene dalla prestigiosa scuola di musica tradizionale di Armagh, nell’Ulster, all’interno di quella importante istituzione che è l’Armagh 
     Pipers Club, fondata dal piper John Brian Vallely e dalla violinista Eithne Vallely. Dal 1966, esso promuove lo studio, lo sviluppo e la ricerca della 
@@ -1115,7 +1690,7 @@ const EVENTS = [
      Questa di Quattro Castella è un’occasione unica, per chi non può trascorrere un weekend lungo ad Armagh per il Festival, di ascoltare musica irlandese e di confrontare 
      le diverse esperienze delle orchestre improntate sul repertorio classico con questa che invece si dedica a quella tradizionale.
      
-     **Iskola Thury György** - *Várpalota (Ungheria)*
+    ## Iskola Thury György - Várpalota (Ungheria)
 
     La scuola musicale, da 10 anni facente parte del Liceo Thury György, è stata fondata nel 1965, inizialmente con corsi di solo 4 strumumenti. 
     Oggi vengono insegnati 15 strumenti diversi, con 15 professori e 272 alunni frequentanti. Le sue attività coinvolgono anche i comuni vicini e le scuole elementari, 
@@ -1123,7 +1698,7 @@ const EVENTS = [
     fiati e chitarre. Ogni anno vengono organizzati diversi incontri musicali a Várpalota, e a cadenza triennale la scuola tiene il Concorso Internazionale di Violoncello Poppoer Dávid, 
     dove partecipano musicisti da tutto il mondo, dalla Cina all'Australia.
     
-    **Mikrokosmos Orchestra** - *Casalgrande (Italia)*
+    ## Mikrokosmos Orchestra - Casalgrande (Italia)
     
     La Mikrokosmos Orchestra nasce nell’anno scolastico 2011/12 da un progetto dell’Istituto Comprensivo di Casalgrande, in collaborazione con l’Amministrazione comunale, 
     finalizzato al coinvolgimento di bambini e ragazzi in orario curricolare ed extracurricolare. Dal giugno 2013 entra a far parte del Sistema Orchestre e Cori Giovanili e 
@@ -1140,14 +1715,14 @@ const EVENTS = [
     `
   },
     {
-    date: "2019-05-13",
+    date: "2019-05-18",
     time: "",
     title: "Concerto ADMO Bibbiano 2019",
     type: "",
     place: "Teatro Metropolis, Bibbiano (RE)",
     program: "",
     poster: "",
-    text: `Concerto a favore dell'Associazione Donatori Midollo Osseo`
+    text: `Concerto a favore dell'Associazione Donatori Midollo Osseo, in collaborazione con Avis Bibbiano`
   },
   {
     date: "2019-05-19",
@@ -1157,6 +1732,7 @@ const EVENTS = [
     place: "Piccolo Teatro, Sant'Ilario (RE)",
     program: "",
     poster: "",
+    group: ["jazz"],
     text: `Concerto a favore dell'Associazione Donatori Midollo Osseo`
   },
     {
@@ -1166,7 +1742,7 @@ const EVENTS = [
   place: "Chiesa dell'Annunciazione, Montecavolo (RE)",
     program: "",
     poster: "",
-  text: `Concerto dell'Orchestra Giovanile di Quattro Castella, a favore di Croce Rossa Italiana e SAP.`
+  text: `Concerto dell'Orchestra Giovanile di Quattro Castella, a favore di Croce Rossa Italiana, comitato di Quattro Castella e SAP.`
 },
   {
   date: "2019-04-13",
@@ -1184,17 +1760,19 @@ const EVENTS = [
   place: "Scuola Giacomo Mora, Viadana (MN)",
     program: "",
     poster: "",
+    group: ["jazz"],
   text: `Concerto degli Ensemble di Quattro Castella presso la scuola di musica Giacomo Moro di Viadana, nell'ambito della rassegna Incontri in musica.`
 },
   {
     date: "2019-01-26",
     time: "",
-    title: "Concerto Ensemble Binario 49",
+    title: "Concerto Ensemble Binario49",
     type: "",
-    place: "Binario 49, Reggio Emilia",
+    place: "Binario49, via Turri 49, Reggio Emilia",
     program: "",
     poster: "",
-    text: `Concerto degli Ensemble di Quattro Castella al caffè letterario Binario 49 di Reggio Emilia.`,
+    group: ["jazz"],
+    text: `Concerto degli Ensemble di Quattro Castella al caffè letterario Binario49 di Reggio Emilia.`,
   },
   {
     date: "2018-12-15",
@@ -1242,7 +1820,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   {
     date: "2018-09-02",
     time: "",
-    type: "",
+    type: "Trasferta",
     title: "Weekend a Busana 2018",
     place: "Albergo Il Castagno, Busana (RE)",
     program: "",
@@ -1252,7 +1830,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   {    
     date: "2018-06-02",
     time: "",
-    type: "Festival",
+    type: "Festival",    
     title: "Festival Europeo delle Orchestre Giovanili 2018",
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
@@ -1303,21 +1881,21 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   poster: "",
   text: `I concerti dell’Orchestra di Quattro Castella e degli Ensemble si inseriscono in un ampio progetto di gemellaggio con la cittadina ungherese di Várpalota.
   
-  È stata un successo la trasferta dell’orchestra giovanile di Quattro Castella a Várpalota, in Ungheria, tra il 19 e il 22 aprile scorso, in occasione dell'annuale 
-  festival “Giorni italiani”, organizzato dalla stessa cittadina ungherese situata a un centinaio di chilometri da Budapest. I giovani musicisti, infatti, sono stati 
+  > È stata un successo la trasferta dell’orchestra giovanile di Quattro Castella a Várpalota, in Ungheria, tra il 19 e il 22 aprile scorso, in occasione dell'annuale 
+ festival “Giorni italiani”, organizzato dalla stessa cittadina ungherese situata a un centinaio di chilometri da Budapest. I giovani musicisti, infatti, sono stati 
   impegnati nell’arco del fine settimana in due concerti, per i quali sono stati calorosamente applauditi e ringraziati dalle autorità locali.
 
-  [...]
+  > [...]
 
-  A Várpalota, in Ungheria, l’orchestra è andata su iniziativa dell’associazione “Futuro in Musica”. La delegazione, che comprendeva i trenta ragazzi dell’orchestra
+  > A Várpalota, in Ungheria, l’orchestra è andata su iniziativa dell’associazione “Futuro in Musica”. La delegazione, che comprendeva i trenta ragazzi dell’orchestra
    giovanile, ma anche alcuni accompagnatori e volontari dell’associazione gemellaggi “Amici d’Europa”, era composta da 55 persone. A queste si sono aggiunti anche 
    il sindaco di Quattro Castella, Andrea Tagliavini, l’assessore ai gemellaggi Elena Colli e la dirigente dei servizi culturali del Comune, Federica Cirlini.
 
-  L’orchestra castellese, diretta per l’occasione dai maestri Saverio Settembrino e Anna Vezzani, è stata protagonista di due esibizioni: la prima nel pomeriggio 
+  > L’orchestra castellese, diretta per l’occasione dai maestri Saverio Settembrino e Anna Vezzani, è stata protagonista di due esibizioni: la prima nel pomeriggio 
   assieme a un coro e gruppo folk locale; la seconda, per il concerto vero e proprio, davanti a un pubblico entusiasta e accorso a Várpalota per una ricorrenza 
   molto sentita. Durante il loro soggiorno, i ragazzi e le ragazze di Quattro Castella sono stati ospitati dalle famiglie e dagli ostelli della cittadina.
 
-  "Siamo rimasti colpiti dall’entusiasmo unito alla compostezza del pubblico - spiegano alcuni ragazzi - e siamo contenti di aver animato la festa. Inoltre,
+  > "Siamo rimasti colpiti dall’entusiasmo unito alla compostezza del pubblico - spiegano alcuni ragazzi - e siamo contenti di aver animato la festa. Inoltre,
   abbiamo apprezzato i ringraziamenti del sindaco di Várpalota e vogliamo tornare anche l’anno prossimo. Certo è mancato il cibo italiano", aggiungono sorridendo.
   
   Gazzetta di Reggio, venerdì 04 maggio 2018`,
@@ -1330,6 +1908,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Chiesa di S. Michele Arcangelo, Salvarano (RE)",
     program: "",
     poster: "",
+    group: ["jazz", "classico"],
     text: `Concerto dell'Ensemble Classico e dell'Ensable di Saxofoni dell'Orchestra Giovanile di Quattro Castella, diretti dal M.stro Andrea Corradi.`
   },
   {
@@ -1350,6 +1929,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Piazza Casotti (Reggio Emilia)",
     program: "",
     poster: "",
+    group: ["jazz", "classico"],
     text: `Partecipazione degli Ensemble Classico e Jazz, diretti dal M.stro Andrea Corradi, al Mercoledì Rosa di Reggio Emilia.`
   },
   {
@@ -1360,9 +1940,10 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Castello di Bianello, Quattro Castella (RE)",
      program: "",
     poster: "",
+    group: ["jazz", "classico"],
     text:`Esibizione degli Ensemble Classico e di Saxofoni durante le visite guidate serali del Castello, in collaborazione con "Idea Natura".`
   },
-{    
+  {
     date: "2017-06-02",
     time: "",
     type: "Festival",
@@ -1370,6 +1951,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz"],
     album: "Festival 2017",
     text: `Musica e non solo. Più di 100 ragazze e ragazzi dai 10 ai 20 anni, provenienti da differenti “angoli” d’Europa, non solo daranno vita 
     con i loro strumenti musicali agli “angoli” della nostra cittadina, Quattro Castella, non solo riempiranno la piazza di suoni (e allegria)... 
@@ -1394,7 +1976,8 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Chiesa S. Maria Oliveto, Montericco (Albinea)",
     program: "",
     poster: "",
-    text: `Concerto di beneficenza dell'Ensemble Classico e dell'Ensemble di Sassofoni, diretti dal M.stro Andrea Corradi, a favore dell'Hospice "Casa Madonna dell'Uliveto".`
+    group: ["jazz", "classico"],
+    text: `Concerto di beneficenza dell'Ensemble Classico e dell'Ensemble di Saxofoni, diretti dal M.stro Andrea Corradi, a favore dell'Hospice "Casa Madonna dell'Uliveto".`
   },
   {
     date: "2017-04-21",
@@ -1416,6 +1999,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Sala Consiliare, Piazza Dante, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["jazz"],
     text: `Partecipazione dell'Ensemble Jazz, diretto dal M° A. Corradi, alla serata "Tu vuo' fa' l'americano" della rassegna "Leggere tra le note" organizzata dalla biblioteca "C. Levi" di Quattro Castella.`
   },
 {
@@ -1438,6 +2022,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Biblioteca C. Levi, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["classico"],
     text: `"Partecipazione dell'Ensemble Classico, diretto dal M° A. Corradi, alla serata "Patriottismo e Tortelli" della rassegna "Leggere tra le note".`
 },  
 {
@@ -1448,6 +2033,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz", "classico"],
     text: `Concerto di Natale dell'Orchestra e degli ensamble di Quattro Castella organizzati dall'associazione Futuro in Musica, in collaborazione con l'Istituto Comprensivo di Quattro Castella - Vezzano sul Crostolo.
 
     M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
@@ -1461,6 +2047,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Scuola primaria G. Mameli, Montecavolo (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz", "classico"],
     text: `Concerto di Natale dell'Orchestra e degli ensamble di Quattro Castella organizzati dall'associazione Futuro in Musica, in collaborazione con l'Istituto Comprensivo di Quattro Castella - Vezzano sul Crostolo..
 
     M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
@@ -1474,6 +2061,8 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Chiesa di S. Michele Arcangelo, Salvarano (RE)",
     program: "",
     poster: "",
+    group: ["jazz", "classico"],
+
     text: `Concerto dell'Ensemble Classico e dell'Ensable di Saxofoni dell'Orchestra Giovanile di Quattro Castella, diretti dal M.stro Andrea Corradi.`
   },
 {
@@ -1486,13 +2075,13 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
   poster: "",
   text: `I concerti dell’Orchestra di Quattro Castella si inseriscono in un ampio progetto di gemellaggio con la cittadina tedesca.
   
-  Una folta delegazione di musicisti e sportivi del Comune matildico è stata ospite nei giorni scorsi di Weilburg, la città tedesca 
+  > Una folta delegazione di musicisti e sportivi del Comune matildico è stata ospite nei giorni scorsi di Weilburg, la città tedesca 
   da anni gemellata con Quattro Castella. La visita del gruppo di sessanta persone - tra accompagnatori, calciatori, tennisti e musicisti 
   dell’Orchestra giovanile di Quattro Castella - ha coinciso con l’inaugurazione di un complesso sportivo di Weilburg al servizio delle 
   scuole e associazioni sportive. E non a caso tra i partecipanti della delegazione figurava una squadra giovanile di calcio della 
   Polisportiva Terre Matildiche, un team tennistico giovanile e i componenti dell’Orchestra giovanile.
   
-  Lo scopo delle due giornate a Weilburg è stata quella di ampliare ulteriormente le reciproche collaborazioni nei campi sportivo e musicale. 
+  > Lo scopo delle due giornate a Weilburg è stata quella di ampliare ulteriormente le reciproche collaborazioni nei campi sportivo e musicale. 
   Due settori in cui sia Quattro Castella che Weilburg vantano positive esperienze. Per molti giovani calciatori castellesi è stata un’esperienza 
   particolarmente interessante, non solo per aver vinto entrambi gli incontri con i pari età di Weilbug, ma per aver avuto la possibilità di 
   allenarsi per un intero pomeriggio con una “vecchia gloria” locale che in carriera ha militato a lungo in Bundesliga. Non è stata da meno 
@@ -1521,6 +2110,8 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Teatro Metropolis, Bibbiano (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz", "classico"],
+
     text: `Concerto a favore di Grade Onlus. In collaborazione con Gamma Meccanica.
 
     M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
@@ -1533,6 +2124,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz", "classico"],
     text: `Concerto di Maggio dell'Orchestra Giovanile e del Coro dell'Orchestra di Quattro Castella.
 
     M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
@@ -1546,6 +2138,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     place: "Chiesa di Sant'Antonino, Quattro Castella (RE)",
     program: "",
     poster: "",
+    group: ["orchestra", "jazz", "classico"],
     text: `Concerto natalizio dell'Orchestra Giovanile e del Coro dell'Orchestra di Quattro Castella.
 
     M.stri concertatori Orchestra: Saverio Settembrino, Anna Vezzani, Andrea Corradi
@@ -1575,7 +2168,7 @@ con i lettori volontari della Biblioteca Comunale e della scuola media A. Ballet
     poster: "",
     text: `Concerto del Coro e dell’Orchestra Giovanile in occasione del tradizionale evento “Subotina".
     
-    Bella esperienza per i ragazzi dell’Orchestra Giovanile a Buzet, cittadina istriana gemellata con Quattro Castella, all’annuale Fiera Subotina,
+    > Bella esperienza per i ragazzi dell’Orchestra Giovanile a Buzet, cittadina istriana gemellata con Quattro Castella, all’annuale Fiera Subotina,
      tradizionale appuntamento settembrino dedicato alla musica. Nello scorso weekend i giovani musicisti castellesi hanno suonato e cantato in occasione 
      della fiera, una sorta di rievocazione storica in chiave ottocentesca, in due giornate: sabato concerti, bancarelle e frittata gigante con 2015 uova 
      e 10 chili di tartufi; domenica la rievocazione storica in costume con bancarelle di prodotti locali e banda. Il gruppo dell’Orchestra Giovanile era 
