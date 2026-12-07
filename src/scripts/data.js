@@ -356,15 +356,15 @@ const PLAYERS = {
       { name: "Ligeia Alberti"},
       { name: "Viola Bocchi"},
       { name: "Maddalena Bonacini"},
+      { name: "Grazia Cattani"},
       { name: "Valentina Corradini"},
       { name: "Beatrice Fontana"},
       { name: "Arianna Franchi"},
+      { name: "Aida Ndiaye"},
       { name: "Francesca Rivolvecchi"},
       { name: "Donatella Romei"},
       { name: "Camilla Vescovi"},
       { name: "Angelica Zatelli"},
-      { name: "Aida "},
-      { name: " "}
     ],
     "Clarinetti": [
       { name: "Michela Borghi"},
@@ -384,7 +384,7 @@ const PLAYERS = {
       { name: "Federico Massari"},
     ],
     "Violini": [
-      { name: "Nicole Craiun"},
+      { name: "Nicole Craciun"},
       { name: "Annalisa Venerato"},
       { name: "Marta Vezzosi"},
     ],
@@ -393,7 +393,7 @@ const PLAYERS = {
       { name: "Daniele Morelli"},
       { name: "Valentina Paterakis"},
       { name: "Anna Vezzani"},
-      { name: "Yi "},
+      { name: "Yi Yi Zhang"},
     ],
     "Tastiere": [
       { name: "Irene Ferrara"},
@@ -403,8 +403,8 @@ const PLAYERS = {
     ],
     "Percussioni": [
       { name: "Alice Lugli" },
+      { name: "Ettore Righi"},
       { name: "Augusto Trolli" },
-      { name: "Ettore "},
     ],
     "Basso Elettrico": [
       { name: "Mattia Furin"},
