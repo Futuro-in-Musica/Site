@@ -1787,6 +1787,18 @@ l'esperienza formativa della musica d'insieme.`
     text: `Concerto di Natale dell'Orchestra Giovanile di Quattro Castella.`
   },
   {
+    date: "2018-12-08",
+    time: "",
+    title: "Concerto: Natale in Tricolore 2018",
+    type: "",
+    place: "Sala del Tricolore, Comune di Reggio Emilia",
+    program: "",
+    poster: "",
+    text: `Concerto di musiche pop e colonne sonore promosso dal Comune di Reggio Emilia, 
+    con il sostegno di Unicredit Banca e l’organizzazione di Kaiti Expansion, nell’ambito 
+    del cartellone di iniziative “La magia del Natale in centro storico: scopri tutto il bello della città”.`
+  },
+  {
 date: "2018-11-18",
 time: "",
 title: "In Memoria dei Caduti 2018",

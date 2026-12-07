@@ -193,10 +193,12 @@ function checkFile(path, what, event, { preview = false } = {}) {
     warn(`"${event.title}": manca il file (${what}): ${path}`);
     return;
   }
+  /*
   if (preview && statSync(file).size > MAX_PREVIEW_BYTES) {
     const kb = Math.round(statSync(file).size / 1024);
     warn(`"${event.title}": ${path} pesa ${kb} KB, WhatsApp potrebbe non mostrarlo nell'anteprima (meglio sotto i 300 KB).`);
   }
+  */
 }
 
 /** I percorsi del modello partono da src/pages/: li adatta a eventi/<indirizzo>/. */
@@ -301,10 +303,10 @@ const decodeHtml = (text) => text
 const hasPreviewImage = existsSync(join(ROOT, PREVIEW_IMAGE));
 if (!hasPreviewImage) {
   warn(`manca ${PREVIEW_IMAGE}: le anteprime delle pagine non avranno l'immagine.`);
-} else if (statSync(join(ROOT, PREVIEW_IMAGE)).size > MAX_PREVIEW_BYTES) {
+}/* else if (statSync(join(ROOT, PREVIEW_IMAGE)).size > MAX_PREVIEW_BYTES) {
   const kb = Math.round(statSync(join(ROOT, PREVIEW_IMAGE)).size / 1024);
   warn(`${PREVIEW_IMAGE} pesa ${kb} KB, WhatsApp potrebbe non mostrarla nell'anteprima delle pagine (meglio sotto i 300 KB).`);
-}
+} */
 
 for (const page of pages) {
   const file = join(ROOT, page);
