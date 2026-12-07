@@ -1,0 +1,82 @@
+# =====================================================================
+# PUBBLICAZIONE SU GITHUB PAGES
+# A ogni modifica salvata su GitHub (ramo "Main"):
+#   1. crea le pagine degli eventi e toglie la posizione GPS dalle foto
+#      (src/tools/genera-pagine-eventi.mjs)
+#   2. pubblica il sito su GitHub Pages
+#
+# Da impostare una volta sola, su GitHub:
+#   Settings → Pages → Build and deployment → Source: "GitHub Actions"
+#
+# Si può lanciare anche a mano: scheda "Actions" → "Pubblica su GitHub Pages"
+# → "Run workflow".
+# =====================================================================
+
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [Main]
+  workflow_dispatch:
+
+# Permessi minimi richiesti da Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una pubblicazione alla volta
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Prende i file del sito
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Prepara Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Crea le pagine degli eventi e toglie la posizione GPS dalle foto
+        run: node src/tools/genera-pagine-eventi.mjs
+
+      # Toglie dal pacchetto i file che non servono sul sito
+      # (equivale al vecchio "exclude")
+      - name: Prepara la cartella da pubblicare
+        run: |
+          mkdir _site
+          rsync -a ./ _site/ \
+            --exclude '_site' \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'src/tools' \
+            --exclude 'README.md' \
+            --exclude '.DS_Store' \
+            --exclude '._*' \
+            --exclude '__MACOSX' \
+            --exclude 'Thumbs.db' \
+            --exclude 'desktop.ini'
+
+      - name: Impacchetta il sito
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica su GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
