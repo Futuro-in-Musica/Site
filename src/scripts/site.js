@@ -246,7 +246,7 @@ const inActiveGroup = (item) => !selectedGroup() || groupsOf(item).includes(sele
     ["orchestra", "jazz"] → ["Orchestra", "Ensemble jazz"] */
 function groupLabels(item) {
   const ids = groupsOf(item);
-  return ids.length === 1 && ids[0] === MAIN_GROUP ? [MAIN_GROUP] : ids.map(groupName);
+  return ids.length === 1 && ids[0] === MAIN_GROUP ? [MAIN_GROUP].map(groupName) : ids.map(groupName);
 }
 
 /** "Ensemble jazz", "Orchestra ed Ensemble jazz", "Orchestra, Coro e Ensemble jazz" */
