@@ -453,7 +453,7 @@ const ACTIVITIES = [
     title: "Ensemble jazz",
     group: "jazz",
     description: "Un piccolo gruppo che si dedica al jazz e all’improvvisazione: standard, arrangiamenti originali e tanta voglia di suonare insieme.",
-    details: ["Prove: Mercoledì ore ...", "Per chi: strumentisti con un po’ di esperienza"],
+    details: ["Prove: Mercoledì ore 19:30", "Per chi: strumentisti con un po’ di esperienza"],
     image: "photos/Ensemble Jazz 49/ensamblejazz49.JPG",
   },
   {

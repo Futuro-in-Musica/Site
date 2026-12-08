@@ -1,6 +1,7 @@
 # =====================================================================
 # PUBBLICAZIONE SU GITHUB PAGES
-# A ogni modifica salvata su GitHub (ramo "Main"):
+# A ogni modifica salvata su GitHub (ramo "Main"), dopo che "Crea le
+# miniature" ha preparato le versioni leggere delle foto:
 #   1. crea le pagine degli eventi e toglie la posizione GPS dalle foto
 #      (src/tools/genera-pagine-eventi.mjs)
 #   2. pubblica il sito su GitHub Pages
@@ -15,7 +16,14 @@
 name: Pubblica su GitHub Pages
 
 on:
-  push:
+  # Parte quando "Crea le miniature" (crea-miniature.yml) ha finito, cioè
+  # dopo ogni modifica salvata sul ramo "Main": così pubblica anche le
+  # miniature appena create. Il nome del ramo deve essere scritto
+  # esattamente come su GitHub, maiuscole comprese ("main" e "Main" sono
+  # rami diversi)
+  workflow_run:
+    workflows: ["Crea le miniature"]
+    types: [completed]
     branches: [Main]
   workflow_dispatch:
 
@@ -33,12 +41,17 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Non se il giro delle miniature è stato annullato: vuol dire che ne è
+    # partito un altro, più recente, che poi farà partire la pubblicazione
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     timeout-minutes: 30
     steps:
       - name: Prende i file del sito
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # L'ultima versione del ramo, con le miniature appena salvate
+          ref: ${{ github.event.workflow_run.head_branch || github.ref_name }}
 
       - name: Prepara Node.js
         uses: actions/setup-node@v7
@@ -59,6 +72,7 @@ jobs:
             --exclude '.github' \
             --exclude 'src/tools' \
             --exclude 'README.md' \
+            --exclude 'miniature/.impronte.json' \
             --exclude '.DS_Store' \
             --exclude '._*' \
             --exclude '__MACOSX' \

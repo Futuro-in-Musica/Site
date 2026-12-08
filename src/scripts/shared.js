@@ -38,6 +38,39 @@ function albumIds(gallery) {
 /** Nome del file di una foto dell'album (le foto possono avere la didascalia). */
 const photoFile = (photo) => (typeof photo === "string" ? photo : photo.file);
 
+/* ----- Versioni leggere delle foto (miniature) -----
+   Ogni foto di photos/ può avere una copia piccola e leggera nella
+   cartella miniature/, con lo stesso percorso: il sito mostra subito
+   quella e poi, ingrandendo la foto, la sostituisce con l'originale.
+   Le crea src/tools/crea-miniature.mjs. Le miniature sono sempre JPG:
+       photos/Galleria/2012_natale_1.jpg → miniature/Galleria/2012_natale_1.jpg
+       photos/Galleria/2013_peer_gynt.png → miniature/Galleria/2013_peer_gynt.png.jpg */
+const MINI_FOLDER = "miniature/";
+const MINI_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
+// Gli stemmi dei sostenitori sono già piccoli e hanno lo sfondo trasparente
+// (che in un JPG diventerebbe nero): restano senza miniatura.
+const MINI_SKIP = /^photos\/Sostenitori\//i;
+
+/** Toglie i "../" da un percorso: le foto che un album prende da un'altra
+    cartella hanno percorsi come "photos/Festival/2026/../../../photos/Galleria/a.jpg"
+    → "photos/Galleria/a.jpg". */
+function cleanPath(path) {
+  const parts = [];
+  String(path ?? "").split("/").forEach((part) => {
+    if (part === "..") parts.pop();
+    else if (part !== ".") parts.push(part);
+  });
+  return parts.join("/");
+}
+
+/** Percorso della miniatura di una foto ("photos/…"), oppure "" se non può averla. */
+function miniPath(path) {
+  path = cleanPath(path);
+  const match = path.match(/^photos\/(.+)$/);
+  if (!match || !MINI_EXTENSIONS.test(path) || MINI_SKIP.test(path)) return "";
+  return MINI_FOLDER + match[1] + (/\.jpe?g$/i.test(path) ? "" : ".jpg");
+}
+
 /** Copertina di un album, come percorso dalla cartella principale. */
 function albumCoverPath(album) {
   const file = album.cover || (album.photos?.length ? photoFile(album.photos[0]) : "");

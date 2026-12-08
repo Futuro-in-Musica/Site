@@ -28,8 +28,12 @@
   <main>
     <section class="hero">
       <!-- Foto dell'orchestra: metti il file in photos/orchestra.jpg
-           (meglio orizzontale, larga almeno 2000 pixel) -->
-      <img class="hero-image" src="photos/orchestra.jpg" alt="" fetchpriority="high">
+           (meglio orizzontale, larga almeno 2000 pixel).
+           Prima compare la sua miniatura (src, leggera), poi site.js la
+           sostituisce con l'originale (data-full) appena è scaricato.
+           Se cambi il nome della foto, cambialo in tutti e due: la
+           miniatura di photos/nome.jpg è miniature/nome.jpg -->
+      <img class="hero-image" src="miniature/orchestra.jpg" data-full="photos/orchestra.jpg" alt="" fetchpriority="high">
       <div class="wrap hero-content">
         <p class="eyebrow">Stagione 2026 – 2027</p>
         <h1>Orchestra Giovanile di Quattro Castella</h1>

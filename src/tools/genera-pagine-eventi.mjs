@@ -20,6 +20,11 @@
    Controlla che le foto non contengano la posizione GPS; durante la
    pubblicazione la toglie dalle copie che vanno online (vedi gps.mjs).
 
+   Controlla quali foto hanno la miniatura (la versione leggera in
+   miniature/, che crea src/tools/crea-miniature.mjs) e avvisa per quelle
+   che non ce l'hanno. Le miniature non le crea: questo script deve
+   restare senza programmi esterni.
+
    Non va lanciato a mano: lo fa Cloudflare a ogni pubblicazione
    (comando di build: node src/tools/genera-pagine-eventi.mjs).
    Per provarlo sul computer, dalla cartella principale del sito:
@@ -35,6 +40,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { listPhotos, photosWithGps, removeGpsFromFile } from "./gps.mjs";
+import { fileHash, readImpronte } from "./miniature.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATE = join(ROOT, "src/pages/evento.html");
@@ -53,8 +59,8 @@ const context = vm.createContext({ console, Intl, URL });
 for (const file of ["src/scripts/data.js", "src/scripts/shared.js"]) {
   vm.runInContext(readFileSync(join(ROOT, file), "utf8"), context, { filename: file });
 }
-const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList } =
-  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList })", context);
+const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList, miniPath } =
+  vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList, miniPath })", context);
 
 // Gruppi scritti in "group" che non sono in GROUPS (es. "jaz" invece di "jazz"):
 // l'evento o l'album non comparirebbe sotto il gruppo giusto
@@ -137,11 +143,35 @@ folderFiles[PROGRAMS] = existsSync(programsDir) && statSync(programsDir).isDirec
   ? readdirSync(programsDir).filter((name) => isPdf(name) && !name.startsWith(".")).sort(byName)
   : [];
 
+// Miniature (versioni leggere delle foto, in miniature/): le crea
+// src/tools/crea-miniature.mjs (di solito GitHub, da solo). Qui si guarda
+// solo quali valgono: la miniatura deve esserci ed essere stata fatta
+// dalla foto com'è adesso (stessa impronta, vedi miniature.mjs). Il sito
+// mostra la miniatura dove vale, altrimenti l'originale.
+// Nel sito finisce l'elenco delle foto SENZA miniatura, che di solito è
+// corto (o vuoto); se la cartella miniature/ non c'è, MINIATURE è null.
+const miniFolderExists = existsSync(join(ROOT, "miniature"));
+const impronte = readImpronte(join(ROOT, "miniature")).foto;
+const withoutMini = listPhotos(join(ROOT, "photos"))
+  .map((path) => relative(ROOT, path).split(sep).join("/"))
+  .filter((path) => {
+    const mini = miniPath(path);
+    return mini && (!existsSync(join(ROOT, mini)) || impronte[mini] !== fileHash(join(ROOT, path)));
+  });
+if (withoutMini.length) {
+  const shown = withoutMini.slice(0, 10).map((path) => `\n      ${path}`).join("");
+  const more = withoutMini.length > 10 ? `\n      … e altre ${withoutMini.length - 10}` : "";
+  warn(`${withoutMini.length} foto senza miniatura (o con la miniatura di una foto vecchia): il sito mostra l'originale, più lento da scaricare. Di solito GitHub le crea da solo pochi minuti dopo (vedi "Versioni leggere delle foto" nel README); sul computer: node src/tools/crea-miniature.mjs${shown}${more}`);
+}
+
 writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
   "/* Foto delle cartelle degli album. Lo crea src/tools/genera-pagine-eventi.mjs",
   "   a ogni pubblicazione: non modificarlo, non serve salvarlo su GitHub. */",
   "",
   `const PHOTO_FILES = ${JSON.stringify(folderFiles, null, 2)};`,
+  "",
+  "/* Foto che non hanno la miniatura (null: nessuna miniatura). */",
+  `const MINIATURE = ${miniFolderExists ? JSON.stringify({ mancanti: withoutMini }, null, 2) : "null"};`,
   "",
 ].join("\n"));
 
@@ -404,7 +434,7 @@ appendFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
 // anche se nessuno legge questi avvisi; sul computer lo script avvisa
 // soltanto. In entrambi i casi gli originali vanno puliti con togli-gps.mjs.
 const PUBLISHING = Boolean(process.env.GITHUB_ACTIONS || process.env.CF_PAGES);
-const gpsPhotos = photosWithGps(listPhotos(join(ROOT, "photos")));
+const gpsPhotos = photosWithGps([...listPhotos(join(ROOT, "photos")), ...listPhotos(join(ROOT, "miniature"))]);
 if (gpsPhotos.length) {
   if (PUBLISHING) gpsPhotos.forEach(removeGpsFromFile);
   const shown = gpsPhotos.slice(0, 10).map((path) => `\n      ${relative(ROOT, path).split(sep).join("/")}`).join("");

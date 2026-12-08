@@ -39,6 +39,21 @@ function shortUrl(href) {
 /** Percorso di data.js (es. "photos/Galleria/001.jpg") → indirizzo completo. */
 const siteUrl = (path) => shortUrl(new URL(path, SITE_ROOT).href);
 
+/* Miniature: la versione leggera di una foto (vedi miniPath in shared.js),
+   se c'è. MINIATURE è in elenco-foto.js, creato a ogni pubblicazione:
+   elenca le foto che non hanno ancora la miniatura. Se manca, o se la
+   cartella miniature/ non c'è, si usano sempre gli originali. */
+const MINI_MISSING = typeof MINIATURE !== "undefined" && MINIATURE
+  ? new Set(MINIATURE.mancanti)
+  : null;
+
+/** Percorso di data.js → indirizzo della sua miniatura, oppure della foto
+    stessa se non ha la miniatura. */
+function miniUrl(path) {
+  const mini = MINI_MISSING && !MINI_MISSING.has(cleanPath(path)) ? miniPath(path) : "";
+  return siteUrl(mini || path);
+}
+
 /** Indirizzo di una pagina del sito (es. "contatti.html"). */
 const pageUrl = (name) => siteUrl(`src/pages/${name}`);
 
@@ -513,9 +528,10 @@ function concertPoster(concert) {
   if (pdf) return { thumbnail: "", link };
 
   const title = escapeHtml(concert.title);
+  const mini = escapeHtml(miniUrl(concert.poster));
   const thumbnail = `
-    <button class="concert-poster" type="button" data-src="${src}" data-title="${title}" aria-label="Ingrandisci il volantino: ${title}">
-      <img src="${src}" alt="Volantino: ${title}" loading="lazy">
+    <button class="concert-poster" type="button" data-src="${src}" data-mini="${mini}" data-title="${title}" aria-label="Ingrandisci il volantino: ${title}">
+      <img src="${mini}" alt="Volantino: ${title}" loading="lazy">
     </button>`;
   return { thumbnail, link };
 }
@@ -594,7 +610,7 @@ function enablePosters(container) {
   container.addEventListener("click", (event) => {
     const button = event.target.closest(".concert-poster");
     if (!button) return;
-    openLightbox([{ src: button.dataset.src, caption: button.dataset.title }], 0);
+    openLightbox([{ src: button.dataset.src, mini: button.dataset.mini, caption: button.dataset.title }], 0);
   });
 
   // File del volantino non trovato: niente miniatura né link rotto
@@ -688,7 +704,7 @@ const archiveEvents = ({ group, type }) => EVENT_LIST.filter((event) =>
 
 function eventCard(event, context = null) {
   const cover = event.image
-    ? `<img src="${escapeHtml(siteUrl(event.image))}" alt="" loading="lazy">`
+    ? `<img src="${escapeHtml(miniUrl(event.image))}" alt="" loading="lazy">`
     : NOTE_ICON;
   const meta = [eventDateText(event), groupLabel(event), event.type]
     .filter(Boolean).map(escapeHtml).join(" · ");
@@ -805,7 +821,7 @@ function portraitHtml(person, extraClass = "") {
   const className = `portrait${extraClass ? ` ${extraClass}` : ""}`;
   const fallback = `<div class="${className}" aria-hidden="true">${escapeHtml(initials(person.name))}</div>`;
   if (!person.photo) return fallback;
-  return `<img class="${className}" src="${escapeHtml(siteUrl(person.photo))}" alt="${escapeHtml(person.name)}"
+  return `<img class="${className}" src="${escapeHtml(miniUrl(person.photo))}" alt="${escapeHtml(person.name)}"
     data-initials="${escapeHtml(initials(person.name))}">`;
 }
 
@@ -936,7 +952,8 @@ function prepareAlbums() {
   const albums = ALBUM_LIST.map((album, i) => {
     const photos = (album.photos ?? []).map((photo) => {
       const { file, caption = "" } = typeof photo === "string" ? { file: photo } : photo;
-      return { src: siteUrl(album.folder + file), caption, ...photoNameParts(file) };
+      // src: la foto originale; mini: la versione leggera (o l'originale, se non c'è)
+      return { src: siteUrl(album.folder + file), mini: miniUrl(album.folder + file), caption, ...photoNameParts(file) };
     });
     const cover = albumCoverPath(album);
     // Eventi che usano questo album (per il link "Leggi il racconto")
@@ -946,7 +963,7 @@ function prepareAlbums() {
       ...album,
       id: ids[i],
       photos,
-      cover: cover ? siteUrl(cover) : "",
+      cover: cover ? miniUrl(cover) : "",
       events,
       // L'album è dei gruppi dei suoi eventi (un concerto di orchestra ed
       // ensemble jazz: l'album compare per entrambi), più quelli scritti
@@ -1054,7 +1071,7 @@ function photoFigure(album, photo, index) {
   return `
     <figure>
       <button class="zoom" type="button" data-index="${index}" aria-label="Ingrandisci la foto ${index + 1}">
-        <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
+        <img src="${escapeHtml(photo.mini ?? photo.src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
       </button>
       ${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ""}
     </figure>`;
@@ -1709,7 +1726,7 @@ function createLightbox() {
       const photo = box.photos[box.current];
       resetZoom();
       dialog.classList.remove("is-missing");
-      image.src = photo.src;
+      showImage(photo);
       image.alt = photo.caption;
       // Didascalia, data (dal nome del file: "27 Maggio 2012") e, se non
       // c'è la didascalia, il numero della foto: "27 Maggio 2012 · 3 / 40"
@@ -1720,14 +1737,67 @@ function createLightbox() {
       // Scarica in anticipo la foto precedente e la successiva,
       // così con le frecce compaiono subito
       if (total > 1) {
-        new Image().src = box.photos[(box.current + 1) % total].src;
-        new Image().src = box.photos[(box.current - 1 + total) % total].src;
+        [box.photos[(box.current + 1) % total], box.photos[(box.current - 1 + total) % total]].forEach((near) => {
+          if (near.mini) new Image().src = near.mini;
+          new Image().src = near.src;
+        });
       }
     },
   };
 
-  // Foto non trovata: al posto dell'icona rotta compare una scritta
-  image.addEventListener("error", () => dialog.classList.add("is-missing"));
+  /* ----- Prima la miniatura, poi l'originale -----
+     La miniatura di solito è già scaricata (è quella della griglia), quindi
+     compare subito, ingrandita alla misura della foto; intanto si scarica
+     l'originale, che prende il suo posto appena è pronto. */
+  let loading = null;   // originale che si sta scaricando
+
+  function showImage(photo) {
+    if (loading) loading.onload = loading.onerror = null;
+    loading = null;
+    if (!photo.mini || photo.mini === photo.src) {
+      image.classList.remove("is-preview");
+      image.src = photo.src;
+      return;
+    }
+    image.classList.add("is-preview");
+    image.src = photo.mini;
+    const full = new Image();
+    loading = full;
+    full.onload = async () => {
+      await full.decode().catch(() => {});   // pronta da mostrare, senza lampi
+      if (loading !== full) return;          // nel frattempo si è passati a un'altra foto
+      loading = null;
+      image.src = photo.src;
+      image.classList.remove("is-preview");
+    };
+    // Originale non trovato: resta la miniatura
+    full.onerror = () => {
+      if (loading === full) loading = null;
+    };
+    full.src = photo.src;
+  }
+
+  // Le proporzioni della miniatura servono al CSS per mostrarla grande
+  // quanto l'originale (vedi .lightbox img.is-preview in style.css)
+  image.addEventListener("load", () => {
+    if (image.classList.contains("is-preview")) {
+      image.style.setProperty("--ratio", image.naturalWidth / image.naturalHeight);
+    }
+  });
+
+  // Foto non trovata: al posto dell'icona rotta compare una scritta.
+  // Se manca solo la miniatura si prova con l'originale.
+  image.addEventListener("error", () => {
+    const photo = box.photos[box.current];
+    if (image.classList.contains("is-preview") && photo) {
+      if (loading) loading.onload = loading.onerror = null;
+      loading = null;
+      image.classList.remove("is-preview");
+      image.src = photo.src;
+      return;
+    }
+    dialog.classList.add("is-missing");
+  });
 
   dialog.querySelector(".lightbox-close").addEventListener("click", () => dialog.close());
   zoomButton.addEventListener("click", () => toggleZoom());
@@ -1760,7 +1830,7 @@ function initActivities() {
 
   list.innerHTML = ACTIVITIES.map((activity) => {
     const media = activity.image
-      ? `<img src="${escapeHtml(siteUrl(activity.image))}" alt="" loading="lazy">`
+      ? `<img src="${escapeHtml(miniUrl(activity.image))}" alt="" loading="lazy">`
       : PHOTO_PLACEHOLDER;
     const details = (activity.details ?? []).map((line) => `<li>${inlineTextHtml(line)}</li>`).join("");
 
@@ -1789,14 +1859,36 @@ function initActivities() {
 
 
 /* ---------- Foto in alto nella pagina iniziale ----------
-   Se photos/orchestra.jpg non c'è, resta lo sfondo colorato. */
+   In index.html la foto ha come src la miniatura (che arriva subito) e in
+   data-full l'originale: appena l'originale è scaricato prende il suo posto.
+   Se manca la miniatura si usa subito l'originale; se manca anche
+   photos/orchestra.jpg, resta lo sfondo colorato. */
 
 function initHero() {
   const image = document.querySelector(".hero-image");
   if (!image) return;
+  const full = image.dataset.full;
 
-  if (image.complete && image.naturalWidth === 0) image.remove();
-  else image.addEventListener("error", () => image.remove());
+  const failed = () => {
+    if (full && image.getAttribute("src") !== full) image.setAttribute("src", full);
+    else image.remove();
+  };
+  image.addEventListener("error", failed);
+  if (image.complete && image.naturalWidth === 0) failed();
+  if (!full) return;
+
+  // L'originale si scarica dopo la miniatura, per non rallentarla
+  const loadFull = () => {
+    if (image.getAttribute("src") === full) return;
+    const original = new Image();
+    original.onload = async () => {
+      await original.decode().catch(() => {});   // pronta da mostrare, senza lampi
+      if (image.isConnected) image.setAttribute("src", full);
+    };
+    original.src = full;   // se non si trova, resta la miniatura
+  };
+  if (image.complete && image.naturalWidth > 0) loadFull();
+  else image.addEventListener("load", loadFull, { once: true });
 }
 
 

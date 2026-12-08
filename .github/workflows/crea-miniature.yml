@@ -1,0 +1,78 @@
+# =====================================================================
+# CREA LE MINIATURE DELLE FOTO (su GitHub)
+# A ogni modifica salvata su GitHub (ramo "Main"):
+#   1. crea le miniature delle foto nuove o cambiate e toglie quelle delle
+#      foto cancellate (src/tools/crea-miniature.mjs; vedi "Versioni
+#      leggere delle foto" nel README)
+#   2. se qualcosa è cambiato, le salva nella cartella miniature/ con una
+#      modifica sua, "Miniature aggiornate"
+#   3. quando ha finito, partono da sole le pubblicazioni ("Pubblica su
+#      GitHub Pages" e "Pubblica su Aruba"), con le miniature già pronte
+#
+# Se non ci sono foto nuove finisce in pochi secondi. Tutto avviene su
+# GitHub: sul server del sito non si esegue niente, arrivano solo file
+# già pronti.
+#
+# Si può lanciare anche a mano: scheda "Actions" → "Crea le miniature"
+# → "Run workflow" (poi partono anche le pubblicazioni).
+# =====================================================================
+
+name: Crea le miniature
+
+on:
+  push:
+    # Il nome del ramo deve essere scritto esattamente come su GitHub,
+    # maiuscole comprese ("main" e "Main" sono rami diversi)
+    branches: [Main]
+  workflow_dispatch:
+
+# Può salvare le miniature su GitHub (e nient'altro)
+permissions:
+  contents: write
+
+# Una alla volta: se arrivano altre modifiche mentre lavora, aspettano il
+# loro turno
+concurrency:
+  group: crea-miniature
+  cancel-in-progress: false
+
+jobs:
+  miniature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Prende i file del sito
+        uses: actions/checkout@v7
+        with:
+          # L'ultima versione, con le miniature salvate dai giri precedenti
+          ref: ${{ github.ref_name }}
+
+      - name: Prepara Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Conta le miniature da fare
+        id: conta
+        run: echo "da_fare=$(node src/tools/crea-miniature.mjs --conta)" >> "$GITHUB_OUTPUT"
+
+      # Il programma che rimpicciolisce le foto: si installa solo se serve
+      - name: Prepara ImageMagick
+        if: steps.conta.outputs.da_fare != '0'
+        run: command -v convert || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends imagemagick)
+
+      - name: Crea le miniature
+        run: node src/tools/crea-miniature.mjs
+
+      - name: Salva le miniature su GitHub
+        run: |
+          git add -A miniature
+          if git diff --cached --quiet; then
+            echo "Nessuna miniatura da salvare."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Miniature aggiornate"
+          git pull -q --rebase
+          git push -q

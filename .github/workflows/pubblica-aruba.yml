@@ -1,6 +1,7 @@
 # =====================================================================
 # PUBBLICAZIONE SU ARUBA
-# A ogni modifica salvata su GitHub (ramo "main"):
+# A ogni modifica salvata su GitHub (ramo "Main"), dopo che "Crea le
+# miniature" ha preparato le versioni leggere delle foto:
 #   1. crea le pagine degli eventi e toglie la posizione GPS dalle foto
 #      che vanno online (src/tools/genera-pagine-eventi.mjs)
 #   2. carica su Aruba via FTP solo i file cambiati, e cancella quelli tolti
@@ -25,9 +26,14 @@
 name: Pubblica su Aruba
 
 on:
-  push:
-    # Il nome del ramo deve essere scritto esattamente come su GitHub,
-    # maiuscole comprese ("main" e "Main" sono rami diversi)
+  # Parte quando "Crea le miniature" (crea-miniature.yml) ha finito, cioè
+  # dopo ogni modifica salvata sul ramo "Main": così pubblica anche le
+  # miniature appena create. Il nome del ramo deve essere scritto
+  # esattamente come su GitHub, maiuscole comprese ("main" e "Main" sono
+  # rami diversi)
+  workflow_run:
+    workflows: ["Crea le miniature"]
+    types: [completed]
     branches: [Main]
   workflow_dispatch:
 
@@ -43,6 +49,9 @@ permissions:
 jobs:
   pubblica:
     runs-on: ubuntu-latest
+    # Non se il giro delle miniature è stato annullato: vuol dire che ne è
+    # partito un altro, più recente, che poi farà partire la pubblicazione
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     timeout-minutes: 120   # il primo caricamento, con tutte le foto, è lungo
 
     steps:
@@ -50,6 +59,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # L'ultima versione del ramo, con le miniature appena salvate
+          ref: ${{ github.event.workflow_run.head_branch || github.ref_name }}
 
       - name: Prepara Node.js
         uses: actions/setup-node@v7
@@ -81,3 +92,4 @@ jobs:
             .github/**
             src/tools/**
             README.md
+            miniature/.impronte.json

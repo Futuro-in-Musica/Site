@@ -1887,6 +1887,15 @@ h3 {
   -webkit-touch-callout: none;
 }
 
+/* Miniatura mostrata mentre si scarica l'originale (vedi showImage in
+   site.js): grande quanto sarà l'originale, anche se ha meno pixel.
+   --ratio sono le proporzioni della foto (larghezza / altezza).
+   Se cambi le misure qui sopra, cambiale anche qui. */
+.lightbox img.is-preview {
+  width: min(92vw, 80rem, 80vh * var(--ratio, 1.5));
+  height: auto;
+}
+
 .lightbox.is-zoomed img {
   border-radius: 0;
   cursor: grab;

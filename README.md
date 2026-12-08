@@ -10,6 +10,10 @@ index.html            pagina iniziale (deve restare qui, nella cartella principa
 favicon.svg           icona del sito
 fonts/                caratteri tipografici
 photos/               tutte le foto (album, volantini, ritratti, foto della home)
+miniature/            le versioni leggere delle foto: le crea GitHub da solo
+                      (vedi "Versioni leggere delle foto"), non si modificano
+.github/workflows/    istruzioni per GitHub: creare le miniature e
+                      pubblicare su Aruba
 src/
   pages/              le altre pagine (concerti.html, galleria.html, …)
   scripts/data.js     i DATI del sito: di solito si modifica solo questo
@@ -17,8 +21,9 @@ src/
   scripts/site.js     il codice che costruisce le pagine
   style/style.css     lo stile (colori, caratteri, impaginazione)
   tools/              strumento per creare gli album, script che crea
-                      le pagine degli eventi e script che toglie la
-                      posizione GPS dalle foto (non fanno parte del sito)
+                      le pagine degli eventi, script che toglie la
+                      posizione GPS dalle foto e script che crea le
+                      miniature (non fanno parte del sito)
 eventi/               pagine degli eventi: le crea Cloudflare a ogni
                       pubblicazione, NON vanno su GitHub e non si modificano
                       (lo stesso vale per src/scripts/elenco-foto.js)
@@ -186,7 +191,7 @@ Ogni pagina si apre con un indirizzo corto: `sito.it/concerti/`,
   indirizzo `sito.it/rassegna/`. Aggiungi `/rassegna/` a `.gitignore`.
   Il nome del file deve essere tutto minuscolo, senza spazi né accenti
   (usa il trattino: `nuova-pagina.html`), e diverso dalle cartelle che
-  ci sono già (`photos`, `fonts`, `eventi`, `src`): altrimenti la pagina
+  ci sono già (`photos`, `miniature`, `fonts`, `eventi`, `src`): altrimenti la pagina
   resta con l'indirizzo lungo e lo script lo segnala tra i "Da controllare".
 - **I vecchi indirizzi** (`…/src/pages/concerti.html`, magari salvati o
   condivisi su WhatsApp) portano da soli a quelli corti, con gli eventuali
@@ -636,6 +641,94 @@ Funziona con le foto JPG, PNG e WebP.
 - **Peso delle foto**: riducile prima di caricarle (lato lungo 2000
   pixel basta), ad esempio con Anteprima su Mac (Strumenti → Regola
   dimensioni). La galleria sarà molto più veloce.
+- **Miniature**: le versioni leggere delle foto le crea GitHub da solo
+  (vedi "Versioni leggere delle foto").
+
+## Versioni leggere delle foto (miniature)
+
+Ogni foto di `photos/` ha una copia piccola e leggera (lato lungo 800
+pixel, di solito 10–20 volte più leggera) nella cartella `miniature/`,
+con lo stesso percorso:
+`photos/Galleria/2012_natale_1.jpg` → `miniature/Galleria/2012_natale_1.jpg`.
+
+- **Nella galleria, negli articoli, nelle copertine degli album, nei
+  volantini, nelle schede degli eventi e delle attività e nei ritratti**
+  compare la miniatura: le pagine si caricano molto più in fretta.
+- **Aprendo una foto** compare subito la miniatura, già grande quanto la
+  foto, e intanto si scarica l'originale, che prende il suo posto appena
+  è pronto. Si può ingrandire e scaricare sempre l'originale.
+- **La foto grande della pagina iniziale** (`photos/orchestra.jpg`):
+  compare subito la miniatura, poi l'originale. Per cambiarla basta
+  sostituire `photos/orchestra.jpg`, come prima. Se la chiami in un altro
+  modo, in `index.html` cambia il nome in tutti e due i punti
+  (`src="miniature/…"` e `data-full="photos/…"`).
+- Le foto senza miniatura compaiono come prima, con l'originale.
+
+**Le crea GitHub, da solo.** A ogni modifica salvata su GitHub (ramo
+`Main`) parte per primo il workflow "Crea le miniature"
+(`.github/workflows/crea-miniature.yml`): crea le miniature delle foto
+nuove o cambiate, toglie quelle delle foto cancellate e le salva nella
+cartella `miniature/` con una modifica sua, "Miniature aggiornate". Se
+non ci sono foto nuove finisce in pochi secondi; con tante foto nuove ci
+mette qualche minuto. **Quando ha finito partono le pubblicazioni**,
+"Pubblica su GitHub Pages" e "Pubblica su Aruba", che quindi pubblicano
+il sito con le miniature già pronte. Per spegnere una delle due
+pubblicazioni basta cancellare il suo file in `.github/workflows/`
+(`pages.yml` o `pubblica-aruba.yml`).
+
+Tutto avviene su GitHub: **sul server del sito non si esegue niente**,
+arrivano solo file già pronti. Se una miniatura non si riesce a creare,
+le pubblicazioni partono lo stesso e il sito mostra quella foto con
+l'originale (mai la miniatura vecchia di una foto sostituita).
+
+Dopo che GitHub ha salvato le miniature, prima di fare altre modifiche
+dal computer scarica gli aggiornamenti (in GitHub Desktop: **Fetch
+origin**, poi **Pull origin**).
+
+Se nella scheda **Actions** il workflow "Crea le miniature" si ferma con
+un errore di permessi: **Settings → Actions → General → Workflow
+permissions → Read and write permissions** → Save, poi rilancialo da
+Actions → "Crea le miniature" → **Run workflow**.
+
+Le pubblicazioni partono da sole solo se `Main` è il ramo principale del
+repository (**Settings → General → Default branch**): GitHub fa partire
+un workflow "dopo un altro" solo sul ramo principale. Per pubblicare a
+mano, senza aspettare le miniature: Actions → "Pubblica su GitHub Pages"
+(o "Pubblica su Aruba") → **Run workflow**.
+
+**Sul computer** (facoltativo, ad esempio per provare il sito prima di
+salvarlo): dalla cartella del sito, con [Node.js](https://nodejs.org),
+nessun pacchetto da installare:
+
+```
+node src/tools/crea-miniature.mjs
+```
+
+Usa `sips`, il programma per le immagini che c'è già su ogni Mac (su
+Windows o Linux serve [ImageMagick](https://imagemagick.org)). Le
+miniature che crea vanno salvate su GitHub come ogni altra modifica, e
+GitHub non le rifà.
+
+Come funziona:
+
+- si rifanno solo le miniature che mancano e quelle delle foto cambiate
+  (anche sostituite con lo stesso nome); si tolgono quelle delle foto
+  cancellate. Per saperlo, in `miniature/.impronte.json` c'è
+  l'"impronta" di ogni foto, un codice ricavato dal suo contenuto: non va
+  modificato;
+- le miniature sono senza posizione GPS;
+- sono sempre JPG: quella di una foto PNG o WebP si chiama come la foto
+  con `.jpg` in fondo (`foto.png` → `foto.png.jpg`);
+- gli stemmi dei sostenitori (`photos/Sostenitori/`) restano senza
+  miniatura: sono già piccoli e hanno lo sfondo trasparente.
+
+Se una foto non ha la miniatura (o ce l'ha di una foto vecchia), lo
+script di pubblicazione la elenca tra i "Da controllare" ("foto senza
+miniatura").
+
+Per cambiare la misura o la qualità delle miniature: in
+`src/tools/crea-miniature.mjs` cambia `SIZE` (800 pixel) o `QUALITY` (70).
+Alla volta dopo si rifanno tutte da sole.
 
 ## Informativa privacy
 
