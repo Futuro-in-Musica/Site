@@ -94,3 +94,7 @@ jobs:
       - name: Pubblica su GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000        # 30 minuti
+          error_count: 20
+          reporting_interval: 10000
