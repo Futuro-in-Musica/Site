@@ -368,6 +368,7 @@ const PLAYERS = {
     ],
     "Clarinetti": [
       { name: "Michela Borghi"},
+      { name: "Martina Catellani"},
       { name: "Gianluca Filippini"},
       { name: "Martina Gualerzi"},
       { name: "Simone Losi"},
