@@ -735,8 +735,17 @@ const GALLERY = [
 
 const EVENTS = [
     {
+      date: "2027-05-29",
+      time: "19:00",
+      title: "Festival delle Orchestre Giovanili 2027",
+      place: "Piazza Dante, Quattro Castella (RE)",
+      program: "",
+      poster: "",
+      text: `Festival delle Orchestre Giovanili, edizione 2027`,
+    },
+    {
     date: "2027-01-09",
-    time: "17:00",
+    time: "17:30",
     title: "Concerto di Natale Salvarano 2027",
     place: "Chiesa di Maria Madre della Chiesa, Salvarano (RE)",
     program: "",
