@@ -80,7 +80,7 @@ jobs:
             --exclude 'desktop.ini'
 
       - name: Impacchetta il sito
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -93,7 +93,7 @@ jobs:
     steps:
       - name: Pubblica su GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           timeout: 1800000        # 30 minuti
           error_count: 20

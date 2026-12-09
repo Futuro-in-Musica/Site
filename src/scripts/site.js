@@ -456,6 +456,166 @@ function typeSwitch(rerender) {
 }
 
 
+/* ---------- Anno e ricerca: Archivio e Galleria ----------
+   Nelle pagine con <div id="list-filters">, sotto i selettori di gruppo
+   e tipo, compaiono un menu con gli anni e una casella di ricerca.
+   Gli anni sono solo quelli che ci sono davvero con il gruppo e il tipo
+   scelti. La ricerca non distingue maiuscole e accenti ("citta" trova
+   "Città") e trova gli elementi che contengono tutte le parole scritte,
+   in qualsiasi ordine ("natale rivalta").
+   Le scelte si vedono nell'indirizzo (es. archivio.html?anno=2019&cerca=natale). */
+
+const YEAR_PARAM = "anno";
+const SEARCH_PARAM = "cerca";
+
+/** "Città d’Italia" → "citta d'italia": per confrontare senza accenti né maiuscole. */
+const searchNormalize = (text) => String(text ?? "")
+  .normalize("NFD").replace(/\p{Diacritic}/gu, "")
+  .replace(/[’‘`]/g, "'")
+  .toLowerCase();
+
+/** Le parole cercate, già normalizzate. */
+const searchWords = (query) => searchNormalize(query).split(/\s+/).filter(Boolean);
+
+/** Vero se il testo contiene tutte le parole (nessuna parola: sempre vero). */
+const matchesSearch = (text, words) => {
+  const haystack = searchNormalize(text);
+  return words.every((word) => haystack.includes(word));
+};
+
+/** Anno scritto bene ("2019") oppure null. */
+const validYear = (value) => (/^\d{4}$/.test(value ?? "") ? value : null);
+
+/**
+ * Menu degli anni e casella di ricerca nel <div id="list-filters">.
+ * rerender viene chiamata a ogni cambiamento. Le funzioni yearsOf(item)
+ * (gli anni dell'elemento, es. ["2019"]) e textOf(item) (il testo in cui
+ * cercare) dicono come leggere gli elementi della pagina.
+ * filter(items) aggiorna il menu degli anni con quelli presenti in items
+ * e restituisce solo gli elementi dell'anno scelto che contengono le parole cercate.
+ */
+function listFilters(rerender, { yearsOf, textOf }) {
+  const box = byId("list-filters");
+  const params = new URLSearchParams(location.search);
+  let year = validYear(params.get(YEAR_PARAM)) ?? ALL;
+  let query = params.get(SEARCH_PARAM) ?? "";
+  const none = { filter: (items) => items, active: () => false, reset() {}, describe: () => "", state: () => ({ year: null, query: "" }) };
+  if (!box) return none;
+
+  const placeholder = box.dataset.placeholder || "Cerca…";
+  const uid = box.id;
+  box.className = "list-filters";
+  box.innerHTML = `
+    <div class="list-filter list-filter-search">
+      <label class="visually-hidden" for="${uid}-cerca">Cerca</label>
+      <svg class="list-filter-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input id="${uid}-cerca" type="search" placeholder="${escapeHtml(placeholder)}" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="list-filter list-filter-year">
+      <label class="visually-hidden" for="${uid}-anno">Anno</label>
+      <select id="${uid}-anno"></select>
+    </div>
+    <p class="list-filter-count" aria-live="polite"></p>`;
+
+  const input = box.querySelector("input");
+  const select = box.querySelector("select");
+  const count = box.querySelector(".list-filter-count");
+  input.value = query;
+  let shownYears = "";
+
+  const updateUrl = () => {
+    const url = new URL(location.href);
+    if (year === ALL) url.searchParams.delete(YEAR_PARAM);
+    else url.searchParams.set(YEAR_PARAM, year);
+    if (query.trim()) url.searchParams.set(SEARCH_PARAM, query.trim());
+    else url.searchParams.delete(SEARCH_PARAM);
+    history.replaceState(history.state, "", url);
+  };
+
+  input.addEventListener("input", () => {
+    query = input.value;
+    updateUrl();
+    rerender();
+  });
+  // Invio sul telefono: chiude la tastiera per vedere i risultati
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") input.blur();
+  });
+  select.addEventListener("change", () => {
+    year = select.value;
+    updateUrl();
+    rerender();
+  });
+
+  const itemYears = (item) => (yearsOf(item) ?? []).map(String).filter(validYear);
+
+  return {
+    filter(items) {
+      // Anni presenti, dal più recente
+      const years = [...new Set(items.flatMap(itemYears))].sort((a, b) => b.localeCompare(a));
+      if (year !== ALL && !years.includes(year)) { year = ALL; updateUrl(); }
+
+      // Il menu si ridisegna solo se gli anni cambiano (così non si chiude mentre lo si usa)
+      if (years.join() !== shownYears) {
+        shownYears = years.join();
+        select.innerHTML = [[ALL, "Tutti gli anni"], ...years.map((y) => [y, y])]
+          .map(([value, name]) => `<option value="${value}">${name}</option>`).join("");
+      }
+      select.value = year;
+      box.querySelector(".list-filter-year").hidden = years.length < 2;
+
+      const words = searchWords(query);
+      const result = items.filter((item) =>
+        (year === ALL || itemYears(item).includes(year)) && matchesSearch(textOf(item), words));
+
+      const filtering = year !== ALL || words.length > 0;
+      count.textContent = filtering ? (result.length === 1 ? "1 risultato" : `${result.length} risultati`) : "";
+      return result;
+    },
+    /** Vero se c'è un anno scelto o qualcosa nella ricerca. */
+    active: () => year !== ALL || searchWords(query).length > 0,
+    /** Toglie anno e ricerca. */
+    reset() {
+      year = ALL;
+      query = "";
+      input.value = "";
+      updateUrl();
+      rerender();
+    },
+    /** "per «natale» nel 2019", per il messaggio "Nessun risultato". */
+    describe() {
+      const parts = [];
+      if (query.trim()) parts.push(`per «${escapeHtml(query.trim())}»`);
+      if (year !== ALL) parts.push(`nel ${year}`);
+      return parts.join(" ");
+    },
+    /** Anno (null se tutti) e testo cercato, per i link alle pagine degli eventi. */
+    state: () => ({ year: year === ALL ? null : year, query: query.trim() }),
+  };
+}
+
+/** Messaggio quando anno e ricerca non trovano niente, con il pulsante per azzerarli. */
+function noResultsHtml(filters, what) {
+  return `
+    <div class="empty-note no-results">
+      <p>Nessun ${what} trovato ${filters.describe()}.</p>
+      <button class="btn btn-outline" type="button" data-reset-filters>Azzera la ricerca</button>
+    </div>`;
+}
+
+/** Il pulsante "Azzera la ricerca" dentro container. */
+function enableFiltersReset(container, filters) {
+  container.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-reset-filters]")) return;
+    filters.reset();
+    byId("list-filters")?.querySelector("input")?.focus();
+  });
+}
+
+
 /* ---------- Eventi: dati e indirizzi ---------- */
 
 /** Gli album di data.js, con le foto trovate nelle cartelle (vedi shared.js).
@@ -681,8 +841,8 @@ function withParams(href, params) {
   return url.href;
 }
 
-const archiveParams = ({ group, type }) =>
-  ({ [FROM_PARAM]: FROM_ARCHIVE, [GROUP_PARAM]: group, [TYPE_PARAM]: type });
+const archiveParams = ({ group, type, year, query }) =>
+  ({ [FROM_PARAM]: FROM_ARCHIVE, [GROUP_PARAM]: group, [TYPE_PARAM]: type, [YEAR_PARAM]: year, [SEARCH_PARAM]: query });
 
 /** Le scelte dell'archivio scritte nell'indirizzo di questa pagina, oppure null. */
 function archiveContext() {
@@ -693,14 +853,31 @@ function archiveContext() {
   return {
     group: GROUPS.some((g) => g.id === group) ? group : null,
     type: type && type !== ALL ? type : null,
+    year: validYear(params.get(YEAR_PARAM)),
+    query: params.get(SEARCH_PARAM) ?? "",
   };
 }
 
+/** Anni di un evento: quello d'inizio e, se diverso, quello di fine. */
+const eventYears = (event) => [...new Set([event.date, event.endDate || event.date].map((d) => String(d).slice(0, 4)))];
+
+/** Il testo in cui la ricerca dell'archivio cerca: titolo, luogo, data
+    (anche il mese in lettere: "maggio"), gruppo, tipo, programma e racconto. */
+const eventSearchText = (event) => [
+  event.title, event.place, eventDateText(event), groupLabel(event), event.type,
+  event.program, event.text, event.album?.title,
+].filter(Boolean).join(" ");
+
 /** Gli eventi che l'archivio mostra con quelle scelte, dal più vecchio. */
-const archiveEvents = ({ group, type }) => EVENT_LIST.filter((event) =>
-  isPastEvent(event)
-  && (!group || groupsOf(event).includes(group))
-  && (!type || typesOf(event).includes(type)));
+const archiveEvents = ({ group, type, year, query }) => {
+  const words = searchWords(query);
+  return EVENT_LIST.filter((event) =>
+    isPastEvent(event)
+    && (!group || groupsOf(event).includes(group))
+    && (!type || typesOf(event).includes(type))
+    && (!year || eventYears(event).includes(year))
+    && matchesSearch(eventSearchText(event), words));
+};
 
 function eventCard(event, context = null) {
   const cover = event.image
@@ -734,16 +911,20 @@ function initArchive() {
   enableImageStates(archive);
 
   const types = typeSwitch(render);
+  const filters = listFilters(render, { yearsOf: eventYears, textOf: eventSearchText });
+  enableFiltersReset(archive, filters);
 
   function render() {
-    const past = types.filter(EVENT_LIST.filter((event) => isPastEvent(event) && inActiveGroup(event)).reverse());
+    const past = filters.filter(types.filter(EVENT_LIST.filter((event) => isPastEvent(event) && inActiveGroup(event)).reverse()));
     if (!past.length) {
-      archive.innerHTML = `<p class="empty-note">Ancora nessun evento in archivio.</p>`;
+      archive.innerHTML = filters.active()
+        ? noResultsHtml(filters, "evento")
+        : `<p class="empty-note">Ancora nessun evento in archivio.</p>`;
       return;
     }
 
     const choice = types.current();
-    const context = { group: selectedGroup(), type: choice === ALL ? null : choice };
+    const context = { group: selectedGroup(), type: choice === ALL ? null : choice, ...filters.state() };
 
     const years = new Map();
     past.forEach((event) => {
@@ -1010,6 +1191,24 @@ function albumCard(album) {
     </a>`;
 }
 
+/** Anni di un album: quello della sua data (o del titolo, "Weilburg 2023"),
+    quelli dei suoi eventi e quelli scritti nei nomi delle foto
+    (un album con foto di più anni compare in ognuno di quegli anni). */
+const albumYears = (album) => [...new Set([
+  albumWhen(album).slice(0, 4),
+  ...album.events.flatMap(eventYears),
+  ...album.photos.map((photo) => photo.year),
+].filter(Boolean))];
+
+/** Il testo in cui la ricerca della galleria cerca: titolo, descrizione,
+    data, gruppo, tipo, titoli e luoghi dei suoi eventi, didascalie e nomi delle foto. */
+const albumSearchText = (album) => [
+  album.title, album.description, album.date ? eventDateText(album) : "",
+  groupLabel(album), ...typeLabels(album),
+  ...album.events.flatMap((event) => [event.title, event.place]),
+  ...new Set(album.photos.flatMap((photo) => [photo.caption, photo.name])),
+].filter(Boolean).join(" ");
+
 /** Quante foto mostrare alla volta dentro un album. */
 const PHOTOS_PER_BATCH = 24;
 
@@ -1178,19 +1377,24 @@ function initGallery() {
       gallery.querySelector(".load-more button").addEventListener("click", showMorePhotos);
       showMorePhotos();
     } else {
-      const shown = types.filter(albums.filter(inActiveGroup));
+      const shown = filters.filter(types.filter(albums.filter(inActiveGroup)));
       gallery.innerHTML = shown.length
         ? `<div class="album-grid">${shown.map(albumCard).join("")}</div>`
-        : `<p class="empty-note">Ancora nessun album.</p>`;
+        : filters.active()
+          ? noResultsHtml(filters, "album")
+          : `<p class="empty-note">Ancora nessun album.</p>`;
       document.title = pageTitle;
     }
 
-    // Dentro un album i selettori del gruppo e del tipo non servono
+    // Dentro un album i selettori del gruppo e del tipo, l'anno e la ricerca non servono
     byId("group-switch")?.toggleAttribute("hidden", Boolean(currentAlbum));
+    byId("list-filters")?.toggleAttribute("hidden", Boolean(currentAlbum));
     if (currentAlbum) byId("type-switch")?.setAttribute("hidden", "");
   }
 
   const types = typeSwitch(render);
+  const filters = listFilters(render, { yearsOf: albumYears, textOf: albumSearchText });
+  enableFiltersReset(gallery, filters);
   onGroupChange(render);
 
   window.addEventListener("hashchange", () => {
@@ -1299,7 +1503,10 @@ function eventView(event, album) {
   const newer = list[index + 1];
   const neighbourUrl = (other) => (fromArchive ? withParams(eventUrl(other), archiveParams(context)) : eventUrl(other));
   const archiveUrl = fromArchive
-    ? withParams(pageUrl("archivio.html"), { [GROUP_PARAM]: context.group ?? ALL, [TYPE_PARAM]: context.type })
+    ? withParams(pageUrl("archivio.html"), {
+        [GROUP_PARAM]: context.group ?? ALL, [TYPE_PARAM]: context.type,
+        [YEAR_PARAM]: context.year, [SEARCH_PARAM]: context.query,
+      })
     : pageUrl("archivio.html");
 
   const photos = album?.photos ?? [];
