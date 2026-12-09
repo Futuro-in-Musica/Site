@@ -155,13 +155,19 @@ const SUPPORTERS = {
      group: ["orchestra", "jazz"],
    L'evento compare sotto ciascuno dei gruppi, con l'etichetta
    "Orchestra ed Ensemble jazz", e il suo album di foto lo segue da solo.
-   Vale anche per album e persone (CONDUCTORS). */
+   Vale anche per album e persone (CONDUCTORS).
+
+   hide: le pagine in cui il gruppo NON ha il suo pulsante nel selettore
+   (e nemmeno il link dalla pagina Attività). Si possono usare:
+   "concerti", "archivio", "componenti", "galleria", "storia".
+   Gli eventi del gruppo restano visibili sotto "Tutti". Togli "hide"
+   (o una pagina dall'elenco) per farlo ricomparire. */
 
 const GROUPS = [
   { id: "orchestra", name: "Orchestra" },
   { id: "jazz",      name: "Ensemble jazz" },
-  { id: "classico",  name: "Ensemble classico"},
-  { id: "musicanti", name: "Musicanti di corte"},
+  { id: "classico",  name: "Ensemble classico",  hide: ["concerti", "componenti", "storia"] },
+  { id: "musicanti", name: "Musicanti di corte", hide: ["concerti", "componenti", "storia"] },
 ];
 
 

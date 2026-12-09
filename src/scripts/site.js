@@ -272,6 +272,16 @@ function groupLabel(item) {
   return `${names.slice(0, -1).join(", ")} ${/^e/i.test(last) ? "ed" : "e"} ${last}`;
 }
 
+/** Vero se il gruppo ha il suo pulsante nella pagina (vedi "hide" in GROUPS):
+    groupShownOn("classico", "concerti.html") → false */
+const groupShownOn = (id, page) =>
+  !(GROUPS.find((group) => group.id === id)?.hide ?? []).includes(page.replace(/\.html$/, ""));
+
+/** Nome della pagina aperta ("concerti.html"), anche con l'indirizzo corto. */
+const currentPageName = () => ["concerti", "archivio", "componenti", "galleria", "storia"]
+  .map((name) => `${name}.html`)
+  .find((page) => isCurrentPage(new URL(pageUrl(page)))) ?? "";
+
 /** Pagina di un gruppo, es. groupPageUrl("concerti.html", "jazz"). */
 const groupPageUrl = (name, group) =>
   pageUrl(group === MAIN_GROUP ? name : `${name}?${GROUP_PARAM}=${encodeURIComponent(group)}`);
@@ -304,7 +314,11 @@ function initGroupSwitch() {
   const box = byId("group-switch");
   if (!box) return;
 
-  if (GROUPS.length < 2) {
+  // I gruppi con questa pagina in "hide" (vedi GROUPS in data.js) non hanno il pulsante
+  const page = currentPageName();
+  const groups = GROUPS.filter((group) => groupShownOn(group.id, page));
+
+  if (groups.length < 2) {
     box.remove();
     activeGroup = MAIN_GROUP;
     showGroupBlocks();
@@ -312,7 +326,7 @@ function initGroupSwitch() {
   }
 
   const withAll = box.hasAttribute("data-all");
-  const options = [...(withAll ? [{ id: ALL, name: "Tutti" }] : []), ...GROUPS];
+  const options = [...(withAll ? [{ id: ALL, name: "Tutti" }] : []), ...groups];
   const pageDefault = withAll ? ALL : MAIN_GROUP;
   const isValid = (id) => options.some((option) => option.id === id);
 
@@ -1078,7 +1092,8 @@ function initPersonPage() {
 
   const id = new URLSearchParams(location.search).get("p");
   const person = CONDUCTOR_LIST.find((p) => p.id === id);
-  const back = groupPageUrl("componenti.html", person ? groupOf(person) : MAIN_GROUP);
+  const back = groupPageUrl("componenti.html",
+    (person ? groupsOf(person) : []).find((id) => groupShownOn(id, "componenti.html")) ?? MAIN_GROUP);
 
   if (!person) {
     container.innerHTML = `
@@ -2049,7 +2064,7 @@ function initActivities() {
         ["componenti.html", "Componenti"],
         ["galleria.html", "Foto"],
         ["storia.html", "Storia"],
-      ].map(([page, label]) => `<a class="text-link" href="${groupPageUrl(page, group)}">${label}</a>`).join("")}</p>` : "";
+      ].filter(([page]) => groupShownOn(group, page)).map(([page, label]) => `<a class="text-link" href="${groupPageUrl(page, group)}">${label}</a>`).join("")}</p>` : "";
 
     return `
       <article class="activity">
