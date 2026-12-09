@@ -50,7 +50,7 @@ const SITE = {
   // Indirizzo del sito pubblicato, senza la barra finale. Serve per le
   // anteprime dei link condivisi (WhatsApp, Facebook…): mettilo appena
   // il dominio è definitivo.
-  url: "https://www.example.it",
+  url: "https://futuro-in-musica.github.io/Site",
 
   // Cartella dei volantini: un evento senza "poster" prende da solo
   // quello con la sua data nel nome (es. 2026_12_08_Rivalta.jpg)
@@ -64,8 +64,16 @@ const SITE = {
   hashtags: "#futuroinmusica #orchestragiovanile",
 
   // Codice fiscale dell'associazione (per il 5 per mille): compare nella
-  // pagina iniziale e in "Associazione"
+  // pagina iniziale, in "Associazione" e in "Privacy"
   fiscalCode: "91154900350",
+
+  // Nome completo e sede legale dell'associazione: compaiono in
+  // "Associazione" (Dati dell'associazione) e in "Privacy" (Titolare del trattamento)
+  legalName: "Futuro in Musica - A.p.s.",
+  address: "Via V. Lanzi 1, 42020 Roncolo di Quattro Castella (RE)",
+
+  // Posta elettronica certificata: compare in "Privacy" (lascia "" se non c'è)
+  pec: "futuroinmusica@pec.it",
 
   // Indirizzi delle pagine social (lascia "" quelle che non ci sono:
   // il pulsante non compare)
@@ -133,7 +141,7 @@ const SUPPORTERS = {
   title: "Con il sostegno di",
   thanks: `Un particolare ringraziamento va al Grande Ufficiale Narciso Cilloni e alla moglie Imelde.`,
   list: [
-    { name: "Comune di Quattro Castella", logo: "photos/Sostenitori/Quattro_Castella-Stemma.svg", url: "" },
+    { name: "Comune di Quattro Castella", logo: "photos/Sostenitori/Quattro_Castella-Stemma.svg", url: "https://www.comune.quattro-castella.re.it/" },
   ],
 };
 

@@ -2216,6 +2216,19 @@ function initSiteInfo() {
   document.querySelectorAll(".site-fiscal-code").forEach((el) => {
     el.textContent = SITE.fiscalCode;
   });
+  // Nome completo e sede legale (se in data.js mancano, resta il testo della pagina)
+  document.querySelectorAll(".site-legal-name").forEach((el) => {
+    if (SITE.legalName) el.textContent = SITE.legalName;
+  });
+  document.querySelectorAll(".site-address").forEach((el) => {
+    if (SITE.address) el.textContent = SITE.address;
+  });
+  // PEC: link come per l'email; se in data.js manca, sparisce la riga (data-pec-line)
+  document.querySelectorAll(".site-pec").forEach((link) => {
+    link.href = `mailto:${SITE.pec}`;
+    link.textContent = SITE.pec;
+  });
+  if (!SITE.pec) document.querySelectorAll("[data-pec-line]").forEach((el) => el.remove());
 }
 
 
