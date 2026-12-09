@@ -17,6 +17,13 @@
    Copia ogni pagina di src/pages/ in una cartella con il suo nome
    (concerti/index.html), così si apre con l'indirizzo corto sito.it/concerti/.
 
+   Versione inglese: le pagine di src/pages/en/ diventano sito.it/en/…
+   (en/concerti/index.html, e la pagina iniziale en/index.html), e ogni
+   evento ha anche la pagina inglese en/eventi/<indirizzo>/, con titolo e
+   testo inglesi (title_en, text_en… in data.js) per le anteprime dei link.
+   La cartella en/ nella cartella principale la crea tutta questo script:
+   le pagine inglesi si modificano in src/pages/en/, non lì.
+
    Controlla che le foto non contengano la posizione GPS; durante la
    pubblicazione la toglie dalle copie che vanno online (vedi gps.mjs).
 
@@ -45,6 +52,9 @@ import { fileHash, readImpronte } from "./miniature.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATE = join(ROOT, "src/pages/evento.html");
 const OUTPUT = join(ROOT, "eventi");
+const TEMPLATE_EN = join(ROOT, "src/pages/en/evento.html");
+const EN_DIR = join(ROOT, "en");
+const OUTPUT_EN = join(EN_DIR, "eventi");
 
 /** Oltre questo peso WhatsApp spesso non mostra l'immagine nell'anteprima. */
 const MAX_PREVIEW_BYTES = 600 * 1024;
@@ -61,6 +71,14 @@ for (const file of ["src/scripts/data.js", "src/scripts/shared.js"]) {
 }
 const { SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList, miniPath } =
   vm.runInContext("({ SITE, EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText, eventEnd, isMultiDay, eventPath, isPdf, posterFolder, programFolder, groupList, miniPath })", context);
+
+// Gli stessi dati per le pagine inglesi: con PAGE_LANG = "en", shared.js
+// usa title_en, text_en… e scrive le date in inglese
+const contextEn = vm.createContext({ console, Intl, URL, PAGE_LANG: "en" });
+for (const file of ["src/scripts/data.js", "src/scripts/shared.js"]) {
+  vm.runInContext(readFileSync(join(ROOT, file), "utf8"), contextEn, { filename: file });
+}
+const en = vm.runInContext("({ EVENTS, GALLERY, prepareEvents, withFolderPhotos, excerpt, eventDateText })", contextEn);
 
 // Gruppi scritti in "group" che non sono in GROUPS (es. "jaz" invece di "jazz"):
 // l'evento o l'album non comparirebbe sotto il gruppo giusto
@@ -177,6 +195,8 @@ writeFileSync(join(ROOT, "src/scripts/elenco-foto.js"), [
 
 const gallery = withFolderPhotos(GALLERY, folderFiles, EVENTS);
 const events = prepareEvents(EVENTS, gallery, folderFiles[POSTERS], folderFiles[PROGRAMS]);
+const galleryEn = en.withFolderPhotos(en.GALLERY, folderFiles, en.EVENTS);
+const eventsEn = en.prepareEvents(en.EVENTS, galleryEn, folderFiles[POSTERS], folderFiles[PROGRAMS]);
 
 // Album creati dai nomi delle foto (split: true): due album con lo stesso
 // titolo confondono gli eventi che li indicano in "album".
@@ -231,23 +251,32 @@ function checkFile(path, what, event, { preview = false } = {}) {
   */
 }
 
-/** I percorsi del modello partono da src/pages/: li adatta a eventi/<indirizzo>/. */
-function rebasePaths(html, outDir) {
-  return html.replace(/\b(href|src)="([^"#:]+)"/g, (match, attr, path) => {
+/** I percorsi di una pagina partono dalla sua cartella (src/pages/ o
+    src/pages/en/): li adatta alla cartella in cui va la copia (eventi/<indirizzo>/…). */
+function rebasePaths(html, outDir, fromDir = dirname(TEMPLATE)) {
+  return html.replace(/\b(href|src|data-full)="([^"#:]+)"/g, (match, attr, path) => {
     if (path.startsWith("/")) return match;
-    const target = resolve(dirname(TEMPLATE), path);
+    const target = resolve(fromDir, path);
     return `${attr}="${relative(outDir, target).split(sep).join("/")}"`;
   });
 }
 
+/** Link alla stessa pagina nelle due lingue, per Google (hreflang). */
+const alternateLinks = (itPath, enPath) => (siteUrl ? [
+  `<link rel="alternate" hreflang="it" href="${escapeHtml(absolute(itPath))}">`,
+  `<link rel="alternate" hreflang="en" href="${escapeHtml(absolute(enPath))}">`,
+  `<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(itPath))}">`,
+] : []);
+
 
 /* ---------- Una pagina per evento ---------- */
 
-function pageHead(event) {
-  const url = absolute(eventPath(event));
-  const date = eventDateText(event, { weekday: true });
+function pageHead(event, lang = "it") {
+  const english = lang === "en";
+  const url = absolute(`${english ? "en/" : ""}${eventPath(event)}`);
+  const date = (english ? en.eventDateText : eventDateText)(event, { weekday: true });
   const description = excerpt(event.text, 200)
-    || [`${date.charAt(0).toUpperCase() + date.slice(1)}${event.time ? `, ore ${event.time}` : ""}`, event.place, excerpt(event.program, 300)]
+    || [`${date.charAt(0).toUpperCase() + date.slice(1)}${event.time ? (english ? `, ${event.time}` : `, ore ${event.time}`) : ""}`, event.place, excerpt(event.program, 300)]
         .filter(Boolean).join(" · ");
   const image = event.image ? absolute(event.image) : absolute("photos/orchestra.jpg");
   const title = `${event.title} · ${SITE.name}`;
@@ -269,8 +298,9 @@ function pageHead(event) {
 
   const meta = [
     url && `<link rel="canonical" href="${escapeHtml(url)}">`,
+    ...(makeEnglish ? alternateLinks(eventPath(event), `en/${eventPath(event)}`) : []),
     `<meta property="og:type" content="article">`,
-    `<meta property="og:locale" content="it_IT">`,
+    `<meta property="og:locale" content="${english ? "en_GB" : "it_IT"}">`,
     `<meta property="og:site_name" content="${escapeHtml(SITE.name)}">`,
     `<meta property="og:title" content="${escapeHtml(event.title)}">`,
     `<meta property="og:description" content="${escapeHtml(description)}">`,
@@ -291,6 +321,21 @@ if (!MARKER.test(template)) throw new Error("In src/pages/evento.html manca il c
 // Le pagine vecchie si cancellano: così un evento tolto da data.js sparisce
 rmSync(OUTPUT, { recursive: true, force: true });
 
+// La cartella en/ (pagine inglesi e loro eventi) si ricrea da capo, ma solo
+// se l'ha creata questo script (contiene il file EN_MARK)
+const SHORT_PAGE_MARK = "<!-- PAGINA CORTA: la crea src/tools/genera-pagine-eventi.mjs a ogni pubblicazione, non modificarla -->";
+const EN_MARK = join(EN_DIR, "LEGGIMI.txt");
+if (existsSync(EN_MARK)) rmSync(EN_DIR, { recursive: true, force: true });
+const hasEnglish = existsSync(join(ROOT, "src/pages/en"));
+if (hasEnglish && existsSync(EN_DIR)) {
+  warn("esiste già una cartella en/ nella cartella principale non creata da questo script: le pagine inglesi non sono state create (spostala o rinominala).");
+}
+const makeEnglish = hasEnglish && !existsSync(EN_DIR);
+if (makeEnglish) {
+  mkdirSync(EN_DIR);
+  writeFileSync(EN_MARK, "Questa cartella la crea src/tools/genera-pagine-eventi.mjs a ogni pubblicazione:\nnon modificarla. Le pagine inglesi si modificano in src/pages/en/.\n");
+}
+
 for (const event of events) {
   const outDir = join(OUTPUT, event.id);
   const { title, description, meta } = pageHead(event);
@@ -310,6 +355,25 @@ for (const event of events) {
   writeFileSync(join(outDir, "index.html"), html);
 }
 
+// Le stesse pagine in inglese, dal modello src/pages/en/evento.html
+if (makeEnglish && !existsSync(TEMPLATE_EN)) {
+  warn("manca src/pages/en/evento.html: gli eventi non hanno la pagina inglese.");
+} else if (makeEnglish) {
+  const templateEn = readFileSync(TEMPLATE_EN, "utf8");
+  if (!MARKER.test(templateEn)) throw new Error("In src/pages/en/evento.html manca il commento <!-- DATI-EVENTO: … -->");
+  for (const event of eventsEn) {
+    const outDir = join(OUTPUT_EN, event.id);
+    const { title, description, meta } = pageHead(event, "en");
+    const html = rebasePaths(templateEn, outDir, dirname(TEMPLATE_EN))
+      .replace(/<title>.*<\/title>/, `<title>${escapeHtml(title)}</title>`)
+      .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(description)}">`)
+      .replace(MARKER, meta)
+      .replace("<body>", `<body data-event="${escapeHtml(event.id)}">`);
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(join(outDir, "index.html"), html);
+  }
+}
+
 
 
 /* ---------- Anteprima dei link per le altre pagine ---------- */
@@ -319,13 +383,27 @@ for (const event of events) {
 // </head>: lanciando lo script più volte viene solo aggiornata.
 const PREVIEW_BLOCK = /\n?[ \t]*<!-- ANTEPRIMA[^]*?<!-- \/ANTEPRIMA -->/;
 const PREVIEW_IMAGE = "photos/orchestra.jpg";
-const pages = ["index.html", ...readdirSync(join(ROOT, "src/pages"))
+const pagesIn = (dir) => (existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)) : [])
   .filter((name) => name.endsWith(".html") && name !== "evento.html")
   .sort()
-  .map((name) => `src/pages/${name}`)];
+  .map((name) => `${dir}/${name}`);
+const pages = ["index.html", ...pagesIn("src/pages"), ...(hasEnglish ? pagesIn("src/pages/en") : [])];
 
-/** "src/pages/concerti.html" → "concerti" */
-const shortName = (page) => page.split("/").pop().replace(/\.html$/, "");
+/** "src/pages/concerti.html" → "concerti", "src/pages/en/concerti.html" →
+    "en/concerti", "src/pages/en/index.html" → "en" */
+const shortName = (page) => {
+  const name = page.split("/").pop().replace(/\.html$/, "");
+  if (!page.startsWith("src/pages/en/")) return name;
+  return name === "index" ? "en" : `en/${name}`;
+};
+
+/** La stessa pagina nell'altra lingua (per i link hreflang): indirizzi corti. */
+const pagePath = (page) => (page === "index.html" ? "" : `${shortName(page)}/`);
+const counterpart = (page) => {
+  if (page === "index.html") return "src/pages/en/index.html";
+  if (page === "src/pages/en/index.html") return "index.html";
+  return page.startsWith("src/pages/en/") ? page.replace("src/pages/en/", "src/pages/") : page.replace("src/pages/", "src/pages/en/");
+};
 
 const decodeHtml = (text) => text
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -348,14 +426,19 @@ for (const page of pages) {
   const title = pageTitle.replace(` · ${SITE.name}`, "");
   // L'indirizzo ufficiale è quello corto (sito.it/concerti/), anche per la
   // pagina in src/pages/ da cui è copiata
-  const url = absolute(page === "index.html" ? "" : `${shortName(page)}/`);
+  const url = absolute(pagePath(page));
   const image = hasPreviewImage ? absolute(PREVIEW_IMAGE) : "";
+  const english = page.startsWith("src/pages/en/");
+  const other = counterpart(page);
+  const bothLanguages = makeEnglish && pages.includes(other);
+  const [itPage, enPage] = english ? [other, page] : [page, other];
 
   const meta = [
     `<!-- ANTEPRIMA: la scrive src/tools/genera-pagine-eventi.mjs a ogni pubblicazione, non modificarla -->`,
     url && `<link rel="canonical" href="${escapeHtml(url)}">`,
+    ...(bothLanguages ? alternateLinks(pagePath(itPage), pagePath(enPage)) : []),
     `<meta property="og:type" content="website">`,
-    `<meta property="og:locale" content="it_IT">`,
+    `<meta property="og:locale" content="${english ? "en_GB" : "it_IT"}">`,
     `<meta property="og:site_name" content="${escapeHtml(SITE.name)}">`,
     `<meta property="og:title" content="${escapeHtml(title)}">`,
     description && `<meta property="og:description" content="${escapeHtml(description)}">`,
@@ -384,7 +467,6 @@ for (const page of pages) {
 // pagine elencate in PAGINE_CORTE (in elenco-foto.js).
 // Le cartelle create hanno in cima il commento SHORT_PAGE_MARK: solo quelle
 // si possono sostituire o cancellare, mai una cartella vera con lo stesso nome.
-const SHORT_PAGE_MARK = "<!-- PAGINA CORTA: la crea src/tools/genera-pagine-eventi.mjs a ogni pubblicazione, non modificarla -->";
 const isShortPageDir = (dir) => {
   const index = join(dir, "index.html");
   return existsSync(index) && readFileSync(index, "utf8").includes(SHORT_PAGE_MARK);
@@ -394,7 +476,17 @@ const shortPages = [];
 for (const page of pages.filter((page) => page !== "index.html")) {
   const name = shortName(page);
   const outDir = join(ROOT, name);
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
+  const english = page.startsWith("src/pages/en/");
+  if (english && !makeEnglish) continue;
+  // La pagina iniziale inglese va in en/index.html: la cartella en/ c'è già
+  if (name === "en") {
+    const html = rebasePaths(readFileSync(join(ROOT, page), "utf8"), outDir, join(ROOT, "src/pages/en"))
+      .replace(/^(<!DOCTYPE html>)/i, `$1\n${SHORT_PAGE_MARK}`);
+    writeFileSync(join(outDir, "index.html"), html);
+    shortPages.push(name);
+    continue;
+  }
+  if (!/^(en\/)?[a-z0-9][a-z0-9-]*$/.test(name)) {
     warn(`${page}: il nome contiene lettere maiuscole, spazi o accenti, quindi la pagina non ha l'indirizzo corto (rinominala, es. "${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html").`);
     continue;
   }
@@ -403,8 +495,8 @@ for (const page of pages.filter((page) => page !== "index.html")) {
     continue;
   }
   rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(outDir);
-  const html = rebasePaths(readFileSync(join(ROOT, page), "utf8"), outDir)
+  mkdirSync(outDir, { recursive: true });
+  const html = rebasePaths(readFileSync(join(ROOT, page), "utf8"), outDir, dirname(join(ROOT, page)))
     .replace(/^(<!DOCTYPE html>)/i, `$1\n${SHORT_PAGE_MARK}`);
   writeFileSync(join(outDir, "index.html"), html);
   shortPages.push(name);
@@ -445,7 +537,7 @@ if (gpsPhotos.length) {
 }
 
 
-console.log(`Create ${events.length} pagine in eventi/:`);
+console.log(`Create ${events.length} pagine in eventi/${makeEnglish && existsSync(TEMPLATE_EN) ? ` (e in en/eventi/, in inglese)` : ""}:`);
 events.forEach((event) => console.log(`  ${eventPath(event)}`));
 console.log(`\nAnteprima dei link aggiornata in ${pages.length} pagine.`);
 console.log(`Indirizzi corti per ${shortPages.length} pagine: ${shortPages.map((name) => `${name}/`).join(", ")}.`);

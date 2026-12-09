@@ -30,8 +30,11 @@ const PAGES_PATH = new URL("src/pages/", SITE_ROOT).pathname;
 function shortUrl(href) {
   const url = new URL(href, SITE_ROOT);
   if (url.origin !== SITE_ROOT.origin || !SHORT_PAGES.size) return url.href;
-  const page = url.pathname.startsWith(PAGES_PATH) && url.pathname.slice(PAGES_PATH.length).match(/^([^/]+)\.html$/);
-  if (page && SHORT_PAGES.has(page[1])) url.pathname = `${SITE_ROOT.pathname}${page[1]}/`;
+  // "concerti.html" → "concerti", "en/concerti.html" → "en/concerti",
+  // "en/index.html" (pagina iniziale inglese) → "en"
+  const page = url.pathname.startsWith(PAGES_PATH) && url.pathname.slice(PAGES_PATH.length).match(/^((?:en\/)?[^/]+)\.html$/);
+  const name = page && page[1].replace(/^en\/index$/, "en");
+  if (name && SHORT_PAGES.has(name)) url.pathname = `${SITE_ROOT.pathname}${name}/`;
   else if (url.pathname === `${SITE_ROOT.pathname}index.html`) url.pathname = SITE_ROOT.pathname;
   return url.href;
 }
@@ -54,8 +57,63 @@ function miniUrl(path) {
   return siteUrl(mini || path);
 }
 
-/** Indirizzo di una pagina del sito (es. "contatti.html"). */
-const pageUrl = (name) => siteUrl(`src/pages/${name}`);
+/* ---------- Lingua della pagina ----------
+   LANG ("it" o "en") viene da shared.js: le pagine inglesi stanno in
+   src/pages/en/ e hanno <html lang="en">. In quelle pagine i link
+   portano alle altre pagine inglesi. */
+
+/**
+ * Percorso di una pagina nella lingua di questa pagina:
+ *   "src/pages/concerti.html" → "src/pages/en/concerti.html"
+ *   "index.html" → "src/pages/en/index.html" (pagina iniziale inglese)
+ * Gli altri percorsi (foto, PDF…) restano uguali.
+ */
+function localPath(path) {
+  if (LANG !== "en") return path;
+  const clean = String(path).replace(/^\.\//, "");
+  if (/^(index\.html)?([?#].*)?$/.test(clean)) return clean.replace(/^(index\.html)?/, "src/pages/en/index.html");
+  return clean.replace(/^src\/pages\/(?!en\/)([^/?#]+\.html)/, "src/pages/en/$1");
+}
+
+/** Indirizzo di una pagina del sito (es. "contatti.html"), nella lingua di questa pagina. */
+const pageUrl = (name) => siteUrl(localPath(`src/pages/${name}`));
+
+/** Pagina iniziale, nella lingua di questa pagina. */
+const homeUrl = () => siteUrl(localPath("index.html"));
+
+/** La stessa pagina nell'altra lingua (con gli stessi ?… e #…):
+    concerti/ ↔ en/concerti/, eventi/x/ ↔ en/eventi/x/,
+    src/pages/storia.html ↔ src/pages/en/storia.html, index.html ↔ src/pages/en/index.html */
+function otherLanguageUrl() {
+  const url = new URL(location.href);
+  const root = SITE_ROOT.pathname;
+  if (!url.pathname.startsWith(root)) return homeUrl();
+  let rest = url.pathname.slice(root.length);
+  if (LANG === "en") {
+    rest = rest === "src/pages/en/index.html" ? (SHORT_PAGES.size ? "" : "index.html")
+      : rest.startsWith("src/pages/en/") ? rest.replace("src/pages/en/", "src/pages/")
+      : rest.replace(/^en(\/|$)/, "");
+  } else if (rest === "" || rest === "index.html") {
+    rest = SHORT_PAGES.has("en") ? "en/" : "src/pages/en/index.html";
+  } else if (rest.startsWith("src/pages/")) {
+    rest = rest.replace("src/pages/", "src/pages/en/");
+  } else {
+    rest = `en/${rest}`;
+  }
+  url.pathname = root + rest;
+  return url.href;
+}
+
+/**
+ * Le scritte del sito nella lingua della pagina. Nelle pagine inglesi la
+ * traduzione si prende da TESTI (src/scripts/testi.js); se manca, resta
+ * l'italiano. {n}, {nome}… si sostituiscono con i valori:
+ *   t("Tra {n} giorni", { n: 3 }) → "Tra 3 giorni" / "In 3 days"
+ */
+function t(text, values = {}) {
+  const translated = LANG === "en" && typeof TESTI !== "undefined" && TESTI[text] ? TESTI[text] : text;
+  return translated.replace(/\{(\w+)\}/g, (match, key) => (key in values ? values[key] : match));
+}
 
 /** Rende sicuro un testo prima di inserirlo nell'HTML. */
 function escapeHtml(value) {
@@ -65,8 +123,11 @@ function escapeHtml(value) {
 
 const byId = (id) => document.getElementById(id);
 
-const MONTHS = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
-const weekdayFormat = new Intl.DateTimeFormat("it-IT", { weekday: "long" });
+/** Mesi abbreviati del riquadro con la data. */
+const MONTHS = LANG === "en"
+  ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  : ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+const weekdayFormat = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: "long" });
 
 /** Data di oggi in formato "AAAA-MM-GG", secondo l'ora locale. */
 function todayISO() {
@@ -81,9 +142,9 @@ const parseDate = (iso) => new Date(`${iso}T00:00:00`);
 /** "Oggi", "Domani" oppure "Tra N giorni". */
 function countdownLabel(iso) {
   const days = Math.round((parseDate(iso) - parseDate(todayISO())) / 86_400_000);
-  if (days === 0) return "Oggi";
-  if (days === 1) return "Domani";
-  return `Tra ${days} giorni`;
+  if (days === 0) return t("Oggi");
+  if (days === 1) return t("Domani");
+  return t("Tra {n} giorni", { n: days });
 }
 
 /** Etichetta di un evento in programma: "Tra N giorni", "In corso" (evento
@@ -93,9 +154,9 @@ function eventBadgeText(event) {
   const today = todayISO();
   if (event.date.length < 10) {
     if (event.date !== today.slice(0, event.date.length)) return "";
-    return event.date.length === 7 ? "Questo mese" : "Quest’anno";
+    return event.date.length === 7 ? t("Questo mese") : t("Quest’anno");
   }
-  if (event.date < today && today <= eventEnd(event)) return "In corso";
+  if (event.date < today && today <= eventEnd(event)) return t("In corso");
   return countdownLabel(event.date);
 }
 
@@ -140,24 +201,33 @@ function initHeader() {
   const header = document.querySelector(".site-header");
   if (!header) return;
 
-  const homeUrl = new URL(siteUrl("index.html"));
-
-  const items = MENU.map((item) => {
-    const url = new URL(siteUrl(item.href));
+  const items = MENU.map(localized).map((item, i) => {
+    const url = new URL(siteUrl(localPath(item.href)));
     const current = isCurrentPage(url) ? ' aria-current="page"' : "";
-    return `<li><a href="${url.href}"${current}>${escapeHtml(item.label)}</a></li>`;
+    return `<li><a href="${url.href}" data-menu="${i}"${current}>${escapeHtml(item.label)}</a></li>`;
   }).join("");
+
+  // Tasto della lingua: porta alla stessa pagina nell'altra lingua
+  const other = LANG === "en"
+    ? { code: "it", label: "IT", name: "Versione italiana" }
+    : { code: "en", label: "EN", name: "English version" };
+  const languageLink = `
+    <a class="lang-switch" href="${escapeHtml(otherLanguageUrl())}" hreflang="${other.code}" lang="${other.code}"
+      aria-label="${other.name}" title="${other.name}">${other.label}</a>`;
 
   header.innerHTML = `
     <div class="wrap">
-      <a class="brand" href="${homeUrl.href}">
+      <a class="brand" href="${homeUrl()}">
         <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path fill="currentColor" d="${NOTE_PATH}"/>
         </svg>
         <span>${escapeHtml(SITE.name)}</span>
       </a>
-      <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
-      <nav class="main-nav" aria-label="Principale">
+      <div class="header-tools">
+        ${languageLink}
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu">${t("Menu")}</button>
+      </div>
+      <nav class="main-nav" aria-label="${t("Principale")}">
         <ul id="main-menu">${items}</ul>
       </nav>
     </div>`;
@@ -167,7 +237,6 @@ function initFooter() {
   const footer = document.querySelector(".site-footer");
   if (!footer) return;
 
-  const homeUrl = new URL(siteUrl("index.html"));
   const privacyUrl = new URL(pageUrl("privacy.html"));
   const name = escapeHtml(SITE.name);
   const email = escapeHtml(SITE.email);
@@ -175,11 +244,11 @@ function initFooter() {
   footer.innerHTML = `
     ${supportersHtml()}
     <div class="wrap">
-      <a class="brand" href="${homeUrl.href}">${name}</a>
+      <a class="brand" href="${homeUrl()}">${name}</a>
       <p><a href="mailto:${email}">${email}</a></p>
       <p>
-        © ${new Date().getFullYear()} ${name}. Tutti i diritti riservati.
-        · <a href="${privacyUrl.href}">Informativa privacy</a>
+        © ${new Date().getFullYear()} ${name}. ${t("Tutti i diritti riservati.")}
+        · <a href="${privacyUrl.href}">${t("Informativa privacy")}</a>
       </p>
     </div>`;
 
@@ -191,8 +260,9 @@ function initFooter() {
 /** Sostenitori (SUPPORTERS in data.js): stemmi e ringraziamenti. */
 function supportersHtml() {
   if (typeof SUPPORTERS === "undefined") return "";
-  const list = SUPPORTERS.list ?? [];
-  const thanks = textBlocks(SUPPORTERS.thanks);
+  const supporters = localized(SUPPORTERS);   // title_en, thanks_en
+  const list = (supporters.list ?? []).map(localized);
+  const thanks = textBlocks(supporters.thanks);
   if (!list.length && !thanks.length) return "";
 
   const items = list.map((supporter) => {
@@ -207,12 +277,12 @@ function supportersHtml() {
     return `<li class="supporter">${inner}</li>`;
   }).join("");
 
-  const title = SUPPORTERS.title
-    ? `<h2 class="supporters-title">${escapeHtml(SUPPORTERS.title)}</h2>`
+  const title = supporters.title
+    ? `<h2 class="supporters-title">${escapeHtml(supporters.title)}</h2>`
     : "";
 
   return `
-    <section class="supporters" aria-label="${escapeHtml(SUPPORTERS.title || "Sostenitori")}">
+    <section class="supporters" aria-label="${escapeHtml(supporters.title || t("Sostenitori"))}">
       <div class="wrap">
         ${title}
         ${items ? `<ul class="supporters-list">${items}</ul>` : ""}
@@ -244,7 +314,7 @@ function groupsOf(item) {
 
 /** Il primo gruppo (per i link "← Componenti" e simili). */
 const groupOf = (item) => groupsOf(item)[0];
-const groupName = (id) => GROUPS.find((group) => group.id === id)?.name ?? id;
+const groupName = (id) => localized(GROUPS.find((group) => group.id === id))?.name ?? id;
 
 /** Gruppo scelto nel selettore. null: la pagina non ha il selettore e mostra tutto. */
 let activeGroup = null;
@@ -269,7 +339,8 @@ function groupLabel(item) {
   const names = groupLabels(item);
   if (names.length < 2) return names[0] ?? "";
   const last = names.at(-1);
-  return `${names.slice(0, -1).join(", ")} ${/^e/i.test(last) ? "ed" : "e"} ${last}`;
+  const and = LANG === "en" ? "and" : /^e/i.test(last) ? "ed" : "e";
+  return `${names.slice(0, -1).join(", ")} ${and} ${last}`;
 }
 
 /** Vero se il gruppo ha il suo pulsante nella pagina (vedi "hide" in GROUPS):
@@ -316,7 +387,7 @@ function initGroupSwitch() {
 
   // I gruppi con questa pagina in "hide" (vedi GROUPS in data.js) non hanno il pulsante
   const page = currentPageName();
-  const groups = GROUPS.filter((group) => groupShownOn(group.id, page));
+  const groups = GROUPS.filter((group) => groupShownOn(group.id, page)).map(localized);
 
   if (groups.length < 2) {
     box.remove();
@@ -326,7 +397,7 @@ function initGroupSwitch() {
   }
 
   const withAll = box.hasAttribute("data-all");
-  const options = [...(withAll ? [{ id: ALL, name: "Tutti" }] : []), ...groups];
+  const options = [...(withAll ? [{ id: ALL, name: t("Tutti") }] : []), ...groups];
   const pageDefault = withAll ? ALL : MAIN_GROUP;
   const isValid = (id) => options.some((option) => option.id === id);
 
@@ -338,7 +409,7 @@ function initGroupSwitch() {
 
   box.className = "group-switch";
   box.setAttribute("role", "group");
-  box.setAttribute("aria-label", "Scegli il gruppo");
+  box.setAttribute("aria-label", t("Scegli il gruppo"));
   box.innerHTML = options.map((option) => `
     <button type="button" data-group-id="${escapeHtml(option.id)}">${escapeHtml(option.name)}</button>`).join("");
 
@@ -389,26 +460,42 @@ function typeKey(type) {
 /** Tipi di un evento o di un album (gli album hanno "types", vedi prepareAlbums). */
 const typesOf = (item) => item.types ?? [typeKey(item.type)];
 
-/** Il tipo come è scritto in data.js (la prima volta che compare). */
+/** Il tipo come è scritto in data.js (la prima volta che compare).
+    Nelle pagine inglesi quello scritto in "type_en", se c'è. */
 const TYPE_TEXT = new Map();
+const ENGLISH_TYPES = new Set();   // tipi con il nome inglese ("type_en")
+[...EVENTS, ...GALLERY].forEach((item) => {
+  const text = String(item.type ?? "").trim();
+  const english = String(item.type_en ?? "").trim();
+  if (LANG === "en" && text && english && !ENGLISH_TYPES.has(typeKey(text))) {
+    TYPE_TEXT.set(typeKey(text), english);
+    ENGLISH_TYPES.add(typeKey(text));
+  }
+});
 [...EVENTS, ...GALLERY].forEach((item) => {
   const text = String(item.type ?? "").trim();
   if (text && !TYPE_TEXT.has(typeKey(text))) TYPE_TEXT.set(typeKey(text), text);
 });
 
+/** Il tipo di un evento come si legge nella pagina ("Trasferta", "Trip"). */
+const typeText = (item) => (item.type ? TYPE_TEXT.get(typeKey(item.type)) ?? item.type : "");
+
 /** Plurale per i pulsanti: "Trasferta" → "Trasferte", "Laboratorio" →
     "Laboratori", "Festival" resta "Festival". I tipi di più parole
     restano come sono scritti. */
-function pluralType(text) {
+function pluralType(text, english = false) {
   if (/\s/.test(text)) return text;
+  // Inglese: "Trip" → "Trips", "Festival" → "Festivals", "Activity" → "Activities"
+  if (english) return text.replace(/([^aeiou])y$/i, "$1ie").replace(/(s|x|z|ch|sh)$/i, "$1e") + "s";
   const endings = { io: "i", ca: "che", ga: "ghe", a: "e", o: "i", e: "i" };
   return text.replace(/(io|ca|ga|a|o|e)$/i, (end) => endings[end.toLowerCase()]);
 }
 
 function typeButtonName(key) {
-  if (key === CONCERT_TYPE) return "Concerti";
-  if (key === OTHER_TYPE) return "Altro";
-  return pluralType(TYPE_TEXT.get(key) ?? key);
+  if (key === CONCERT_TYPE) return t("Concerti");
+  if (key === OTHER_TYPE) return t("Altro");
+  // Nelle pagine inglesi il plurale inglese, ma solo per i tipi con "type_en"
+  return pluralType(TYPE_TEXT.get(key) ?? key, ENGLISH_TYPES.has(key));
 }
 
 /** Etichette dei tipi di un elemento ("Festival"), senza concerti e "altro". */
@@ -426,10 +513,10 @@ function typeSwitch(rerender) {
   let active = new URLSearchParams(location.search).get(TYPE_PARAM) || ALL;
   if (!box) return { filter: (items) => items, current: () => ALL };
 
-  const allLabel = box.dataset.allLabel || "Tutti";
+  const allLabel = box.dataset.allLabel || t("Tutti");
   box.className = "group-switch type-switch";
   box.setAttribute("role", "group");
-  box.setAttribute("aria-label", "Scegli il tipo");
+  box.setAttribute("aria-label", t("Scegli il tipo"));
 
   const setActive = (key) => {
     active = key;
@@ -516,12 +603,12 @@ function listFilters(rerender, { yearsOf, textOf }) {
   const none = { filter: (items) => items, active: () => false, reset() {}, describe: () => "", state: () => ({ year: null, query: "" }) };
   if (!box) return none;
 
-  const placeholder = box.dataset.placeholder || "Cerca…";
+  const placeholder = box.dataset.placeholder || t("Cerca…");
   const uid = box.id;
   box.className = "list-filters";
   box.innerHTML = `
     <div class="list-filter list-filter-search">
-      <label class="visually-hidden" for="${uid}-cerca">Cerca</label>
+      <label class="visually-hidden" for="${uid}-cerca">${t("Cerca")}</label>
       <svg class="list-filter-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
         <path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -529,7 +616,7 @@ function listFilters(rerender, { yearsOf, textOf }) {
       <input id="${uid}-cerca" type="search" placeholder="${escapeHtml(placeholder)}" autocomplete="off" enterkeyhint="search">
     </div>
     <div class="list-filter list-filter-year">
-      <label class="visually-hidden" for="${uid}-anno">Anno</label>
+      <label class="visually-hidden" for="${uid}-anno">${t("Anno")}</label>
       <select id="${uid}-anno"></select>
     </div>
     <p class="list-filter-count" aria-live="polite"></p>`;
@@ -575,7 +662,7 @@ function listFilters(rerender, { yearsOf, textOf }) {
       // Il menu si ridisegna solo se gli anni cambiano (così non si chiude mentre lo si usa)
       if (years.join() !== shownYears) {
         shownYears = years.join();
-        select.innerHTML = [[ALL, "Tutti gli anni"], ...years.map((y) => [y, y])]
+        select.innerHTML = [[ALL, t("Tutti gli anni")], ...years.map((y) => [y, y])]
           .map(([value, name]) => `<option value="${value}">${name}</option>`).join("");
       }
       select.value = year;
@@ -586,7 +673,7 @@ function listFilters(rerender, { yearsOf, textOf }) {
         (year === ALL || itemYears(item).includes(year)) && matchesSearch(textOf(item), words));
 
       const filtering = year !== ALL || words.length > 0;
-      count.textContent = filtering ? (result.length === 1 ? "1 risultato" : `${result.length} risultati`) : "";
+      count.textContent = filtering ? (result.length === 1 ? t("1 risultato") : t("{n} risultati", { n: result.length })) : "";
       return result;
     },
     /** Vero se c'è un anno scelto o qualcosa nella ricerca. */
@@ -602,8 +689,8 @@ function listFilters(rerender, { yearsOf, textOf }) {
     /** "per «natale» nel 2019", per il messaggio "Nessun risultato". */
     describe() {
       const parts = [];
-      if (query.trim()) parts.push(`per «${escapeHtml(query.trim())}»`);
-      if (year !== ALL) parts.push(`nel ${year}`);
+      if (query.trim()) parts.push(t("per «{testo}»", { testo: escapeHtml(query.trim()) }));
+      if (year !== ALL) parts.push(t("nel {anno}", { anno: year }));
       return parts.join(" ");
     },
     /** Anno (null se tutti) e testo cercato, per i link alle pagine degli eventi. */
@@ -611,12 +698,13 @@ function listFilters(rerender, { yearsOf, textOf }) {
   };
 }
 
-/** Messaggio quando anno e ricerca non trovano niente, con il pulsante per azzerarli. */
-function noResultsHtml(filters, what) {
+/** Messaggio quando anno e ricerca non trovano niente, con il pulsante per azzerarli.
+    message: "Nessun evento trovato" oppure "Nessun album trovato". */
+function noResultsHtml(filters, message) {
   return `
     <div class="empty-note no-results">
-      <p>Nessun ${what} trovato ${filters.describe()}.</p>
-      <button class="btn btn-outline" type="button" data-reset-filters>Azzera la ricerca</button>
+      <p>${[t(message), filters.describe()].filter(Boolean).join(" ")}.</p>
+      <button class="btn btn-outline" type="button" data-reset-filters>${t("Azzera la ricerca")}</button>
     </div>`;
 }
 
@@ -659,19 +747,19 @@ const isPastEvent = (event) => {
 function eventUrl(event) {
   return location.protocol === "file:"
     ? pageUrl(`evento.html?e=${encodeURIComponent(event.id)}`)
-    : siteUrl(eventPath(event));
+    : siteUrl(`${LANG === "en" ? "en/" : ""}${eventPath(event)}`);
 }
 
 /** Indirizzo da condividere: quello del sito pubblicato, se è indicato in SITE.url. */
 function eventShareUrl(event) {
   const base = SITE.url && !SITE.url.includes("example.") ? `${SITE.url.replace(/\/$/, "")}/` : SITE_ROOT;
-  return new URL(eventPath(event), base).href;
+  return new URL(`${LANG === "en" ? "en/" : ""}${eventPath(event)}`, base).href;
 }
 
 const albumUrl = (album) => `${pageUrl("galleria.html")}#${album.id}`;
 
 /** "ore 21:00" oppure niente, se l'orario non c'è. */
-const timeText = (event) => (event.time ? `ore ${event.time}` : "");
+const timeText = (event) => (event.time ? t("ore {ora}", { ora: event.time }) : "");
 
 
 /* ---------- Concerti ---------- */
@@ -688,7 +776,7 @@ function mapUrl(event) {
 function mapLink(event, className) {
   const url = mapUrl(event);
   return url
-    ? `<a class="${className}" href="${escapeHtml(url)}" target="_blank" rel="noopener">Come arrivare</a>`
+    ? `<a class="${className}" href="${escapeHtml(url)}" target="_blank" rel="noopener">${t("Come arrivare")}</a>`
     : "";
 }
 
@@ -698,14 +786,14 @@ function concertPoster(concert) {
 
   const src = escapeHtml(siteUrl(concert.poster));
   const pdf = isPdf(concert.poster);
-  const link = `<a class="text-link poster-link" href="${src}" download>${pdf ? "Volantino (PDF)" : "Scarica il volantino"}</a>`;
+  const link = `<a class="text-link poster-link" href="${src}" download>${pdf ? t("Volantino (PDF)") : t("Scarica il volantino")}</a>`;
   if (pdf) return { thumbnail: "", link };
 
   const title = escapeHtml(concert.title);
   const mini = escapeHtml(miniUrl(concert.poster));
   const thumbnail = `
-    <button class="concert-poster" type="button" data-src="${src}" data-mini="${mini}" data-title="${title}" aria-label="Ingrandisci il volantino: ${title}">
-      <img src="${mini}" alt="Volantino: ${title}" loading="lazy">
+    <button class="concert-poster" type="button" data-src="${src}" data-mini="${mini}" data-title="${title}" aria-label="${t("Ingrandisci il volantino: {titolo}", { titolo: title })}">
+      <img src="${mini}" alt="${t("Volantino: {titolo}", { titolo: title })}" loading="lazy">
     </button>`;
   return { thumbnail, link };
 }
@@ -713,7 +801,7 @@ function concertPoster(concert) {
 /** Link al programma in PDF, da scaricare (vedi programFile in data.js). */
 function programLink(concert) {
   return concert.programFile
-    ? `<a class="text-link program-link" href="${escapeHtml(siteUrl(concert.programFile))}" download>Programma (PDF)</a>`
+    ? `<a class="text-link program-link" href="${escapeHtml(siteUrl(concert.programFile))}" download>${t("Programma (PDF)")}</a>`
     : "";
 }
 
@@ -740,7 +828,9 @@ function dateBlock(event) {
 function weekdayText(event) {
   if (event.date.length < 10) return "";
   const start = weekdayFormat.format(parseDate(event.date));
-  return isMultiDay(event) ? `da ${start} a ${weekdayFormat.format(parseDate(eventEnd(event)))}` : start;
+  return isMultiDay(event)
+    ? t("da {inizio} a {fine}", { inizio: start, fine: weekdayFormat.format(parseDate(eventEnd(event))) })
+    : start;
 }
 
 function concertCard(concert, { past = false, featured = false } = {}) {
@@ -755,14 +845,14 @@ function concertCard(concert, { past = false, featured = false } = {}) {
   const badge = featured ? eventBadge(concert) : "";
   const mapButton = past ? "" : mapLink(concert, "btn btn-outline");
   const readLink = concert.paragraphs.length
-    ? `<a class="text-link" href="${eventUrl(concert)}">${past ? "Leggi il racconto" : "Leggi di più"} →</a>`
+    ? `<a class="text-link" href="${eventUrl(concert)}">${past ? t("Leggi il racconto") : t("Leggi di più")} →</a>`
     : "";
   const photosLink = concert.album?.photos?.length
-    ? `<a class="text-link" href="${albumUrl(concert.album)}">Foto (${concert.album.photos.length})</a>`
+    ? `<a class="text-link" href="${albumUrl(concert.album)}">${t("Foto ({n})", { n: concert.album.photos.length })}</a>`
     : "";
   const links = [mapButton, readLink, photosLink, programLink(concert), poster.link].join("");
   const meta = [weekdayText(concert), timeText(concert)].filter(Boolean).join(" · ");
-  const type = [...groupLabels(concert), concert.type].filter(Boolean)
+  const type = [...groupLabels(concert), typeText(concert)].filter(Boolean)
     .map((label) => `<span class="tag">${escapeHtml(label)}</span>`).join("");
 
   return `
@@ -811,8 +901,8 @@ function initConcerts() {
     const upcoming = events.filter((e) => !isPastEvent(e));
     const past = events.filter(isPastEvent).reverse();
     const noConcerts = `
-      <p class="empty-note">${selectedGroup() ? "Per ora nessun concerto in calendario." : "Il prossimo concerto verrà annunciato presto."}
-      <a href="${pageUrl("contatti.html")}">Scrivici</a> per restare aggiornato.</p>`;
+      <p class="empty-note">${selectedGroup() ? t("Per ora nessun concerto in calendario.") : t("Il prossimo concerto verrà annunciato presto.")}
+      <a href="${pageUrl("contatti.html")}">${t("Scrivici")}</a> ${t("per restare aggiornato.")}</p>`;
 
     if (nextList) {
       nextList.innerHTML = upcoming.length
@@ -878,7 +968,7 @@ const eventYears = (event) => [...new Set([event.date, event.endDate || event.da
 /** Il testo in cui la ricerca dell'archivio cerca: titolo, luogo, data
     (anche il mese in lettere: "maggio"), gruppo, tipo, programma e racconto. */
 const eventSearchText = (event) => [
-  event.title, event.place, eventDateText(event), groupLabel(event), event.type,
+  event.title, event.place, eventDateText(event), groupLabel(event), event.type, typeText(event),
   event.program, event.text, event.album?.title,
 ].filter(Boolean).join(" ");
 
@@ -897,12 +987,12 @@ function eventCard(event, context = null) {
   const cover = event.image
     ? `<img src="${escapeHtml(miniUrl(event.image))}" alt="" loading="lazy">`
     : NOTE_ICON;
-  const meta = [eventDateText(event), groupLabel(event), event.type]
+  const meta = [eventDateText(event), groupLabel(event), typeText(event)]
     .filter(Boolean).map(escapeHtml).join(" · ");
   const text = event.paragraphs.length ? `<p class="event-card-excerpt">${escapeHtml(excerpt(event.text, 140))}</p>` : "";
   const extras = [
-    event.paragraphs.length && "Racconto",
-    event.album?.photos?.length && `${event.album.photos.length} foto`,
+    event.paragraphs.length && t("Racconto"),
+    event.album?.photos?.length && photoCount(event.album.photos.length),
   ].filter(Boolean).join(" · ");
 
   return `
@@ -932,8 +1022,8 @@ function initArchive() {
     const past = filters.filter(types.filter(EVENT_LIST.filter((event) => isPastEvent(event) && inActiveGroup(event)).reverse()));
     if (!past.length) {
       archive.innerHTML = filters.active()
-        ? noResultsHtml(filters, "evento")
-        : `<p class="empty-note">Ancora nessun evento in archivio.</p>`;
+        ? noResultsHtml(filters, "Nessun evento trovato")
+        : `<p class="empty-note">${t("Ancora nessun evento in archivio.")}</p>`;
       return;
     }
 
@@ -966,18 +1056,18 @@ function initPlayers() {
   onGroupChange(() => {
     const sections = Object.entries(PLAYERS[selectedGroup() ?? MAIN_GROUP] ?? {});
     if (!sections.length) {
-      container.innerHTML = `<p class="empty-note">L’elenco dei componenti verrà pubblicato presto.</p>`;
+      container.innerHTML = `<p class="empty-note">${t("L’elenco dei componenti verrà pubblicato presto.")}</p>`;
       return;
     }
 
     container.innerHTML = sections.map(([section, players]) => `
       <section class="section-card">
-        <h3>${escapeHtml(section)} <span class="count">${players.length}</span></h3>
+        <h3>${escapeHtml(t(section))} <span class="count">${players.length}</span></h3>
         <ul>
           ${players.map((p) => `
             <li>
               <span class="player-name">${escapeHtml(p.name)}</span>
-              ${p.instrument ? `<span class="player-role">${escapeHtml(p.instrument)}</span>` : ""}
+              ${p.instrument ? `<span class="player-role">${escapeHtml(t(p.instrument))}</span>` : ""}
             </li>`).join("")}
         </ul>
       </section>`).join("");
@@ -993,7 +1083,8 @@ function initPlayers() {
 const CONDUCTOR_LIST = (() => {
   const list = typeof CONDUCTORS === "undefined" ? [] : CONDUCTORS;
   const ids = uniqueIds(list, (person) => slugify(person.name));
-  return list.map((person, i) => ({
+  // Nelle pagine inglesi: role_en, summary_en, text_en… (vedi localized in shared.js)
+  return list.map(localized).map((person, i) => ({
     ...person,
     id: ids[i],
     groups: groupsOf(person),
@@ -1044,7 +1135,7 @@ function conductorCard(person) {
         <p class="role">${[person.role, person.years].filter(Boolean).map(escapeHtml).join(" · ")}</p>
         <h2 id="${headingId}">${link ? `<a href="${link}">${escapeHtml(person.name)}</a>` : escapeHtml(person.name)}</h2>
         ${person.summary ? `<div class="conductor-summary">${blocksHtml(person.summary, { heading: "h3" })}</div>` : ""}
-        ${link ? `<a class="text-link conductor-more" href="${link}">Leggi la biografia →</a>` : ""}
+        ${link ? `<a class="text-link conductor-more" href="${link}">${t("Leggi la biografia")} →</a>` : ""}
       </div>
     </section>`;
 }
@@ -1097,16 +1188,16 @@ function initPersonPage() {
 
   if (!person) {
     container.innerHTML = `
-      <p class="empty-note">Persona non trovata.
-      <a href="${pageUrl("componenti.html")}">Vai ai componenti</a></p>`;
+      <p class="empty-note">${t("Persona non trovata.")}
+      <a href="${pageUrl("componenti.html")}">${t("Vai ai componenti")}</a></p>`;
     return;
   }
 
-  const eyebrow = [groupLabel(person), person.past ? "Collaboratore passato" : ""].filter(Boolean);
+  const eyebrow = [groupLabel(person), person.past ? t("Collaboratore passato") : ""].filter(Boolean);
   const paragraphs = person.paragraphs.length ? person.paragraphs : textBlocks(person.summary);
 
   container.innerHTML = `
-    <a class="text-link back-link" href="${back}">← Componenti</a>
+    <a class="text-link back-link" href="${back}">← ${t("Componenti")}</a>
 
     <article class="person">
       <header class="person-header">
@@ -1137,7 +1228,7 @@ const NOTE_ICON = `
     <path fill="currentColor" d="${NOTE_PATH}"/>
   </svg>`;
 
-const PHOTO_PLACEHOLDER = `<div class="photo-placeholder">${NOTE_ICON}<span>Foto da aggiungere</span></div>`;
+const PHOTO_PLACEHOLDER = `<div class="photo-placeholder">${NOTE_ICON}<span>${t("Foto da aggiungere")}</span></div>`;
 
 
 /* Link a una singola foto: galleria.html#nome-album/nome-del-file.jpg
@@ -1157,7 +1248,12 @@ function prepareAlbums() {
   // Indirizzo dell'album: titolo + anno, reso unico se serve (vedi shared.js)
   const ids = albumIds(ALBUM_LIST);
 
-  const albums = ALBUM_LIST.map((album, i) => {
+  const albums = ALBUM_LIST.map((raw, i) => {
+    // Nelle pagine inglesi: title_en, description_en (vedi localized in
+    // shared.js). Un album creato per un evento prende il titolo inglese
+    // dell'evento. La data serve prima, finché il titolo è quello italiano.
+    const when = albumWhen(raw);
+    const album = localized(raw.forEvent ? { ...raw, title_en: raw.title_en || raw.forEvent.title_en } : raw);
     const photos = (album.photos ?? []).map((photo) => {
       const { file, caption = "" } = typeof photo === "string" ? { file: photo } : photo;
       // src: la foto originale; mini: la versione leggera (o l'originale, se non c'è)
@@ -1174,6 +1270,7 @@ function prepareAlbums() {
     return {
       ...album,
       id: ids[i],
+      when,
       photos,
       cover: cover ? miniUrl(cover) : "",
       events,
@@ -1192,7 +1289,7 @@ function prepareAlbums() {
 
   // Dal più recente: vale la data, oppure l'anno scritto nel titolo
   // ("Weilburg 2023"); gli album senza nessuno dei due vanno in fondo
-  const when = albumWhen;   // in shared.js
+  const when = (album) => album.when;   // vedi albumWhen in shared.js
   return albums.sort((a, b) => {
     if (!when(a) || !when(b)) return Boolean(when(b)) - Boolean(when(a));
     return when(b).localeCompare(when(a));
@@ -1201,7 +1298,7 @@ function prepareAlbums() {
 
 function albumMeta(album) {
   const count = album.photos.length;
-  const countText = count === 0 ? "Foto in arrivo" : count === 1 ? "1 foto" : `${count} foto`;
+  const countText = count === 0 ? t("Foto in arrivo") : photoCount(count);
   // Data dell'album: "27 maggio 2012", "14–16 luglio 2023" (album di un
   // evento su più giorni), "maggio 2012" (solo mese) o "2012" (solo anno)
   const date = album.date ? eventDateText(album) : "";
@@ -1226,7 +1323,7 @@ function albumCard(album) {
     quelli dei suoi eventi e quelli scritti nei nomi delle foto
     (un album con foto di più anni compare in ognuno di quegli anni). */
 const albumYears = (album) => [...new Set([
-  albumWhen(album).slice(0, 4),
+  (album.when ?? albumWhen(album)).slice(0, 4),
   ...album.events.flatMap(eventYears),
   ...album.photos.map((photo) => photo.year),
 ].filter(Boolean))];
@@ -1260,7 +1357,9 @@ const PHOTOS_PER_BATCH = 24;
 /** Dal più recente al più vecchio. Per l'ordine contrario: a.year.localeCompare(b.year) */
 const byYear = (a, b) => b.year.localeCompare(a.year);
 
-const photoCount = (n) => (n === 1 ? "1 foto" : `${n} foto`);
+function photoCount(n) {
+  return n === 1 ? t("1 foto") : t("{n} foto", { n });
+}
 
 /**
  * Le foto dell'album divise per anno e, dentro l'anno, per nome:
@@ -1291,16 +1390,16 @@ function photoSections(album) {
     return groups.map((group) => ({ year, yearMeta, ...group, meta: photoCount(group.photos.length) }));
   });
   if (others.length) {
-    sections.push({ year: "Altre foto", yearMeta: photoCount(others.length), title: "", meta: "", photos: others });
+    sections.push({ year: t("Altre foto"), yearMeta: photoCount(others.length), title: "", meta: "", photos: others });
   }
   return sections;
 }
 
 function photoFigure(album, photo, index) {
-  const alt = photo.caption || `${album.title}, foto ${index + 1}`;
+  const alt = photo.caption || t("{album}, foto {n}", { album: album.title, n: index + 1 });
   return `
     <figure>
-      <button class="zoom" type="button" data-index="${index}" aria-label="Ingrandisci la foto ${index + 1}">
+      <button class="zoom" type="button" data-index="${index}" aria-label="${t("Ingrandisci la foto {n}", { n: index + 1 })}">
         <img src="${escapeHtml(photo.mini ?? photo.src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
       </button>
       ${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ""}
@@ -1314,18 +1413,18 @@ function albumView(album) {
     : `<div class="photo-grid">${`<figure>${PHOTO_PLACEHOLDER}</figure>`.repeat(3)}</div>`;
 
   return `
-    <a class="text-link back-link" href="#">← Tutti gli album</a>
+    <a class="text-link back-link" href="#">← ${t("Tutti gli album")}</a>
     <header class="album-header">
       <h2>${escapeHtml(album.title)}</h2>
       <p class="album-meta">${albumMeta(album)}</p>
       ${album.description ? `<div class="album-description">${blocksHtml(album.description, { heading: "h3" })}</div>` : ""}
       ${album.events.map((event) => `
         <p class="album-event"><a class="text-link" href="${eventUrl(event)}">${
-          event.paragraphs.length ? "Leggi il racconto" : "Vai all’evento"}: ${escapeHtml(event.title)} →</a></p>`).join("")}
+          event.paragraphs.length ? t("Leggi il racconto") : t("Vai all’evento")}: ${escapeHtml(event.title)} →</a></p>`).join("")}
     </header>
     <div class="album-photos">${placeholders}</div>
     <div class="load-more">
-      <button class="btn btn-outline" type="button" hidden>Mostra altre foto</button>
+      <button class="btn btn-outline" type="button" hidden>${t("Mostra altre foto")}</button>
     </div>`;
 }
 
@@ -1382,7 +1481,7 @@ function initGallery() {
 
     const remaining = viewPhotos.length - shownPhotos;
     button.hidden = remaining === 0;
-    button.textContent = `Mostra altre foto (${remaining})`;
+    button.textContent = t("Mostra altre foto ({n})", { n: remaining });
 
     if (remaining === 0) {
       autoLoad?.disconnect();
@@ -1421,8 +1520,8 @@ function initGallery() {
       gallery.innerHTML = shown.length
         ? `<div class="album-grid">${shown.map(albumCard).join("")}</div>`
         : filters.active()
-          ? noResultsHtml(filters, "album")
-          : `<p class="empty-note">Ancora nessun album.</p>`;
+          ? noResultsHtml(filters, "Nessun album trovato")
+          : `<p class="empty-note">${t("Ancora nessun album.")}</p>`;
       document.title = pageTitle;
     }
 
@@ -1493,7 +1592,7 @@ function textLinkHtml(label, url) {
   const external = /^https?:\/\//i.test(url);
   const contact = /^(mailto|tel):/i.test(url);
   if (!external && !contact && /^[a-z][a-z0-9+.-]*:/i.test(url)) return emphasisHtml(label); // indirizzi non validi
-  const href = external || contact ? url : siteUrl(url);
+  const href = external || contact ? url : siteUrl(localPath(url));
   return `<a href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${emphasisHtml(label)}</a>`;
 }
 
@@ -1552,22 +1651,22 @@ function eventView(event, album) {
   const photos = album?.photos ?? [];
   const photosSection = photos.length ? `
     <section class="event-photos" aria-labelledby="event-photos-title">
-      <h2 id="event-photos-title" class="subheading">Foto</h2>
+      <h2 id="event-photos-title" class="subheading">${t("Foto")}</h2>
       <div class="photo-grid">
         ${photos.slice(0, EVENT_PHOTOS).map((photo, i) => photoFigure(album, photo, i)).join("")}
       </div>
       <p class="event-album-link">
         <a class="btn btn-outline" href="${albumUrl(album)}">${
-          photos.length > EVENT_PHOTOS ? `Tutte le ${photos.length} foto dell’album` : "Apri l’album"} →</a>
+          photos.length > EVENT_PHOTOS ? t("Tutte le {n} foto dell’album", { n: photos.length }) : t("Apri l’album")} →</a>
       </p>
     </section>` : "";
 
   return `
-    <a class="text-link back-link" href="${past ? archiveUrl : pageUrl("concerti.html")}">← ${past ? "Archivio eventi" : "Tutti i concerti"}</a>
+    <a class="text-link back-link" href="${past ? archiveUrl : pageUrl("concerti.html")}">← ${past ? t("Archivio eventi") : t("Tutti i concerti")}</a>
 
     <article class="event${poster.thumbnail ? " has-poster" : ""}">
       <header class="event-header">
-        <p class="eyebrow">${[groupLabel(event), event.type || (past ? "Evento passato" : "Prossimo concerto")]
+        <p class="eyebrow">${[groupLabel(event), typeText(event) || (past ? t("Evento passato") : t("Prossimo concerto"))]
           .filter(Boolean).map(escapeHtml).join(" · ")}</p>
         <h1>${escapeHtml(event.title)}</h1>
         <p class="event-when">${badge}<time datetime="${escapeHtml(event.date)}">${escapeHtml(when)}</time></p>
@@ -1589,9 +1688,9 @@ function eventView(event, album) {
 
     ${shareBox(event)}
 
-    <nav class="event-nav" aria-label="Altri eventi">
-      ${older ? `<a href="${neighbourUrl(older)}"><span>← Evento precedente</span>${escapeHtml(older.title)}</a>` : "<span></span>"}
-      ${newer ? `<a class="is-next" href="${neighbourUrl(newer)}"><span>Evento successivo →</span>${escapeHtml(newer.title)}</a>` : ""}
+    <nav class="event-nav" aria-label="${t("Altri eventi")}">
+      ${older ? `<a href="${neighbourUrl(older)}"><span>← ${t("Evento precedente")}</span>${escapeHtml(older.title)}</a>` : "<span></span>"}
+      ${newer ? `<a class="is-next" href="${neighbourUrl(newer)}"><span>${t("Evento successivo")} →</span>${escapeHtml(newer.title)}</a>` : ""}
     </nav>`;
 }
 
@@ -1619,13 +1718,13 @@ function enableReadMore(container) {
   button.className = "btn btn-outline read-more";
   button.setAttribute("aria-controls", text.id);
   button.setAttribute("aria-expanded", "false");
-  button.textContent = "Leggi di più";
+  button.textContent = t("Leggi di più");
   text.after(button);
 
   button.addEventListener("click", () => {
     const collapsed = text.classList.toggle("is-collapsed");
     button.setAttribute("aria-expanded", String(!collapsed));
-    button.textContent = collapsed ? "Leggi di più" : "Mostra meno";
+    button.textContent = collapsed ? t("Leggi di più") : t("Mostra meno");
     // Richiudendo, se l'inizio del testo è fuori dallo schermo si torna lì
     if (collapsed && text.getBoundingClientRect().top < 0) text.scrollIntoView({ block: "start" });
   });
@@ -1640,8 +1739,8 @@ function initEventPage() {
 
   if (!event) {
     container.innerHTML = `
-      <p class="empty-note">Evento non trovato.
-      <a href="${pageUrl("archivio.html")}">Vai all’archivio</a></p>`;
+      <p class="empty-note">${t("Evento non trovato.")}
+      <a href="${pageUrl("archivio.html")}">${t("Vai all’archivio")}</a></p>`;
     return;
   }
 
@@ -1686,7 +1785,7 @@ function socialText(event) {
     `📅 ${when}`,
     event.place && `📍 ${event.place}`,
     story && `\n${story}`,
-    `\n${isPastEvent(event) ? "Foto e racconto" : "Tutte le informazioni"} sul nostro sito: ${eventShareUrl(event)}`,
+    `\n${isPastEvent(event) ? t("Foto e racconto sul nostro sito:") : t("Tutte le informazioni sul nostro sito:")} ${eventShareUrl(event)}`,
     SITE.hashtags && `\n${SITE.hashtags}`,
   ];
   return lines.filter(Boolean).join("\n");
@@ -1699,22 +1798,24 @@ function shareBox(event) {
 
   return `
     <section class="share" aria-labelledby="share-title">
-      <h2 id="share-title">Condividi</h2>
+      <h2 id="share-title">${t("Condividi")}</h2>
       <div class="share-group">
-        <p>Invia il link: nell’anteprima compaiono ${event.image ? (poster ? "la locandina" : "una foto") + " e il titolo" : "il titolo"}.</p>
+        <p>${event.image
+          ? (poster ? t("Invia il link: nell’anteprima compaiono la locandina e il titolo.") : t("Invia il link: nell’anteprima compaiono una foto e il titolo."))
+          : t("Invia il link: nell’anteprima compare il titolo.")}</p>
         <div class="share-buttons">
-          <button class="btn" type="button" data-share hidden>Condividi…</button>
+          <button class="btn" type="button" data-share hidden>${t("Condividi…")}</button>
           <a class="btn btn-outline" href="https://wa.me/?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn btn-outline" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a>
-          <button class="btn btn-outline" type="button" data-copy="link">Copia il link</button>
+          <button class="btn btn-outline" type="button" data-copy="link">${t("Copia il link")}</button>
         </div>
       </div>
       <div class="share-group">
-        <p>Per Instagram e per i post: ${poster ? " e locandina da scaricare" : ""}</p>
-        <textarea class="share-text" rows="7" readonly aria-label="Testo per i social">${escapeHtml(socialText(event))}</textarea>
+        <p>${poster ? t("Per Instagram e per i post: testo pronto e locandina da scaricare") : t("Per Instagram e per i post: testo pronto")}</p>
+        <textarea class="share-text" rows="7" readonly aria-label="${t("Testo per i social")}">${escapeHtml(socialText(event))}</textarea>
         <div class="share-buttons">
-          <button class="btn btn-outline" type="button" data-copy="text">Copia il testo</button>
-          ${poster ? `<a class="btn btn-outline" href="${escapeHtml(poster)}" download>Scarica la locandina</a>` : ""}
+          <button class="btn btn-outline" type="button" data-copy="text">${t("Copia il testo")}</button>
+          ${poster ? `<a class="btn btn-outline" href="${escapeHtml(poster)}" download>${t("Scarica la locandina")}</a>` : ""}
         </div>
       </div>
       <p class="share-status" role="status"></p>
@@ -1759,8 +1860,8 @@ function enableShareBox(container, event) {
     const what = button.dataset.copy;
     const ok = await copyText(what === "link" ? url : socialText(event));
     status.textContent = ok
-      ? (what === "link" ? "Link copiato." : "Testo copiato: ora puoi incollarlo nel post.")
-      : "Non è stato possibile copiare: seleziona il testo e copialo a mano.";
+      ? (what === "link" ? t("Link copiato.") : t("Testo copiato: ora puoi incollarlo nel post."))
+      : t("Non è stato possibile copiare: seleziona il testo e copialo a mano.");
   });
 }
 
@@ -1806,13 +1907,13 @@ function createLightbox() {
   dialog.innerHTML = `
     <div class="lightbox-stage"><img alt="" draggable="false"></div>
     <p class="lightbox-caption"></p>
-    <button class="lightbox-close" type="button" aria-label="Chiudi">×</button>
-    <button class="lightbox-zoom" type="button" aria-label="Ingrandisci">+</button>
-    <button class="lightbox-share" type="button" aria-label="Condividi" title="Condividi">${SHARE_ICON}</button>
-    <button class="lightbox-download" type="button" aria-label="Scarica la foto" title="Scarica la foto">${DOWNLOAD_ICON}</button>
+    <button class="lightbox-close" type="button" aria-label="${t("Chiudi")}">×</button>
+    <button class="lightbox-zoom" type="button" aria-label="${t("Ingrandisci")}">+</button>
+    <button class="lightbox-share" type="button" aria-label="${t("Condividi")}" title="${t("Condividi")}">${SHARE_ICON}</button>
+    <button class="lightbox-download" type="button" aria-label="${t("Scarica la foto")}" title="${t("Scarica la foto")}">${DOWNLOAD_ICON}</button>
     <p class="lightbox-toast" role="status"></p>
-    <button class="lightbox-prev" type="button" aria-label="Foto precedente">‹</button>
-    <button class="lightbox-next" type="button" aria-label="Foto successiva">›</button>`;
+    <button class="lightbox-prev" type="button" aria-label="${t("Foto precedente")}">‹</button>
+    <button class="lightbox-next" type="button" aria-label="${t("Foto successiva")}">›</button>`;
   document.body.append(dialog);
 
   const stage = dialog.querySelector(".lightbox-stage");
@@ -1846,7 +1947,7 @@ function createLightbox() {
     const zoomed = view.scale > 1;
     dialog.classList.toggle("is-zoomed", zoomed);
     zoomButton.textContent = zoomed ? "−" : "+";
-    zoomButton.setAttribute("aria-label", zoomed ? "Riduci" : "Ingrandisci");
+    zoomButton.setAttribute("aria-label", zoomed ? t("Riduci") : t("Ingrandisci"));
   }
 
   /** Porta l'ingrandimento a "scale", tenendo fermo il punto dello schermo (clientX, clientY). */
@@ -2107,7 +2208,7 @@ function createLightbox() {
         if (error.name === "AbortError") return;   // condivisione annullata
       }
     }
-    showToast(await copyText(url) ? "Link alla foto copiato" : "Impossibile copiare il link");
+    showToast(await copyText(url) ? t("Link alla foto copiato") : t("Impossibile copiare il link"));
   });
 
   dialog.querySelector(".lightbox-close").addEventListener("click", () => dialog.close());
@@ -2139,7 +2240,7 @@ function initActivities() {
   const list = byId("activities");
   if (!list) return;
 
-  list.innerHTML = ACTIVITIES.map((activity) => {
+  list.innerHTML = ACTIVITIES.map(localized).map((activity) => {
     const media = activity.image
       ? `<img src="${escapeHtml(miniUrl(activity.image))}" alt="" loading="lazy">`
       : PHOTO_PLACEHOLDER;
@@ -2149,10 +2250,10 @@ function initActivities() {
     const group = GROUPS.some((g) => g.id === activity.group) ? activity.group : "";
     const groupLinks = group ? `
       <p class="activity-links">${[
-        ["concerti.html", "Concerti"],
-        ["componenti.html", "Componenti"],
-        ["galleria.html", "Foto"],
-        ["storia.html", "Storia"],
+        ["concerti.html", t("Concerti")],
+        ["componenti.html", t("Componenti")],
+        ["galleria.html", t("Foto")],
+        ["storia.html", t("Storia")],
       ].filter(([page]) => groupShownOn(group, page)).map(([page, label]) => `<a class="text-link" href="${groupPageUrl(page, group)}">${label}</a>`).join("")}</p>` : "";
 
     return `
@@ -2265,8 +2366,8 @@ function initSupportAndSocial() {
   document.querySelectorAll("[data-copy-fiscal-code]").forEach((button) => {
     button.addEventListener("click", async () => {
       const ok = await copyText(SITE.fiscalCode);
-      button.textContent = ok ? "Copiato" : "Copia";
-      setTimeout(() => { button.textContent = "Copia"; }, 2000);
+      button.textContent = ok ? t("Copiato") : t("Copia");
+      setTimeout(() => { button.textContent = t("Copia"); }, 2000);
     });
   });
 }
@@ -2294,12 +2395,12 @@ function initContactForm() {
     event.preventDefault();
 
     if (!isConfigured) {
-      setStatus(`Il modulo non è ancora attivo. Scrivici a ${SITE.email}.`, "error");
+      setStatus(t("Il modulo non è ancora attivo. Scrivici a {email}.", { email: SITE.email }), "error");
       return;
     }
 
     submitButton.disabled = true;
-    setStatus("Invio in corso…");
+    setStatus(t("Invio in corso…"));
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -2310,14 +2411,14 @@ function initContactForm() {
       const result = await response.json();
 
       if (result.success) {
-        setStatus("Messaggio inviato. Ti risponderemo presto.", "success");
+        setStatus(t("Messaggio inviato. Ti risponderemo presto."), "success");
         form.reset();
         keyField.value = SITE.web3formsKey; // reset() svuota anche il campo nascosto
       } else {
-        setStatus(`Invio non riuscito. Riprova oppure scrivi a ${SITE.email}.`, "error");
+        setStatus(t("Invio non riuscito. Riprova oppure scrivi a {email}.", { email: SITE.email }), "error");
       }
     } catch {
-      setStatus("Connessione assente. Riprova tra poco.", "error");
+      setStatus(t("Connessione assente. Riprova tra poco."), "error");
     } finally {
       submitButton.disabled = false;
     }
@@ -2347,6 +2448,194 @@ function initRevealOnScroll() {
 }
 
 
+/* ---------- Anteprima delle pagine nel menu ----------
+   Sullo schermo grande, passando col mouse su una voce del menu compare
+   un riquadro con un assaggio della pagina: il prossimo concerto, l'ultimo
+   album, il direttore… Si costruisce da solo con i dati di data.js. Le
+   pagine che non hanno dati (Storia, Associazione, Contatti) mostrano il
+   testo scritto in "preview" nel MENU; preview: false toglie l'anteprima
+   da una voce. Sul telefono e col menu a tendina non compare. */
+
+const MENU_PREVIEW_DELAY = 200;   // millesimi di secondo prima che compaia
+
+/** Persone senza doppioni: chi è in due sezioni conta una volta. */
+const playerCount = (group) => new Set(Object.values(PLAYERS[group] ?? {})
+  .flat().map((player) => player.name.trim().toLowerCase())).size;
+
+/** Il contenuto dell'anteprima della pagina "name" (concerti, galleria…). */
+function menuPreviewContent(name, item) {
+  const base = { kicker: item.label, text: item.preview || "" };
+
+  if (name === "concerti") {
+    const next = EVENT_LIST.find((event) => !isPastEvent(event));
+    if (!next) return { ...base, text: base.text || t("Il prossimo concerto verrà annunciato presto.") };
+    return {
+      ...base,
+      kicker: t("Prossimo concerto"),
+      badge: eventBadgeText(next),
+      image: next.image, poster: Boolean(next.poster) && next.image === next.poster,
+      title: next.title,
+      lines: [[eventDateText(next), timeText(next)].filter(Boolean).join(" · "), next.place],
+    };
+  }
+
+  if (name === "archivio") {
+    const past = EVENT_LIST.filter(isPastEvent);
+    if (!past.length) return base;
+    const last = past.at(-1);
+    return {
+      ...base,
+      image: last.image, poster: Boolean(last.poster) && last.image === last.poster,
+      title: t("{n} eventi dal {anno}", { n: past.length, anno: past[0].date.slice(0, 4) }),
+      lines: [t("Ultimo: {titolo}", { titolo: last.title })],
+    };
+  }
+
+  if (name === "componenti") {
+    const leaders = CONDUCTOR_LIST.filter((person) => !person.past && groupsOf(person).includes(MAIN_GROUP));
+    const players = playerCount(MAIN_GROUP);
+    return {
+      ...base,
+      avatar: leaders.find((person) => person.photo)?.photo,
+      title: players ? t("{n} musicisti", { n: players }) : "",
+      lines: leaders.slice(0, 3).map((person) => (person.role ? `${person.role}: ${person.name}` : person.name)),
+    };
+  }
+
+  if (name === "attivita") {
+    const activities = ACTIVITIES.map(localized);
+    return {
+      ...base,
+      image: activities.find((activity) => activity.image)?.image,
+      list: activities.map((activity) => activity.title).filter(Boolean),
+    };
+  }
+
+  if (name === "galleria") {
+    const albums = prepareAlbums();
+    const latest = albums.find((album) => album.cover && album.photos.length);
+    if (!latest) return base;
+    const total = albums.reduce((sum, album) => sum + album.photos.length, 0);
+    return {
+      ...base,
+      kicker: t("Ultimo album"),
+      cover: latest.cover,
+      title: latest.title,
+      lines: [[latest.date ? eventDateText(latest) : "", photoCount(latest.photos.length)].filter(Boolean).join(" · ")],
+      footer: `${t("{n} album", { n: albums.length })} · ${photoCount(total)}`,
+    };
+  }
+
+  if (name === "contatti") return { ...base, lines: [SITE.email] };
+  return base;
+}
+
+function menuPreviewHtml(content) {
+  const { kicker, badge, image, cover, poster, avatar, title, lines = [], list = [], text, footer } = content;
+  const picture = cover || (image ? miniUrl(image) : "");
+  if (!picture && !avatar && !title && !lines.some(Boolean) && !list.length && !text) return "";
+  return `
+    ${picture ? `<div class="menu-preview-image${poster ? " is-poster" : ""}"><img src="${escapeHtml(picture)}" alt=""></div>` : ""}
+    <div class="menu-preview-body">
+      ${avatar ? `<img class="menu-preview-avatar" src="${escapeHtml(miniUrl(avatar))}" alt="">` : ""}
+      <div>
+        <p class="menu-preview-kicker">${escapeHtml(kicker)}${badge ? ` <span class="badge">${escapeHtml(badge)}</span>` : ""}</p>
+        ${title ? `<p class="menu-preview-title">${escapeHtml(title)}</p>` : ""}
+        ${lines.filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
+        ${list.length ? `<ul>${list.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>` : ""}
+        ${text ? `<p class="menu-preview-text">${inlineTextHtml(text)}</p>` : ""}
+        ${footer ? `<p class="menu-preview-footer">${escapeHtml(footer)}</p>` : ""}
+      </div>
+    </div>`;
+}
+
+function initMenuPreviews() {
+  const header = document.querySelector(".site-header");
+  const links = [...document.querySelectorAll(".main-nav a[data-menu]")];
+  if (!header || !links.length) return;
+
+  const canHover = matchMedia("(hover: hover) and (pointer: fine)");
+  const wide = matchMedia("(min-width: 64.01rem)");
+
+  // Il riquadro sta fuori dall'intestazione: lì dentro "position: fixed"
+  // seguirebbe l'intestazione invece della finestra (per via della sfocatura)
+  const card = document.createElement("div");
+  card.className = "menu-preview";
+  card.setAttribute("aria-hidden", "true");   // solo un assaggio: il link dice già tutto
+  document.body.append(card);
+  // Immagine non trovata: resta il riquadro senza
+  card.addEventListener("error", (event) =>
+    event.target.closest?.(".menu-preview-image, .menu-preview-avatar")?.remove(), true);
+
+  // I riquadri si preparano al primo passaggio sul menu (con le immagini,
+  // così compaiono già pronte)
+  let previews = null;
+  const prepare = () => {
+    if (previews) return;
+    const items = MENU.map(localized);
+    previews = links.map((link) => {
+      const item = items[Number(link.dataset.menu)];
+      const name = item?.href.match(/([^/]+)\.html$/)?.[1] ?? "";
+      if (!item || item.preview === false || link.hasAttribute("aria-current")) return "";
+      try {
+        return menuPreviewHtml(menuPreviewContent(name, item));
+      } catch (error) {
+        console.warn(`Anteprima del menu "${item.label}":`, error);
+        return "";
+      }
+    });
+    previews.forEach((html) => html.match(/src="([^"]+)"/g)?.forEach((src) => {
+      new Image().src = src.slice(5, -1).replace(/&amp;/g, "&");
+    }));
+  };
+
+  let timer = 0;
+  let current = null;
+
+  function show(link) {
+    const html = previews[links.indexOf(link)];
+    if (!html) return hide(true);
+    if (current !== link) card.innerHTML = html;
+    current = link;
+    // Sotto la voce, senza uscire dalla finestra
+    const box = link.getBoundingClientRect();
+    const width = card.offsetWidth;
+    const center = box.left + box.width / 2;
+    const left = Math.min(Math.max(12, center - width / 2), innerWidth - width - 12);
+    card.style.left = `${left}px`;
+    card.style.top = `${header.getBoundingClientRect().bottom + 10}px`;
+    card.style.setProperty("--arrow", `${center - left}px`);
+    card.classList.add("is-visible");
+  }
+
+  function hide(now = false) {
+    clearTimeout(timer);
+    const close = () => { card.classList.remove("is-visible"); current = null; };
+    if (now) close();
+    else timer = setTimeout(close, 120);
+  }
+
+  for (const link of links) {
+    link.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse" || !canHover.matches || !wide.matches) return;
+      prepare();
+      clearTimeout(timer);
+      // Già aperto su un'altra voce: passa subito alla nuova
+      if (card.classList.contains("is-visible")) show(link);
+      else timer = setTimeout(() => show(link), MENU_PREVIEW_DELAY);
+    });
+    link.addEventListener("pointerleave", () => hide());
+    link.addEventListener("click", () => hide(true));
+  }
+  addEventListener("scroll", () => hide(true), { passive: true });
+  addEventListener("resize", () => hide(true));
+  addEventListener("blur", () => hide(true));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hide(true);
+  });
+}
+
+
 /* ---------- Menu su schermi piccoli ---------- */
 
 function initMobileMenu() {
@@ -2357,7 +2646,7 @@ function initMobileMenu() {
   function setOpen(open) {
     header.classList.toggle("is-open", open);
     button.setAttribute("aria-expanded", String(open));
-    button.textContent = open ? "Chiudi" : "Menu";
+    button.textContent = open ? t("Chiudi") : t("Menu");
   }
 
   button.addEventListener("click", () => setOpen(!header.classList.contains("is-open")));
@@ -2391,6 +2680,7 @@ initSupportAndSocial();
 initContactForm();
 initRevealOnScroll();
 initMobileMenu();
+initMenuPreviews();
 
 // Temi di Natale e Pasqua (neve, petali, decorazioni): sono in un file a
 // parte, src/scripts/stagioni.js, che si accende da solo nei giorni di festa.

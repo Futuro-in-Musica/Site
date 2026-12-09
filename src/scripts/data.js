@@ -41,6 +41,28 @@
    apici inversi sparisce insieme all'a capo); usa " /". */
 
 
+/* ---------- Versione inglese ----------
+   Ogni testo si traduce aggiungendo accanto la stessa voce con "_en"
+   alla fine del nome. Si scrive allo stesso modo dell'originale:
+     title:    "Concerto di Natale",
+     title_en: "Christmas Concert",
+   Se una voce "_en" manca (o è vuota), la pagina inglese mostra il
+   testo italiano: si può tradurre un po' alla volta.
+
+   Voci che si possono tradurre:
+     MENU         label_en
+     GROUPS       name_en
+     EVENTS       title_en, text_en, program_en, place_en, type_en
+                  (type_en basta scriverlo su un solo evento per tipo)
+     GALLERY      title_en, description_en, type_en
+     CONDUCTORS   role_en, summary_en, text_en
+     ACTIVITIES   title_en, description_en, details_en
+     SUPPORTERS   title_en, thanks_en
+   Date, orari, cartelle, foto, link e nomi delle persone non si
+   traducono. I pulsanti e le scritte fisse stanno in src/scripts/testi.js,
+   i testi delle pagine in src/pages/en/. */
+
+
 /* ---------- Informazioni generali ---------- */
 
 const SITE = {
@@ -89,17 +111,18 @@ const SITE = {
    Le voci del menu in alto, nell'ordine in cui compaiono.
    href:    la pagina, a partire dalla cartella principale del sito
             (le pagine stanno in src/pages/)
+   label_en: il nome della voce nella versione inglese
 */
 
 const MENU = [
-  { label: "Concerti",     href: "src/pages/concerti.html" },
-  { label: "Archivio",     href: "src/pages/archivio.html" },
-  { label: "Componenti",   href: "src/pages/componenti.html" },
-  { label: "Attività",     href: "src/pages/attivita.html" },
-  { label: "Galleria",     href: "src/pages/galleria.html" },
-  { label: "Storia",       href: "src/pages/storia.html" },
-  { label: "Associazione", href: "src/pages/associazione.html" },
-  { label: "Contatti",     href: "src/pages/contatti.html" },
+  { label: "Concerti",     href: "src/pages/concerti.html", label_en: "Concerts" },
+  { label: "Archivio",     href: "src/pages/archivio.html", label_en: "Archive" },
+  { label: "Componenti",   href: "src/pages/componenti.html", label_en: "Members" },
+  { label: "Attività",     href: "src/pages/attivita.html", label_en: "Activities" },
+  { label: "Galleria",     href: "src/pages/galleria.html", label_en: "Gallery" },
+  { label: "Storia",       href: "src/pages/storia.html", label_en: "History" },
+  { label: "Associazione", href: "src/pages/associazione.html", label_en: "Association" },
+  { label: "Contatti",     href: "src/pages/contatti.html", label_en: "Contact" },
 ];
 
 /* ---------- Temi di stagione ----------
@@ -139,9 +162,10 @@ const TEMI = {
 
 const SUPPORTERS = {
   title: "Con il sostegno di",
+  title_en: "With the support of",
   thanks: `Un particolare ringraziamento va al Grande Ufficiale Narciso Cilloni e alla moglie Imelde.`,
   list: [
-    { name: "Comune di Quattro Castella", logo: "photos/Sostenitori/Quattro_Castella-Stemma.svg", url: "https://www.comune.quattro-castella.re.it/" },
+    { name: "Comune di Quattro Castella", logo: "photos/Sostenitori/Quattro_Castella-Stemma.svg", url: "" },
   ],
 };
 
@@ -172,10 +196,10 @@ const SUPPORTERS = {
    (o una pagina dall'elenco) per farlo ricomparire. */
 
 const GROUPS = [
-  { id: "orchestra", name: "Orchestra" },
-  { id: "jazz",      name: "Ensemble jazz" },
-  { id: "classico",  name: "Ensemble classico",  hide: ["concerti", "componenti", "storia"] },
-  { id: "musicanti", name: "Musicanti di corte", hide: ["concerti", "componenti", "storia"] },
+  { id: "orchestra", name: "Orchestra", name_en: "Orchestra" },
+  { id: "jazz",      name: "Ensemble jazz", name_en: "Jazz ensemble" },
+  { id: "classico",  name: "Ensemble classico", name_en: "Classical ensemble",  hide: ["concerti", "componenti", "storia"] },
+  { id: "musicanti", name: "Musicanti di corte", name_en: "Court musicians", hide: ["concerti", "componenti", "storia"] },
 ];
 
 
@@ -639,6 +663,7 @@ const GALLERY = [
   {
     title: "Busana 2018",
     type: "Trasferta",
+    type_en: "Trip",           // basta una volta per tipo: vale per tutti
     description: "",
     folder: "photos/Trasferte/2018Busana/",
     cover: "00.jpg",
@@ -889,6 +914,7 @@ const EVENTS = [
     date: "2026-05-30",
     time: "19:30",
     type: "Festival",
+    type_en: "Festival",       // basta una volta per tipo: vale per tutti
     title: "Festival delle Orchestre Giovanili 2026",
     place: "Piazza Dante, Quattro Castella (RE)",
     program: "",

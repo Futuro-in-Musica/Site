@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Archive · Futuro in Musica</title>
+  <meta name="description" content="All of the Orchestra concerts, trips and past events, with photos and stories.">
+  <meta name="theme-color" content="#f8f5ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15141c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../style/style.css">
+  <!-- ANTEPRIMA: la scrive src/tools/genera-pagine-eventi.mjs a ogni pubblicazione, non modificarla -->
+  <link rel="canonical" href="https://futuro-in-musica.github.io/Site/en/archivio/">
+  <link rel="alternate" hreflang="it" href="https://futuro-in-musica.github.io/Site/archivio/">
+  <link rel="alternate" hreflang="en" href="https://futuro-in-musica.github.io/Site/en/archivio/">
+  <link rel="alternate" hreflang="x-default" href="https://futuro-in-musica.github.io/Site/archivio/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="Futuro in Musica">
+  <meta property="og:title" content="Archive">
+  <meta property="og:description" content="All of the Orchestra concerts, trips and past events, with photos and stories.">
+  <meta property="og:url" content="https://futuro-in-musica.github.io/Site/en/archivio/">
+  <meta property="og:image" content="https://futuro-in-musica.github.io/Site/photos/orchestra.jpg">
+  <meta property="og:image:alt" content="Futuro in Musica">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /ANTEPRIMA -->
+</head>
+<body>
+
+  <!-- PAGINA INGLESE: è la copia di src/pages/archivio.html. Traduci i testi che stanno
+       FUORI dai segni < > (e quelli dentro content="…", alt="…", aria-label="…",
+       data-placeholder="…", data-all-label="…"). Non cambiare class, id,
+       href, src e i commenti come questo. Le scritte che costruisce il sito
+       (pulsanti, date, messaggi) si traducono in src/scripts/testi.js, i
+       contenuti (eventi, album…) in data.js con le voci "_en". -->
+
+  <!-- Intestazione e menu: li costruisce site.js (il menu si modifica in data.js) -->
+  <header class="site-header"></header>
+
+  <main>
+    <div class="wrap page">
+
+      <header class="page-header">
+        <p class="eyebrow">Archive</p>
+        <h1>Past events</h1>
+        <p class="intro">Concerts, trips and Festivals: photos and stories, year per year.</p>
+      </header>
+
+      <!-- Selettore Tutti / Orchestra / Ensemble jazz: lo costruisce site.js
+           con i GROUPS di data.js -->
+      <div id="group-switch" data-all></div>
+
+      <!-- Selettore Tutti / Concerti / Festival / Trasferte…: lo costruisce
+           site.js con i "type" degli eventi di data.js (compare solo se ci
+           sono almeno due tipi). data-all-label: il nome della prima voce -->
+      <div id="type-switch" data-all-label="All events" hidden></div>
+
+      <!-- Menu degli anni e casella di ricerca: li costruisce site.js.
+           data-placeholder: il testo grigio nella casella di ricerca -->
+      <div id="list-filters" data-placeholder="Search by title, place, month..."></div>
+
+      <!-- Eventi già passati: li costruisce site.js con i dati di EVENTS in data.js -->
+      <div id="archive"></div>
+
+    </div>
+  </main>
+
+  <!-- Piè di pagina: lo costruisce site.js -->
+  <footer class="site-footer"></footer>
+
+  <script src="../../scripts/data.js"></script>
+  <script src="../../scripts/elenco-foto.js"></script>
+  <script src="../../scripts/testi.js"></script>
+  <script src="../../scripts/shared.js"></script>
+  <script src="../../scripts/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contacts · Futuro in Musica</title>
+  <meta name="description" content="Contatta l’orchestra per informazioni sui concerti o per entrare a farne parte.">
+  <meta name="theme-color" content="#f8f5ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15141c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../style/style.css">
+  <!-- ANTEPRIMA: la scrive src/tools/genera-pagine-eventi.mjs a ogni pubblicazione, non modificarla -->
+  <link rel="canonical" href="https://futuro-in-musica.github.io/Site/en/contatti/">
+  <link rel="alternate" hreflang="it" href="https://futuro-in-musica.github.io/Site/contatti/">
+  <link rel="alternate" hreflang="en" href="https://futuro-in-musica.github.io/Site/en/contatti/">
+  <link rel="alternate" hreflang="x-default" href="https://futuro-in-musica.github.io/Site/contatti/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="Futuro in Musica">
+  <meta property="og:title" content="Contacts">
+  <meta property="og:description" content="Contatta l’orchestra per informazioni sui concerti o per entrare a farne parte.">
+  <meta property="og:url" content="https://futuro-in-musica.github.io/Site/en/contatti/">
+  <meta property="og:image" content="https://futuro-in-musica.github.io/Site/photos/orchestra.jpg">
+  <meta property="og:image:alt" content="Futuro in Musica">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /ANTEPRIMA -->
+</head>
+<body>
+
+  <!-- PAGINA INGLESE: è la copia di src/pages/contatti.html. Traduci i testi che stanno
+       FUORI dai segni < > (e quelli dentro content="…", alt="…", aria-label="…",
+       data-placeholder="…", data-all-label="…"). Non cambiare class, id,
+       href, src e i commenti come questo. Le scritte che costruisce il sito
+       (pulsanti, date, messaggi) si traducono in src/scripts/testi.js, i
+       contenuti (eventi, album…) in data.js con le voci "_en". -->
+
+  <!-- Intestazione e menu: li costruisce site.js (il menu si modifica in data.js) -->
+  <header class="site-header"></header>
+
+  <main>
+    <div class="wrap page">
+
+      <header class="page-header">
+        <p class="eyebrow">Write to us</p>
+        <h1>Contacts</h1>
+        <p class="intro">To get informations about concerts, in order to collaborate with us or to donate to us.</p>
+      </header>
+
+      <div class="contacts">
+        <div class="card">
+          <h3>Email</h3>
+          <p><a class="site-email" href="#">info@example.it</a></p>
+          <br>
+          <h3>Social</h3>
+          <div class="social-links" id="social-links"></div>
+        </div>
+        <div class="card">
+          <h3>Rehearsals</h3>
+          <p>Thursday, from 8 pm. to 10 pm.<br>Via V. Lanzi 1, Roncolo di Quattro Castella (RE).</p>
+        </div>
+      </div>
+
+      <h2 id="form-title">Write us a message</h2>
+
+      <!-- Il modulo invia i messaggi tramite Web3Forms: la chiave va in data.js -->
+      <form id="contact-form" class="contact-form card" aria-labelledby="form-title">
+        <input type="hidden" name="access_key" value="">
+        <input type="hidden" name="subject" value="Nuovo messaggio dal sito dell’orchestra">
+        <input type="hidden" name="from_name" value="Sito Orchestra Giovanile di Quattro Castella">
+        <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <label>
+          Nome
+          <input name="name" required autocomplete="name">
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label class="full">
+          Message
+          <textarea name="message" required></textarea>
+        </label>
+        <label class="check full">
+          <input type="checkbox" name="privacy" required>
+          I read and understood the <a href="privacy.html">privacy policy</a> and I consent to the processing of data to receive an answer.
+        </label>
+
+        <button class="btn" type="submit">Send message</button>
+        <p id="form-status" class="form-status full" role="status"></p>
+      </form>
+
+    </div>
+  </main>
+
+  <!-- Piè di pagina: lo costruisce site.js -->
+  <footer class="site-footer"></footer>
+
+  <script src="../../scripts/data.js"></script>
+  <script src="../../scripts/elenco-foto.js"></script>
+  <script src="../../scripts/testi.js"></script>
+  <script src="../../scripts/shared.js"></script>
+  <script src="../../scripts/site.js"></script>
+</body>
+</html>

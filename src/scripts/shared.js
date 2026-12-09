@@ -6,6 +6,39 @@
    ===================================================================== */
 
 
+/* ---------- Lingua: italiano o inglese ----------
+   Le pagine inglesi (in src/pages/en/) hanno <html lang="en">. Lo script
+   di pubblicazione, per creare le pagine inglesi degli eventi, imposta
+   PAGE_LANG = "en" prima di leggere questo file. */
+const LANG = typeof PAGE_LANG !== "undefined" ? PAGE_LANG
+  : typeof document !== "undefined" && /^en\b/i.test(document.documentElement.lang) ? "en"
+  : "it";
+
+/* Voci di data.js che non si traducono: indirizzi, collegamenti, date,
+   file. Anche se in data.js ci fosse "type_en" o "group_en", qui
+   resterebbe quella italiana ("type" decide i filtri e gli indirizzi
+   ?tipo=…; il nome inglese del tipo lo mostra site.js). */
+const NOT_TRANSLATED = new Set(["id", "group", "type", "album", "date", "endDate", "time",
+  "folder", "cover", "photos", "poster", "programFile", "image", "href", "url", "logo",
+  "map", "photo", "split", "view", "past"]);
+
+/**
+ * Nelle pagine inglesi: le voci con "_en" in data.js prendono il posto di
+ * quelle italiane (title_en → title, text_en → text…), se non sono vuote.
+ * Nelle pagine italiane l'elemento resta com'è.
+ *   localized({ title: "Concerto", title_en: "Concert" }) → { title: "Concert", … }
+ */
+function localized(item) {
+  if (LANG !== "en" || !item || typeof item !== "object") return item;
+  const result = { ...item };
+  for (const [key, value] of Object.entries(item)) {
+    const base = key.endsWith("_en") ? key.slice(0, -3) : "";
+    const empty = value == null || (typeof value === "string" ? !value.trim() : Array.isArray(value) && !value.length);
+    if (base && !NOT_TRANSLATED.has(base) && !empty) result[base] = value;
+  }
+  return result;
+}
+
 /** "Concerto di Natale 2025" → "concerto-di-natale-2025" */
 function slugify(text) {
   return String(text ?? "")
@@ -100,6 +133,10 @@ const groupList = (value) => [...new Set((Array.isArray(value) ? value : [value]
 const PHOTO_NAME = /^(\d{4})[_-](.+?)(?:[_-]\d+)?\.[a-z0-9]+$/i;
 const PHOTO_MONTHS = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
   "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+/** Nomi dei mesi da mostrare, nella lingua della pagina. */
+const MONTH_NAMES = LANG === "en"
+  ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  : PHOTO_MONTHS.map((month) => month.toLowerCase());
 const PHOTO_DAY_MONTH = /^(\d{2})[_-](\d{1,2})(?:[_-](.*))?$/;   // mese, giorno, resto
 const PHOTO_MONTH = /^(\d{2})[_-](\D.*)$/;                       // mese, resto
 
@@ -138,7 +175,8 @@ function photoNameParts(file) {
   const words = (month ? rest.replace(/(^|[_-])\d+$/, "") : base.match(PHOTO_NAME)?.[2] ?? rest)
     .replace(/[_-]+/g, " ").trim();
   const title = words.charAt(0).toUpperCase() + words.slice(1);
-  const date = month ? [day || "", PHOTO_MONTHS[month - 1]].filter(Boolean).join(" ") : "";
+  // Il mese come si legge nella pagina: "27 Maggio", in inglese "27 May"
+  const date = month ? [day || "", (LANG === "en" ? MONTH_NAMES : PHOTO_MONTHS)[month - 1]].filter(Boolean).join(" ") : "";
   if (!title && !date) return none;
 
   const pad = (n) => String(n).padStart(2, "0");
@@ -440,7 +478,8 @@ function excerpt(text, maxLength = 180) {
 }
 
 /** "martedì 8 dicembre 2026" */
-const fullDateFormat = new Intl.DateTimeFormat("it-IT", {
+const DATE_LOCALE = LANG === "en" ? "en-GB" : "it-IT";
+const fullDateFormat = new Intl.DateTimeFormat(DATE_LOCALE, {
   weekday: "long", day: "numeric", month: "long", year: "numeric",
 });
 
@@ -456,8 +495,8 @@ function formatFullDate(iso) {
             date ha il giorno e se viene dopo date. */
 
 /** "27 maggio 2012" */
-const longDateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
-const weekdayName = new Intl.DateTimeFormat("it-IT", { weekday: "long" });
+const longDateFormat = new Intl.DateTimeFormat(DATE_LOCALE, { day: "numeric", month: "long", year: "numeric" });
+const weekdayName = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: "long" });
 
 const isFullDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "").trim());
 const dateParts = (iso) => iso.split("-").map(Number);
@@ -490,7 +529,7 @@ function eventDateText(event, { weekday = false } = {}) {
   const start = String(event.date ?? "").trim();
   const [year, month] = dateParts(start);
   if (!month) return String(year || "");
-  if (!isFullDate(start)) return `${PHOTO_MONTHS[month - 1].toLowerCase()} ${year}`;
+  if (!isFullDate(start)) return `${MONTH_NAMES[month - 1]} ${year}`;
 
   const single = weekday ? fullDateFormat : longDateFormat;
   if (!isMultiDay(event)) return single.format(asDate(start));
@@ -499,20 +538,22 @@ function eventDateText(event, { weekday = false } = {}) {
   const [endYear, endMonth, endDay] = dateParts(end);
   const day = dateParts(start)[2];
   const wd = (iso) => (weekday ? `${weekdayName.format(asDate(iso))} ` : "");
-  const monthName = (m) => PHOTO_MONTHS[m - 1].toLowerCase();
+  const monthName = (m) => MONTH_NAMES[m - 1];
+  // "da … a …" / "from … to …"
+  const [from, to] = LANG === "en" ? ["from", "to"] : ["da", "a"];
 
   if (year !== endYear) {
     return weekday
-      ? `da ${single.format(asDate(start))} a ${single.format(asDate(end))}`
+      ? `${from} ${single.format(asDate(start))} ${to} ${single.format(asDate(end))}`
       : `${single.format(asDate(start))} – ${single.format(asDate(end))}`;
   }
   if (month !== endMonth) {
     return weekday
-      ? `da ${wd(start)}${day} ${monthName(month)} a ${wd(end)}${endDay} ${monthName(endMonth)} ${year}`
+      ? `${from} ${wd(start)}${day} ${monthName(month)} ${to} ${wd(end)}${endDay} ${monthName(endMonth)} ${year}`
       : `${day} ${monthName(month)} – ${endDay} ${monthName(endMonth)} ${year}`;
   }
   return weekday
-    ? `da ${wd(start)}${day} a ${wd(end)}${endDay} ${monthName(month)} ${year}`
+    ? `${from} ${wd(start)}${day} ${to} ${wd(end)}${endDay} ${monthName(month)} ${year}`
     : `${day}–${endDay} ${monthName(month)} ${year}`;
 }
 
@@ -686,12 +727,14 @@ function prepareEvents(events, gallery, posterFiles = [], programFiles = []) {
     const poster = posterPath && !isPdf(posterPath) ? posterPath : "";
     const autoProgram = autoPrograms.get(event) ?? "";
     const programPath = chosenProgramFile(event) === "nessuno" ? "" : chosenProgramFile(event) || autoProgram;
+    // Nelle pagine inglesi: title_en, text_en, program_en… (vedi localized)
+    const shown = localized(event);
     return {
-      ...event,
+      ...shown,
       poster: posterPath,
       autoPoster: Boolean(autoPoster),
       // program: solo il testo; programFile: il PDF del programma
-      program: isPdf(String(event.program ?? "").trim()) ? "" : event.program ?? "",
+      program: isPdf(String(shown.program ?? "").trim()) ? "" : shown.program ?? "",
       programFile: programPath,
       autoProgram: Boolean(autoProgram),
       id: eventIds[i],
@@ -699,7 +742,7 @@ function prepareEvents(events, gallery, posterFiles = [], programFiles = []) {
       missingAlbum: Boolean(namedAlbumKey(event) && !album),
       autoAlbum: Boolean(autoAlbum) && wantsAutoAlbum(event),
       // Il racconto diviso in blocchi: paragrafi, titoletti, elenchi, citazioni
-      paragraphs: textBlocks(event.text),
+      paragraphs: textBlocks(shown.text),
       // Immagine per schede e anteprime: volantino, altrimenti copertina dell'album
       image: poster || (album ? albumCoverPath(album) : ""),
     };

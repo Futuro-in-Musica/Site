@@ -741,6 +741,39 @@ I caratteri tipografici sono nella cartella `fonts/` invece che su
 Google Fonts, così il sito non invia a Google gli indirizzi IP dei
 visitatori.
 
+## Anteprima delle pagine nel menu
+
+Sul computer, passando col mouse su una voce del menu compare un riquadro
+con un assaggio della pagina. Concerti (il prossimo concerto), Archivio,
+Componenti, Attività e Galleria (l'ultimo album) lo costruiscono da soli
+con i dati di `data.js`, quindi si aggiorna da solo. Per Storia,
+Associazione e Contatti il testo è quello scritto in `preview` (e
+`preview_en`) nella voce del `MENU`; `preview: false` toglie l'anteprima
+da una voce. Su telefono e tablet non compare.
+
+## Versione inglese
+
+In alto a destra c'è il pulsante **EN / IT**, che apre la stessa pagina
+nell'altra lingua (le pagine inglesi stanno sotto `/en/`, per esempio
+`/en/concerti/`). Si traduce in tre posti:
+
+- **`src/scripts/testi.js`**: pulsanti e scritte fisse (filtri, date,
+  "Leggi di più", visualizzatore delle foto…). A sinistra l'italiano,
+  da non toccare; a destra l'inglese.
+- **`src/pages/en/`**: una copia di ogni pagina, con i testi da tradurre
+  (anche `<title>`, `<meta name="description">`, `data-all-label` e
+  `data-placeholder`). Le copie le modifichi qui, mai nella cartella
+  `en/` principale: quella la crea lo script e viene rifatta a ogni
+  pubblicazione.
+- **`src/scripts/data.js`**: accanto a ogni testo la stessa voce con
+  `_en` (`title_en`, `text_en`…); l'elenco è all'inizio del file, nella
+  sezione "Versione inglese". Dove manca, si legge l'italiano.
+
+Se aggiungi una pagina nuova in `src/pages/`, copiala anche in
+`src/pages/en/` (stesso nome) e aggiungi, subito prima della riga di
+`shared.js`, la riga `<script src="../../scripts/testi.js"></script>`.
+Le pagine degli eventi inglesi (`en/eventi/…`) si creano da sole.
+
 ## Come è fatto
 
 - Intestazione, menu e piè di pagina non sono scritti nelle pagine

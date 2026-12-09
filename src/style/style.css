@@ -264,6 +264,40 @@ h3 {
   color: var(--accent-ink);
 }
 
+/* Tasto della lingua (IT / EN) e, sul telefono, pulsante del menu.
+   Sullo schermo grande il tasto della lingua sta dopo le voci del menu. */
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  order: 2;
+}
+
+.main-nav {
+  order: 1;
+  margin-left: auto;
+}
+
+.lang-switch {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 36px;
+  padding: .3rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-decoration: none;
+  transition: border-color .2s, background-color .2s;
+}
+
+.lang-switch:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .menu-button {
   display: none;
   min-height: 44px;
@@ -2608,6 +2642,143 @@ textarea {
 }
 
 
+/* Anteprima delle pagine nel menu: compare sullo schermo grande passando
+   col mouse su una voce (vedi initMenuPreviews in site.js) */
+.menu-preview {
+  position: fixed;
+  z-index: 11;
+  width: 18rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .15s, transform .15s, visibility 0s .15s;
+}
+
+.menu-preview.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .15s, transform .15s;
+}
+
+/* Freccina verso la voce del menu */
+.menu-preview::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: calc(var(--arrow, 50%) - 6px);
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  transform: rotate(45deg);
+  z-index: -1;   /* sotto l'immagine, se c'è: si vede solo la punta */
+}
+
+.menu-preview-image {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: var(--accent-soft);
+}
+
+.menu-preview-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-preview-image.is-poster img {
+  object-position: top;
+}
+
+.menu-preview-body {
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  padding: .85rem 1rem 1rem;
+}
+
+.menu-preview-body > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-preview-avatar {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.menu-preview p,
+.menu-preview ul {
+  margin: 0;
+  color: var(--muted);
+  font-size: .85rem;
+  line-height: 1.4;
+}
+
+.menu-preview ul {
+  margin-top: .15rem;
+  padding-left: 1.1rem;
+}
+
+.menu-preview .menu-preview-kicker {
+  margin-bottom: .3rem;
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.menu-preview-kicker .badge {
+  margin: 0 0 0 .35rem;
+  font-size: .7rem;
+  letter-spacing: .02em;
+}
+
+.menu-preview .menu-preview-title {
+  margin-bottom: .25rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.menu-preview .menu-preview-text {
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.menu-preview .menu-preview-footer {
+  margin-top: .6rem;
+  padding-top: .55rem;
+  border-top: 1px solid var(--line);
+  font-size: .78rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-preview,
+  .menu-preview.is-visible {
+    transform: none;
+    transition: none;
+  }
+}
+
+
 /* ---------- 15. Schermi piccoli ---------- */
 
 @media (hover: none) {
@@ -2625,6 +2796,12 @@ textarea {
   .main-nav {
     display: none;
     flex-basis: 100%;
+    order: 3;
+    margin-left: 0;
+  }
+
+  .lang-switch {
+    min-height: 44px;
   }
 
   .site-header.is-open .main-nav {
@@ -2832,5 +3009,27 @@ textarea {
 
   @view-transition {
     navigation: none;
+  }
+}
+
+
+/* Telefoni molto stretti: il nome va su due righe, così il tasto della
+   lingua e il pulsante Menu restano sulla stessa riga del nome
+   (sta in fondo per valere anche sulle regole degli schermi piccoli) */
+@media (max-width: 23rem) {
+  .site-header .wrap {
+    gap: .75rem .5rem;
+  }
+
+  .site-header .brand span {
+    max-width: 6em;
+  }
+
+  .header-tools {
+    gap: .35rem;
+  }
+
+  .menu-button {
+    padding-inline: .9rem;
   }
 }

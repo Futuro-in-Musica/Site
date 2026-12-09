@@ -11,6 +11,7 @@ desktop.ini
 # Creati dallo script di pubblicazione a ogni pubblicazione:
 # non si modificano e non vanno su GitHub (vedi README)
 /eventi/
+/en/
 /src/scripts/elenco-foto.js
 
 # Pagine con l'indirizzo corto (sito.it/concerti/): le crea lo script di
