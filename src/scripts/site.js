@@ -1140,6 +1140,18 @@ const NOTE_ICON = `
 const PHOTO_PLACEHOLDER = `<div class="photo-placeholder">${NOTE_ICON}<span>Foto da aggiungere</span></div>`;
 
 
+/* Link a una singola foto: galleria.html#nome-album/nome-del-file.jpg
+   apre l'album e, sopra, il visualizzatore su quella foto. */
+const photoShareUrl = (albumId, file) => `${pageUrl("galleria.html")}#${albumId}/${encodeURIComponent(file)}`;
+
+/** "#nome-album/foto.jpg" → { albumId: "nome-album", file: "foto.jpg" } */
+function parseGalleryHash(hash) {
+  const [albumId = "", ...rest] = hash.replace(/^#/, "").split("/");
+  let file = rest.join("/");
+  try { file = decodeURIComponent(file); } catch { /* indirizzo storpiato: pazienza */ }
+  return { albumId, file };
+}
+
 /** Prepara gli album di data.js: percorsi completi, copertina, ordine. */
 function prepareAlbums() {
   // Indirizzo dell'album: titolo + anno, reso unico se serve (vedi shared.js)
@@ -1149,7 +1161,11 @@ function prepareAlbums() {
     const photos = (album.photos ?? []).map((photo) => {
       const { file, caption = "" } = typeof photo === "string" ? { file: photo } : photo;
       // src: la foto originale; mini: la versione leggera (o l'originale, se non c'è)
-      return { src: siteUrl(album.folder + file), mini: miniUrl(album.folder + file), caption, ...photoNameParts(file) };
+      return {
+        src: siteUrl(album.folder + file), mini: miniUrl(album.folder + file), caption, ...photoNameParts(file),
+        // Per il pulsante "Condividi" del visualizzatore: il link alla foto nella galleria
+        file, shareUrl: photoShareUrl(ids[i], file), shareTitle: album.title,
+      };
     });
     const cover = albumCoverPath(album);
     // Eventi che usano questo album (per il link "Leggi il racconto")
@@ -1380,7 +1396,8 @@ function initGallery() {
 
   function render() {
     autoLoad?.disconnect();
-    currentAlbum = albums.find((album) => `#${album.id}` === location.hash) ?? null;
+    const target = parseGalleryHash(location.hash);
+    currentAlbum = albums.find((album) => album.id === target.albumId) ?? null;
     shownPhotos = 0;
     lastSection = -1;
 
@@ -1391,6 +1408,14 @@ function initGallery() {
       document.title = `${currentAlbum.title} · ${pageTitle}`;
       gallery.querySelector(".load-more button").addEventListener("click", showMorePhotos);
       showMorePhotos();
+
+      // Link a una foto (galleria.html#album/foto.jpg): si apre il visualizzatore
+      // su quella foto, e nell'indirizzo resta solo l'album
+      if (target.file) {
+        history.replaceState(history.state, "", `#${currentAlbum.id}`);
+        const index = viewPhotos.findIndex(({ photo }) => photo.file === target.file);
+        if (index >= 0) openLightbox(viewPhotos.map(({ photo }) => photo), index);
+      }
     } else {
       const shown = filters.filter(types.filter(albums.filter(inActiveGroup)));
       gallery.innerHTML = shown.length
@@ -1744,6 +1769,22 @@ function enableShareBox(container, event) {
 
 let lightbox = null;
 
+const SHARE_ICON = `
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/>
+  </svg>`;
+
+const DOWNLOAD_ICON = `
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/>
+  </svg>`;
+
+/** Nome del file scaricato: quello della foto ("2012_concerto_3.jpg"). */
+function photoDownloadName(photo) {
+  const name = decodeURIComponent(new URL(photo.src, location.href).pathname.split("/").pop() || "foto.jpg");
+  return name.includes(".") ? name : `${name}.jpg`;
+}
+
 /** Apre il visualizzatore sulla foto "index" dell'elenco "photos". */
 function openLightbox(photos, index) {
   lightbox ??= createLightbox();
@@ -1767,6 +1808,9 @@ function createLightbox() {
     <p class="lightbox-caption"></p>
     <button class="lightbox-close" type="button" aria-label="Chiudi">×</button>
     <button class="lightbox-zoom" type="button" aria-label="Ingrandisci">+</button>
+    <button class="lightbox-share" type="button" aria-label="Condividi" title="Condividi">${SHARE_ICON}</button>
+    <button class="lightbox-download" type="button" aria-label="Scarica la foto" title="Scarica la foto">${DOWNLOAD_ICON}</button>
+    <p class="lightbox-toast" role="status"></p>
     <button class="lightbox-prev" type="button" aria-label="Foto precedente">‹</button>
     <button class="lightbox-next" type="button" aria-label="Foto successiva">›</button>`;
   document.body.append(dialog);
@@ -1777,6 +1821,9 @@ function createLightbox() {
   const zoomButton = dialog.querySelector(".lightbox-zoom");
   const prev = dialog.querySelector(".lightbox-prev");
   const next = dialog.querySelector(".lightbox-next");
+  const shareButton = dialog.querySelector(".lightbox-share");
+  const downloadButton = dialog.querySelector(".lightbox-download");
+  const toast = dialog.querySelector(".lightbox-toast");
 
   /* ----- Zoom ----- */
 
@@ -2019,6 +2066,48 @@ function createLightbox() {
       return;
     }
     dialog.classList.add("is-missing");
+  });
+
+  /* ----- Scarica e condividi ----- */
+
+  /** Messaggio breve in basso ("Link copiato"), che sparisce da solo. */
+  let toastTimer = null;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2500);
+  }
+
+  // Scarica la foto originale (senza posizione GPS: la toglie la pubblicazione),
+  // con il suo nome del file
+  downloadButton.addEventListener("click", () => {
+    const photo = box.photos[box.current];
+    const link = document.createElement("a");
+    link.href = photo.src;
+    link.download = photoDownloadName(photo);
+    document.body.append(link);
+    link.click();
+    link.remove();
+  });
+
+  // Condividi: sul telefono (e nei browser che lo permettono) si apre il
+  // menu di condivisione (WhatsApp, Messaggi, Mail…); altrimenti il link
+  // viene copiato. Il link apre la galleria proprio su questa foto.
+  shareButton.addEventListener("click", async () => {
+    const photo = box.photos[box.current];
+    const url = photo.shareUrl ?? photo.src;
+    const title = photo.shareTitle ? `${photo.shareTitle} · ${SITE.name}` : SITE.name;
+    const text = photo.caption || photo.shareTitle || "";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;   // condivisione annullata
+      }
+    }
+    showToast(await copyText(url) ? "Link alla foto copiato" : "Impossibile copiare il link");
   });
 
   dialog.querySelector(".lightbox-close").addEventListener("click", () => dialog.close());
